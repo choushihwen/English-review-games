@@ -1,0 +1,50 @@
+{
+  "_說明": "遊戲清單。新增遊戲:1) 把遊戲放進新資料夾(內有 index.html);2) 在下方 games 陣列複製一筆資料並修改;3) status 設為 ready 才會顯示 PLAY,coming 或沒有資料的單元會顯示 Coming Soon。featured 設 true 會出現在精選遊戲區。",
+  "site": {
+    "nameEn": "English Adventure Island",
+    "nameZh": "英語冒險島"
+  },
+  "units": [
+    { "id": "Unit 1", "zh": "第一單元" },
+    { "id": "Unit 2", "zh": "第二單元" },
+    { "id": "Review 1", "zh": "複習一" },
+    { "id": "Unit 3", "zh": "第三單元" },
+    { "id": "Unit 4", "zh": "第四單元" },
+    { "id": "Review 2", "zh": "複習二" }
+  ],
+  "grades": [
+    {
+      "grade": 4, "zh": "四年級", "en": "Grade 4",
+      "terms": [
+        { "term": 1, "zh": "上學期", "en": "Semester 1", "book": "Here We Go 3" },
+        { "term": 2, "zh": "下學期", "en": "Semester 2", "book": "Here We Go 4" }
+      ]
+    },
+    {
+      "grade": 6, "zh": "六年級", "en": "Grade 6",
+      "terms": [
+        { "term": 1, "zh": "上學期", "en": "Semester 1", "book": "Here We Go 7" },
+        { "term": 2, "zh": "下學期", "en": "Semester 2", "book": "Here We Go 8" }
+      ]
+    }
+  ],
+  "games": [
+    {
+      "id": "magic-castle",
+      "titleEn": "Escape from the Magic Castle",
+      "titleZh": "逃離魔法城堡",
+      "descEn": "Explore five magic rooms, solve puzzles and find the golden keys!",
+      "descZh": "探索五個魔法房間,解開謎題,找到金鑰匙逃出城堡!",
+      "typeEn": "Escape Room Adventure",
+      "typeZh": "密室逃脫冒險",
+      "grade": 6,
+      "term": 1,
+      "book": "Here We Go 7",
+      "unit": "Unit 4",
+      "icon": "castle",
+      "path": "./magic-castle/index.html",
+      "featured": true,
+      "status": "ready"
+    }
+  ]
+}
