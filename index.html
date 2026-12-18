@@ -53,8 +53,9 @@ a{color:inherit}
 .cn.br{right:var(--co,.5cqw);bottom:var(--co,.5cqw);transform:scale(-1,-1)}
 
 /* ---- 標題:區塊內置中,第一行 English Adventure,第二行 Island,下方中文 ---- */
-.title{left:5.4cqw;top:3.4cqw;width:45cqw;margin:0;text-align:center;pointer-events:none}
-.title h1{margin:0;font-family:var(--serif-en);font-style:italic;font-weight:800;font-size:5.9cqw;line-height:.92;letter-spacing:-.04cqw;color:var(--forest);text-align:center;
+.lead{left:5.4cqw;top:3.4cqw;width:45cqw;display:flex;flex-direction:column;align-items:center;gap:max(32px,2.4cqw)}
+.title{position:relative;z-index:2;width:100%;margin:0;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.title h1{margin:0;font-family:var(--serif-en);font-style:italic;font-weight:800;font-size:calc(5.2cqw*var(--fit,1));line-height:.95;white-space:nowrap;width:max-content;letter-spacing:-.04cqw;color:var(--forest);text-align:center;
   text-shadow:0 0 .6cqw #fff9e6,0 0 1cqw rgba(255,249,230,.9),
    .17cqw 0 0 var(--cream),-.17cqw 0 0 var(--cream),0 .17cqw 0 var(--cream),0 -.17cqw 0 var(--cream),
    .12cqw .12cqw 0 var(--cream),-.12cqw .12cqw 0 var(--cream),.12cqw -.12cqw 0 var(--cream),-.12cqw -.12cqw 0 var(--cream),
@@ -63,7 +64,7 @@ a{color:inherit}
   .title h1{-webkit-text-stroke:.46cqw var(--cream);paint-order:stroke fill;text-shadow:0 0 1.1cqw rgba(255,249,230,.85),.15cqw .5cqw .9cqw rgba(23,63,43,.3)}
   .title .zhline b{-webkit-text-stroke:.36cqw var(--cream);paint-order:stroke fill;text-shadow:0 0 .8cqw rgba(255,249,230,.85),.1cqw .3cqw .6cqw rgba(23,63,43,.28)}
 }
-.title .zhline{display:flex;align-items:center;justify-content:center;gap:1.1cqw;margin:.8cqw auto 0;padding:0}
+.title .zhline{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:1.1cqw;margin:.8cqw auto 0;padding:0}
 .title .zhline b{font-family:var(--serif-zh);font-weight:900;font-size:3cqw;letter-spacing:.7cqw;margin-right:-.7cqw;color:var(--forest);text-shadow:0 0 .6cqw #fff9e6,.12cqw .12cqw 0 var(--cream),-.12cqw -.12cqw 0 var(--cream),.12cqw -.12cqw 0 var(--cream),-.12cqw .12cqw 0 var(--cream)}
 .title .zhline svg{width:6cqw;height:1.6cqw;flex:none;filter:drop-shadow(0 0 .3cqw rgba(255,249,230,.9))}
 .title .vine{position:absolute;top:-.6cqw;width:5.2cqw;aspect-ratio:90/250;height:auto;overflow:visible;filter:drop-shadow(.1cqw .3cqw .4cqw rgba(23,63,43,.28));transform-origin:50% 0;animation:sway 7s ease-in-out infinite}
@@ -72,7 +73,7 @@ a{color:inherit}
 @keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.4deg}}
 
 /* ---- 年級按鈕:復古奇幻 RPG 面板 ---- */
-.grades{left:6.2cqw;top:21.4cqw;display:flex;gap:1.8cqw}
+.grades{position:relative;z-index:2;flex:none;display:flex;gap:1.8cqw}
 .gbtn{--cn:2.3cqw;--co:.5cqw;position:relative;display:flex;align-items:center;justify-content:center;gap:1.2cqw;width:20.8cqw;height:7.8cqw;padding:0 2.8cqw;cursor:pointer;text-align:left;color:var(--cream);
   border:.34cqw solid transparent;border-radius:.6cqw;font:inherit;isolation:isolate;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   transition:transform .22s ease,filter .22s ease,box-shadow .28s ease;animation:bob 6s ease-in-out infinite}
@@ -183,8 +184,9 @@ a{color:inherit}
   .hero.has-custom.is-phone{aspect-ratio:9/16}
   .hero.has-custom:not(.is-phone){aspect-ratio:3/4}
   .hero .ui{position:relative;left:auto;right:auto;top:auto;width:auto}
+  .hero .lead{display:contents}
   .hero .menu{order:0;justify-content:center;gap:2.4cqw;padding:3cqw 4cqw 0}
-  .hero .title{order:1;padding:3.5cqw 5cqw 1cqw}
+  .hero .title{order:1;width:auto;padding:3.5cqw 5cqw 1cqw}
   .hero .artwrap{position:relative;inset:auto;order:2;z-index:1;aspect-ratio:16/9;width:100%;margin-top:-1cqw;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
   .hero .grades{order:3;justify-content:center;gap:3cqw;padding:0 4cqw;margin-top:-1cqw}
@@ -192,7 +194,7 @@ a{color:inherit}
   .hero .card{order:4;margin:calc(var(--crest)*.5 + 4.5cqw) 4cqw 0;width:calc(100% - 8cqw);max-width:520px;align-self:center}
   .hero .fade{display:block;height:9cqw;z-index:1}
   .hero::after{content:"";display:block;order:5;height:7cqw;flex:none}
-  .title h1{font-size:clamp(34px,9.4cqw,66px);line-height:.98}
+  .title h1{font-size:calc(clamp(34px,9.4cqw,66px)*var(--fit,1));line-height:.98}
   .title .zhline{margin:2.2cqw auto 0;gap:2.4cqw}
   .title .zhline b{font-size:clamp(20px,6cqw,34px);letter-spacing:.25em;margin-right:-.25em}
   .title .zhline svg{width:clamp(30px,9cqw,56px);height:auto}
@@ -343,7 +345,8 @@ footer b{font-family:var(--serif-zh);font-weight:900}
     </a>
   </nav>
 
-  <div class="ui title">
+  <div class="ui lead">
+  <div class="title">
     <svg class="vine l" viewBox="0 0 90 250" aria-hidden="true"><use href="#vine"/></svg>
     <svg class="vine r" viewBox="0 0 90 250" aria-hidden="true"><use href="#vine"/></svg>
     <h1>English Adventure<br>Island</h1>
@@ -354,7 +357,7 @@ footer b{font-family:var(--serif-zh);font-weight:900}
     </div>
   </div>
 
-  <div class="ui grades" role="group" aria-label="選擇年級 Choose your grade">
+  <div class="grades" role="group" aria-label="選擇年級 Choose your grade">
     <button type="button" class="gbtn g4" data-grade="4">
       <svg class="cn tl" viewBox="0 0 24 24" aria-hidden="true"><use href="#corner"/></svg><svg class="cn tr" viewBox="0 0 24 24" aria-hidden="true"><use href="#corner"/></svg><svg class="cn bl" viewBox="0 0 24 24" aria-hidden="true"><use href="#corner"/></svg><svg class="cn br" viewBox="0 0 24 24" aria-hidden="true"><use href="#corner"/></svg>
       <svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V22" stroke="#fff1b8" stroke-width="2.600" stroke-linecap="round"/><path d="M24 30C13 30 6 23 6 9c13 0 18 8 18 21z" fill="url(#goldL)" stroke="#6d4a10" stroke-width="1.500" stroke-linejoin="round"/><path d="M24 24c0-11 6-18 19-18 0 13-6 18-19 18z" fill="url(#goldL)" stroke="#6d4a10" stroke-width="1.500" stroke-linejoin="round"/><path d="M10 13c5 3 10 8 14 16M38 10c-5 3-10 7-14 13" stroke="#6d4a10" stroke-width="1.200" fill="none" opacity=".6"/></svg>
@@ -365,6 +368,7 @@ footer b{font-family:var(--serif-zh);font-weight:900}
       <svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6 13 14 1.700-10.400 9.600 2.800 13.800L24 34 11.600 41.100l2.800-13.800L4 17.700 18 16z" fill="url(#goldL)" stroke="#6d4a10" stroke-width="1.700" stroke-linejoin="round"/><path d="M24 9l3.800 8.400 9 1" stroke="#fff8d8" stroke-width="1.500" fill="none" stroke-linecap="round" opacity=".8"/></svg>
       <span class="gt"><b>六年級</b><span>Grade 6</span></span>
     </button>
+  </div>
   </div>
 
   <aside class="ui card" id="heroCard" aria-label="精選遊戲 Featured game" hidden>
@@ -614,6 +618,20 @@ footer b{font-family:var(--serif-zh);font-weight:900}
   }
   fetch('./games.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(fail);
 
+})();
+
+/* =========== 標題自動縮放:字體比預期寬時縮小,絕不換行、不擠到下方按鈕 =========== */
+(function () {
+  var h1 = document.querySelector('.title h1'), t = document.querySelector('.title'), hero = document.getElementById('top');
+  if (!h1 || !t) return;
+  function fit() {
+    h1.style.setProperty('--fit', '1');
+    var avail = t.clientWidth * (hero.querySelector('.lead').offsetWidth ? 1 : .8), w = h1.getBoundingClientRect().width;
+    h1.style.setProperty('--fit', w > avail ? (avail / w).toFixed(3) : '1');
+  }
+  var rt; function later() { clearTimeout(rt); rt = setTimeout(fit, 80); }
+  fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.addEventListener('load', fit); window.addEventListener('resize', later);
 })();
 
 /* =========== 響應式背景:偵測直式專用背景圖(沒有就用原圖延伸,不會出錯) =========== */
