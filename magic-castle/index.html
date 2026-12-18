@@ -1,0 +1,2086 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Escape from the Magic Castle 逃離魔法城堡:國小五、六年級英語密室逃脫遊戲">
+<title>Escape from the Magic Castle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 版面概念:16:9 房間舞台置中,上方為窄版 HUD,任務以浮動卡片開啟,結束畫面為獨立慶祝頁 */
+:root{
+  --night:#0a0e2e; --deep:#121743; --violet:#5b3fa8; --violet-2:#7b5cd6; --lilac:#c9b8ff;
+  --gold:#ffd25e; --gold-d:#e9a21f; --ink:#f4f0ff; --muted:#bdb8e6;
+  --ok:#5fe3a1; --bad:#ff7d99; --panel:#161a4d; --panel-2:#222872; --line:rgba(201,184,255,.3);
+  --font-display:'Fredoka','Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'Fredoka','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 520px at 50% -8%,#2f2379 0%,var(--night) 62%) var(--night);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:1280px;margin:0 auto;min-height:100vh;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- 按鈕 ---------- */
+.btn{border:0;border-radius:999px;padding:.7em 1.5em;font-family:var(--font-display);font-weight:600;font-size:1.1rem;background:linear-gradient(#9473f5,#5b3fa8);color:#fff;box-shadow:0 4px 0 #3b2780,0 8px 18px rgba(0,0,0,.35);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2780}
+.btn.gold{background:linear-gradient(#ffe283,#f1a92a);color:#3a2300;box-shadow:0 4px 0 #b97708,0 8px 18px rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{padding:.45em 1.1em;font-size:1rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .ic{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.3em}
+
+/* ---------- HUD ---------- */
+#hud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 12px;border-radius:18px;background:rgba(22,26,77,.88);border:1px solid var(--line)}
+.hud-l{display:flex;flex-direction:column;line-height:1.15;margin-right:auto;min-width:0}
+.hud-l b{font-family:var(--font-display);font-size:1.05rem;color:var(--gold)}
+.hud-l span{font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.keys{display:flex;gap:4px}
+.ks{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.ks.on{background:rgba(255,210,94,.18);border-color:var(--gold);animation:glowpulse 2.4s infinite}
+.stat{display:flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:1.1rem}
+.stat small{color:var(--muted)}
+.ic{width:20px;height:20px;flex:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tool{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:12px;padding:6px 10px;font-weight:600;font-size:.95rem}
+.tool[aria-pressed="false"]{opacity:.55}
+.tool:hover{background:rgba(255,255,255,.14)}
+
+/* ---------- 舞台(16:9) ---------- */
+#game{display:flex;flex-direction:column;gap:8px}
+#stage{position:relative;width:min(100%,max(300px,calc((100vh - 235px) * 16 / 9)));aspect-ratio:16/9;margin:0 auto;border-radius:20px;overflow:hidden;border:2px solid rgba(255,210,94,.5);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 6px rgba(91,63,168,.25);background:#0b0f3a;touch-action:manipulation}
+@supports (height:100dvh){#stage{width:min(100%,max(300px,calc((100dvh - 235px) * 16 / 9)))}}
+#scene,#scene svg{display:block;width:100%;height:100%}
+#particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#particles i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff8d0 0,#ffd25e 45%,rgba(255,210,94,0) 72%);box-shadow:0 0 8px #ffd25e;opacity:.8;animation:floaty var(--d) linear var(--dl) infinite}
+.ribbon{position:absolute;left:10px;top:10px;padding:6px 14px;border-radius:14px;background:rgba(10,14,46,.8);border:1px solid rgba(255,210,94,.5);line-height:1.2;pointer-events:none;max-width:60%}
+.ribbon b{display:block;font-family:var(--font-display);font-size:clamp(.85rem,2vw,1.15rem);color:var(--gold)}
+.ribbon span{font-size:clamp(.7rem,1.5vw,.9rem);color:var(--muted)}
+.badge{position:absolute;right:10px;top:10px;padding:6px 14px;border-radius:14px;background:rgba(10,14,46,.8);border:1px solid rgba(255,210,94,.5);font-family:var(--font-display);font-size:clamp(.85rem,2vw,1.15rem);pointer-events:none}
+#toast{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:rgba(10,14,46,.94);border:2px solid var(--gold);border-radius:16px;padding:10px 18px;max-width:92%;text-align:center;pointer-events:none;animation:pop .25s;z-index:5}
+#toast .en{font-size:clamp(1rem,2.6vw,1.5rem)}
+#toast .zh{font-size:clamp(.8rem,1.8vw,1rem)}
+.goal{margin:0;text-align:center;color:var(--muted)}
+.goal b{color:var(--ink);font-family:var(--font-display)}
+
+/* ---------- SVG 場景 ---------- */
+.hot{cursor:pointer;outline:none;transition:filter .15s}
+.hot:hover,.hot:focus-visible{filter:brightness(1.22) drop-shadow(0 0 14px rgba(255,214,94,.95))}
+.hot.decoy:hover{filter:brightness(1.12) drop-shadow(0 0 8px rgba(255,255,255,.6))}
+.hot.done{opacity:.55}
+.hot.pulse{animation:hotpulse .8s ease-in-out 3}
+.tw{animation:tw 2.6s ease-in-out infinite;pointer-events:none}
+.breathe{animation:breathe 3.4s ease-in-out infinite;pointer-events:none}
+.flame{animation:flick .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.bob{animation:bob 4s ease-in-out infinite}
+.bubble{animation:rise 3s ease-in infinite;transform-box:fill-box}
+.doorglow{opacity:0;transition:opacity .6s;pointer-events:none}
+.door.unlocked .doorglow{opacity:.85}
+.door.unlocked .padlock{display:none}
+.ring{fill:none;stroke:#fff;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:ringout 1s ease-out 3;pointer-events:none}
+.rune{font-family:var(--font-display);font-weight:700;font-size:46px;fill:#ffd25e;text-anchor:middle;pointer-events:none}
+.ghostbob{animation:bob 3.2s ease-in-out infinite}
+
+/* ---------- 浮動卡片 ---------- */
+#overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:rgba(5,6,24,.74);backdrop-filter:blur(4px)}
+#overlay.show{display:flex}
+.card{position:relative;width:min(100%,780px);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:2px solid rgba(255,210,94,.6);border-radius:24px;padding:20px 22px 22px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 6px rgba(91,63,168,.3);animation:pop .28s}
+.card.narrow{width:min(100%,560px)}
+.card h2{margin:0 44px 0 0;font-family:var(--font-display);font-size:clamp(1.25rem,3.2vw,1.75rem);color:var(--gold);line-height:1.2}
+.card .sub{margin:2px 0 12px;color:var(--muted)}
+.xbtn{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);display:grid;place-items:center}
+.en{font-family:var(--font-display);font-size:clamp(1.35rem,3.6vw,2.1rem);font-weight:600;line-height:1.25}
+.zh{color:var(--muted);font-size:1rem}
+.center{text-align:center}
+.pic{width:100%;display:block;border-radius:18px}
+.media{display:flex;justify-content:center;margin:8px 0 14px}
+.media .pic{max-width:200px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{border:0;border-radius:18px;padding:14px 12px;background:#fff;color:#2b1a66;font-family:var(--font-display);font-size:clamp(1.15rem,3vw,1.55rem);font-weight:600;box-shadow:0 5px 0 #b9a8ee;min-height:64px;transition:transform .1s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt.pic-opt{padding:6px;min-height:0}
+.opt.pic-opt .pic{border-radius:14px}
+.opt.ok{background:var(--ok);box-shadow:0 5px 0 #25a56e;color:#06361f;animation:tada .6s}
+.opt.bad{background:#ffd1da;box-shadow:none;color:#8a2441;opacity:.5;animation:shake .35s}
+.opt.dim{opacity:.35}
+.fb{min-height:2.8em;margin-top:12px;font-weight:600;text-align:center;font-size:1.05rem}
+.fb.good{color:var(--ok)} .fb.no{color:var(--bad)} .fb.tip{color:var(--gold)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.audio{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px}
+.abtn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:.7em 1.3em;font-family:var(--font-display);font-size:1.2rem;font-weight:600;background:linear-gradient(#9473f5,#5b3fa8);color:#fff;box-shadow:0 4px 0 #3b2780}
+.abtn.slow{background:linear-gradient(#5fd7ff,#2a8fd0);box-shadow:0 4px 0 #1a5f90}
+.abtn.on{animation:glowpulse 1s infinite}
+.abtn .ic{width:26px;height:26px}
+.speechtext{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.1);text-align:center}
+.slots,.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.slots{min-height:68px;padding:10px;border-radius:16px;background:rgba(0,0,0,.25)}
+.slot{min-width:46px;height:56px;padding:0 10px;border-radius:12px;border:2.5px dashed var(--line);display:grid;place-items:center;font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--gold)}
+.slot.fill{border-style:solid;border-color:var(--gold);background:rgba(255,210,94,.14);animation:pop .18s}
+.slots.wrong .slot{animation:shake .4s;border-color:var(--bad);color:var(--bad)}
+.slots.right .slot{border-color:var(--ok);color:var(--ok)}
+.tile{min-width:52px;padding:.45em .8em;border:0;border-radius:12px;background:#fff;color:#2b1a66;font-family:var(--font-display);font-size:clamp(1.3rem,3.4vw,1.8rem);font-weight:700;box-shadow:0 4px 0 #b9a8ee;transition:transform .1s}
+.tile:hover:not(:disabled){transform:translateY(-2px)}
+.tile:disabled{opacity:.22;box-shadow:none}
+.tile.glow{animation:tilepulse .55s ease-in-out 4}
+.sentence{font-family:var(--font-display);font-size:clamp(1.15rem,3vw,1.6rem);text-align:center;margin:0 0 6px}
+.sentence u{display:inline-block;min-width:3.5em;border-bottom:3px solid var(--gold);text-decoration:none}
+.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.paper{background:#fff6dc;color:#3a2a14;border-radius:16px;padding:14px 16px;font-family:var(--font-display);font-size:clamp(1.05rem,2.4vw,1.25rem);line-height:1.75;box-shadow:inset 0 0 0 3px #e8cf92}
+.paper mark{background:#ffe07e;color:inherit;border-radius:5px;padding:0 3px}
+.paper .pzh{margin-top:10px;padding-top:10px;border-top:2px dashed #d9bd7a;font-family:var(--font-body);font-size:.95rem;line-height:1.6;color:#6a5330}
+.qtag{display:inline-block;margin-bottom:8px;padding:3px 12px;border-radius:999px;background:rgba(255,210,94,.18);border:1px solid var(--gold);color:var(--gold);font-weight:600;font-size:.9rem}
+.clues{display:flex;justify-content:center;gap:10px;margin:8px 0 14px}
+.clue{width:60px;height:70px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.3);border:2px dashed var(--line);font-family:var(--font-display);font-size:1.9rem;font-weight:700;color:var(--muted)}
+.clue small{font-size:.7rem;font-weight:500}
+.clue.got{border-style:solid;border-color:var(--gold);color:var(--gold);background:rgba(255,210,94,.14);text-shadow:0 0 10px #ffd25e}
+.lockbox{display:flex;justify-content:center;gap:12px;margin:10px 0 4px}
+.lockbox.wrong{animation:shake .4s}
+.dial{display:grid;gap:6px;justify-items:center}
+.dial button{width:62px;height:42px;border-radius:12px;border:0;background:var(--violet-2);color:#fff;font-size:1.3rem;box-shadow:0 3px 0 #3b2780}
+.dial output{width:62px;height:82px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(#1b1450,#0c0830);border:2px solid var(--gold);font-family:var(--font-display);font-size:2.6rem;color:var(--gold);text-shadow:0 0 12px #ffd25e}
+.keyimg{display:grid;place-items:center;margin:6px 0}
+.keyimg svg{width:150px;height:150px;animation:keyspin 2.2s ease-in-out infinite;filter:drop-shadow(0 0 18px #ffd25e)}
+.howto{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.howto li{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.07)}
+.howto b{color:var(--gold)}
+.maprow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch}
+.node{flex:1 1 120px;max-width:170px;min-width:110px;border-radius:18px;border:2px solid var(--line);background:rgba(255,255,255,.06);padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.node b{font-family:var(--font-display);font-size:.95rem;line-height:1.2}
+.node small{color:var(--muted);font-size:.8rem}
+.node .ic{width:34px;height:34px}
+.node.here{border-color:var(--gold);background:rgba(255,210,94,.14);box-shadow:0 0 18px rgba(255,210,94,.4)}
+.node.locked{opacity:.5}
+.node.done .ic{color:var(--gold)}
+.node:not(.locked):hover{background:rgba(255,255,255,.14)}
+.path{height:6px;margin:14px 12px;border-radius:6px;background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(255,255,255,.15) var(--p,0%))}
+
+/* ---------- 開始 / 結束畫面 ---------- */
+.startwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center;flex:1}
+.castle{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/3.2;border:2px solid rgba(255,210,94,.5);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.castle svg{width:100%;height:100%;display:block}
+.hero{display:flex;flex-direction:column;gap:14px;min-width:0}
+.title{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(2.1rem,5.4vw,3.6rem);line-height:1.05;background:linear-gradient(#fff3b0,#ffc83d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.titlezh{margin:0;font-size:1.3rem;color:var(--lilac);font-weight:700}
+.form{display:grid;gap:10px;padding:16px;border-radius:20px;background:rgba(22,26,77,.8);border:1px solid var(--line)}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+.form input{font:inherit;font-size:1.15rem;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:#0e1240;color:var(--ink);width:100%;min-width:0}
+.form input:focus{border-color:var(--gold);outline:none}
+.form .err{min-height:1.3em;color:var(--bad);font-weight:600;font-size:.95rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.small{font-size:.85rem;color:var(--muted)}
+#end{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0 30px}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#end>*:not(canvas){position:relative;z-index:2}
+.escaped{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(2.4rem,8vw,5rem);background:linear-gradient(#fff3b0,#ffc83d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));animation:tada 1.2s .6s both}
+.chestwrap{width:min(280px,60vw)}
+.chestwrap svg{width:100%;display:block;overflow:visible}
+.lid{transform-box:view-box;transform-origin:60px 108px;transition:transform 1.2s cubic-bezier(.2,1.3,.4,1)}
+.open .lid{transform:rotate(-68deg)}
+.rays{opacity:0;transition:opacity 1s .5s}
+.open .rays{opacity:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:min(100%,820px)}
+.stat2{padding:12px 14px;border-radius:16px;background:rgba(22,26,77,.88);border:1px solid var(--line);text-align:center}
+.stat2 small{display:block;color:var(--muted)}
+.stat2 b{font-family:var(--font-display);font-size:1.7rem;color:var(--gold);overflow-wrap:anywhere}
+.review{width:min(100%,820px);padding:14px 16px;border-radius:18px;background:rgba(22,26,77,.88);border:1px solid var(--line)}
+.review h3{margin:0 0 8px;font-family:var(--font-display);color:var(--gold)}
+.review ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.review li{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+.review li b{color:var(--ok)}
+.certbox{display:grid;gap:12px;justify-items:center}
+.certbox img{width:100%;border-radius:12px;border:3px solid var(--gold)}
+
+/* ---------- 特效層 ---------- */
+#fx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.cf{position:absolute;width:10px;height:14px;border-radius:2px;animation:cfly 1.1s ease-out forwards}
+.cheer{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,7vw,3.6rem);color:var(--gold);text-shadow:0 4px 0 #6a3a00,0 0 28px #ffd25e;animation:cheerup 1.1s ease-out forwards;white-space:nowrap}
+.cheer small{display:block;font-size:.45em;color:#fff;text-shadow:0 2px 6px #000}
+.fall{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall var(--d) linear var(--dl) infinite;z-index:1;pointer-events:none}
+#doorfx{position:fixed;inset:0;z-index:80;pointer-events:none;display:none;overflow:hidden}
+#doorfx.run{display:block}
+#doorfx .light{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fffbe0 0,#ffe07e 25%,#ffb347 60%,#5b3fa8 100%);opacity:0;animation:lightin 1.9s ease-in-out forwards}
+#doorfx .half{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#4a2a6e,#6b3f8f 40%,#4a2a6e);border:6px solid var(--gold);box-shadow:inset 0 0 0 14px rgba(0,0,0,.18);animation:dleft 1.9s cubic-bezier(.6,0,.3,1) forwards}
+#doorfx .half.l{left:0;transform-origin:left;border-right-width:10px}
+#doorfx .half.r{right:0;transform-origin:right;animation-name:dright;border-left-width:10px}
+#doorfx .half::after{content:"";position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:var(--gold);box-shadow:0 0 20px #ffd25e}
+#doorfx .half.l::after{right:22px} #doorfx .half.r::after{left:22px}
+
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes tada{0%{transform:scale(1)}20%{transform:scale(1.12) rotate(-3deg)}40%{transform:scale(1.12) rotate(3deg)}60%{transform:scale(1.08) rotate(-2deg)}100%{transform:scale(1)}}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.55)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes flick{from{transform:scaleY(.9) rotate(-3deg)}to{transform:scaleY(1.1) rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-70px);opacity:0}}
+@keyframes floaty{0%{transform:translate(0,40px);opacity:0}15%{opacity:.85}85%{opacity:.85}100%{transform:translate(var(--dx,20px),-260px);opacity:0}}
+@keyframes hotpulse{50%{filter:brightness(1.7) drop-shadow(0 0 24px #fff)}}
+@keyframes ringout{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 0 rgba(255,210,94,0)}50%{box-shadow:0 0 18px rgba(255,210,94,.75)}}
+@keyframes tilepulse{50%{transform:scale(1.18);box-shadow:0 0 22px #ffd25e}}
+@keyframes keyspin{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.1)}}
+@keyframes cfly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes cheerup{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes dleft{0%{transform:scaleX(1)}35%{transform:scaleX(1)}100%{transform:scaleX(.04)}}
+@keyframes dright{0%{transform:scaleX(1)}35%{transform:scaleX(1)}100%{transform:scaleX(.04)}}
+@keyframes lightin{0%{opacity:0}40%{opacity:.5}60%{opacity:1}85%{opacity:1}100%{opacity:0}}
+
+@media (max-width:820px){
+  .startwrap{grid-template-columns:minmax(0,1fr)}
+  .read{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .tool .lbl{display:none}
+  .ribbon{display:none}
+  .opts{gap:8px}
+  .card{padding:16px 14px 18px}
+  .hud-l span{max-width:150px}
+  .ks{width:28px;height:28px}
+  .form .row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #particles{display:none}
+}
+</style>
+<!--BODY-->
+<div id="app">
+  <header id="hud" hidden>
+    <div class="hud-l"><b id="hudLevel">Level 1</b><span id="hudName"></span></div>
+    <div class="keys" id="hudKeys" aria-label="Keys collected"></div>
+    <div class="stat" title="Time 時間"><span id="icTime"></span><b id="hudTime">00:00</b></div>
+    <div class="stat" title="Score 分數"><span id="icStar"></span><b id="hudScore">0</b><small>/100</small></div>
+    <div class="tools">
+      <button class="tool" id="btnMap" aria-label="Map 地圖"></button>
+      <button class="tool" id="btnHint" aria-label="Hint 提示"></button>
+      <button class="tool" id="btnMusic" aria-label="Music 音樂" aria-pressed="true"></button>
+      <button class="tool" id="btnSfx" aria-label="Sound effects 音效" aria-pressed="true"></button>
+    </div>
+  </header>
+
+  <main style="display:flex;flex-direction:column;flex:1;gap:10px">
+    <section id="start" class="startwrap">
+      <div class="castle" id="castleBox"><div id="castleArt"></div><div id="startParticles" class="startp"></div></div>
+      <div class="hero">
+        <h1 class="title">Escape from the Magic Castle</h1>
+        <p class="titlezh">逃離魔法城堡 · 英語密室逃脫</p>
+        <form class="form" id="nameForm" autocomplete="off">
+          <div class="row">
+            <label for="inCls">Class 班級<input id="inCls" maxlength="8" placeholder="5-2" inputmode="text"></label>
+            <label for="inSeat">Seat No. 座號<input id="inSeat" maxlength="3" placeholder="12" inputmode="numeric"></label>
+          </div>
+          <label for="inNick">Nickname 暱稱<input id="inNick" maxlength="14" placeholder="Lucy"></label>
+          <fieldset class="diff" id="diffBox"><legend>Level 難度</legend>
+            <label class="dopt" data-d="easy"><input type="radio" name="diff" value="easy"><span class="dn">Easy<small>輕鬆</small></span><span class="dd">Pictures + Chinese help<br>圖片與中文提示多</span></label>
+            <label class="dopt" data-d="normal"><input type="radio" name="diff" value="normal" checked><span class="dn">Normal<small>標準</small></span><span class="dd">The standard game<br>標準挑戰</span></label>
+            <label class="dopt" data-d="hard"><input type="radio" name="diff" value="hard"><span class="dn">Hard<small>挑戰</small></span><span class="dd">Longer text, less help<br>文章較長、提示較少</span></label>
+          </fieldset>
+          <div class="err" id="nameErr" role="alert"></div>
+          <div class="btnrow">
+            <button type="submit" class="btn gold" id="btnStart">Start Adventure 開始冒險</button>
+            <button type="button" class="btn ghost" id="btnHow">How to Play 玩法</button>
+          </div>
+          <div class="btnrow" id="contRow" hidden>
+            <button type="button" class="btn" id="btnContinue">Continue 繼續上次進度</button>
+          </div>
+          <div class="small">資料只存在這台裝置的瀏覽器,不會上傳。 Your data stays on this device.</div>
+        </form>
+      </div>
+    </section>
+
+    <section id="game" hidden>
+      <div id="stage">
+        <div id="scene"></div>
+        <div id="particles"></div>
+        <div class="ribbon" id="ribbon"></div>
+        <div class="badge" id="progBadge"></div>
+        <div id="toast" hidden></div>
+        <div id="flash"></div>
+      </div>
+      <div id="bagbar">
+        <div class="bagl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4z"/></svg>Bag 背包</div>
+        <div id="bagslots"></div>
+        <div class="bagbtns">
+          <button type="button" class="tool" id="bLook">Look 查看</button>
+          <button type="button" class="tool" id="bNotes">Notes 線索</button>
+        </div>
+        <div class="small" id="bagHelp" style="flex-basis:100%"></div>
+      </div>
+      <p class="goal" id="goal"></p>
+    </section>
+
+    <section id="end" hidden>
+      <canvas id="fw"></canvas>
+      <div class="chestwrap" id="chestArt"></div>
+      <h2 class="escaped">You Escaped!</h2>
+      <p class="zh" style="margin:-6px 0 0;font-size:1.2rem">恭喜你成功逃離魔法城堡!</p>
+      <div class="stats" id="endStats"></div>
+      <div class="review" id="endReview"></div>
+      <div class="btnrow" style="justify-content:center">
+        <button class="btn gold" id="btnCert">Download Certificate 下載證書</button>
+        <button class="btn" id="btnAgain">Play Again 重新挑戰</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="overlay" role="dialog" aria-modal="true"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="doorfx" aria-hidden="true"><div class="light"></div><div class="half l"></div><div class="half r"></div></div>
+<style>
+/* ===== 沉浸式升級:場景分層(視差)、道具、背包、放大鏡、開門動畫 ===== */
+#scene svg{--px:0;--py:0}
+.layer{transform-origin:800px 450px}
+.layer.bg{transform:translate(calc(var(--px) * -9px),calc(var(--py) * -5px)) scale(1.045)}
+.layer.mid{transform:translate(calc(var(--px) * -20px),calc(var(--py) * -10px))}
+.layer.fg{transform:translate(calc(var(--px) * -48px),calc(var(--py) * -22px)) scale(1.03)}
+.layer.mid .hot:not(:hover):not(:focus-visible):not(.door){filter:drop-shadow(0 7px 5px rgba(0,0,0,.38))}
+.hot.prop:hover,.hot.prop:focus-visible{filter:brightness(1.18) drop-shadow(0 0 14px rgba(255,214,94,.95))}
+
+/* 地毯:點擊後滑開 */
+.hot.rug{transform-box:fill-box;transform-origin:center;transition:transform .95s cubic-bezier(.4,.1,.2,1),filter .15s}
+.hot.rug.moved{transform:translate(var(--rx,-330px),22px) rotate(-4deg)}
+/* 抽屜:拉出時面板往下滑,露出裡面的東西 */
+.drawer .dpanel2{transform-box:fill-box;transform-origin:50% 0;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+.drawer.open .dpanel2{transform:translateY(var(--dy,40px)) scale(1.05)}
+.drawer .ditem{opacity:0;transition:opacity .35s .35s}
+.drawer.open .ditem{opacity:1}
+.drawer.taken .ditem{display:none}
+/* 寶箱 */
+.chestp .clid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .9s cubic-bezier(.3,1.4,.4,1)}
+.chestp.open .clid{transform:rotate(-62deg)}
+.chestp .cglow{opacity:0;transition:opacity .6s}
+.chestp.open .cglow{opacity:1}
+.floatbook.empty{opacity:.5;filter:grayscale(.7)}
+.clockp .sec{animation:spin60 60s linear infinite}
+@keyframes spin60{to{transform:rotate(360deg)}}
+/* 門:門板向內打開,露出門後的光 */
+.door .dpanel{transform-box:fill-box;transform-origin:left center;transition:transform 1.2s cubic-bezier(.5,0,.3,1)}
+.door .dlight{opacity:0;transition:opacity .9s}
+.door.opening .dpanel{transform:scaleX(.07) skewY(7deg)}
+.door.opening .dlight{opacity:1}
+.door.opening{filter:drop-shadow(0 0 40px #fff3b0)!important}
+
+/* 場景切換 */
+#scene{transition:transform 1.3s cubic-bezier(.6,0,.9,.5),opacity 1.3s}
+#scene.zoomin{transform:scale(3.4);opacity:.85}
+#stage.entering #scene{animation:roomIn 1.3s cubic-bezier(.2,.7,.2,1)}
+@keyframes roomIn{from{transform:scale(1.7);filter:brightness(2.4) blur(6px);opacity:.3}to{transform:scale(1);filter:none;opacity:1}}
+#flash{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle,#fffbe0,#ffe07e 50%,#ffb347)}
+#flash.on{opacity:1}
+#stage.has-sel,#stage.has-sel .hot{cursor:crosshair}
+#stage.has-sel .hot.prop,#stage.has-sel .hot.door{animation:selglow 1.2s ease-in-out infinite}
+@keyframes selglow{50%{filter:drop-shadow(0 0 12px #5fe3ff)}}
+
+/* 背包列 */
+#bagbar{width:min(100%,max(300px,calc((100dvh - 235px) * 16 / 9)));margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:16px;background:rgba(22,26,77,.92);border:1px solid var(--line)}
+#bagbar.flash{animation:glowpulse .8s 3}
+.bagl{display:flex;align-items:center;gap:6px;font-family:var(--font-display);color:var(--gold);font-weight:600}
+#bagslots{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.slotb{width:62px;height:62px;border-radius:14px;border:2px dashed var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;position:relative;padding:2px;color:var(--ink)}
+.slotb.has{border-style:solid;border-color:rgba(255,210,94,.5);background:rgba(255,255,255,.08)}
+.slotb.sel{border-color:#5fe3ff;box-shadow:0 0 16px #5fe3ff;background:rgba(95,227,255,.2)}
+.slotb svg{width:42px;height:42px;margin-bottom:8px}
+.slotb span{position:absolute;bottom:0;left:0;right:0;font-size:.6rem;line-height:1.3;text-align:center;background:rgba(10,14,46,.85);border-radius:0 0 12px 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
+.bagbtns{display:flex;gap:6px}
+.fly{position:fixed;left:0;top:0;z-index:90;pointer-events:none;filter:drop-shadow(0 0 10px #ffd25e)}
+
+/* 放大鏡 */
+.lens{position:absolute;z-index:8;pointer-events:none;animation:lensin 3.9s ease-in-out forwards}
+.lens .lc{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;border:6px solid #ffd25e;background:#0a0e2e;box-shadow:0 0 0 4px rgba(10,14,46,.65),0 0 44px rgba(255,214,94,.85)}
+.lens .lc svg{width:100%;height:100%;display:block}
+.lens .gl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.6),rgba(255,255,255,0) 42%)}
+.lens .hd{position:absolute;left:50%;top:50%;width:18px;height:88%;margin-left:-9px;border-radius:10px;background:linear-gradient(90deg,#b97708,#ffd25e,#b97708);transform-origin:50% 0;transform:rotate(-42deg)}
+@keyframes lensin{0%{transform:scale(.25) rotate(-30deg) translate(-60px,-40px);opacity:0}16%{transform:scale(1.18) rotate(6deg);opacity:1}28%{transform:scale(1) translate(0,0)}52%{transform:translate(18px,-8px)}72%{transform:translate(-8px,6px)}88%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
+.cluebub{position:absolute;z-index:9;transform:translate(-50%,-100%);width:max-content;max-width:min(86%,430px);background:#fff6dc;color:#3a2a14;border:3px solid #e9a21f;border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:bubin .35s .9s both,bubout .4s 3.4s forwards;cursor:pointer}
+.cluebub .en{font-size:clamp(1rem,2.4vw,1.35rem);color:#3a2a14}
+.cluebub .zh{color:#6a5330;font-size:.9rem}
+@keyframes bubin{from{opacity:0;margin-top:14px}to{opacity:1;margin-top:0}}
+@keyframes bubout{to{opacity:0}}
+
+/* 數字鎖 / 時鐘 / 魔法書 */
+.dialcol{display:grid;gap:4px;justify-items:center}
+.dialcol small{color:var(--muted);font-size:.8rem;text-align:center}
+.clockbig{display:grid;place-items:center;margin:6px 0}
+.clockbig svg{width:min(240px,60vw);filter:drop-shadow(0 0 18px rgba(255,214,94,.6))}
+.clockbig .sec{animation:spin60 60s linear infinite}
+.bookwrap{display:grid;gap:10px;justify-items:center}
+.bk{width:min(100%,640px);min-height:250px;border-radius:14px;border:4px solid #b8814f;padding:20px 24px;color:#3a2a14;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.5);background:linear-gradient(90deg,#f1dfae 0,#fff6dc 8%,#fff6dc 47%,#d9bd7a 50%,#fff6dc 53%,#fff6dc 92%,#f1dfae 100%);perspective:1200px;overflow:hidden}
+.pgin{animation:pageflip .55s ease-out;transform-origin:left center;display:grid;gap:10px;place-items:center;text-align:center;min-height:200px;align-content:center}
+.pgin .en{color:#3a2a14;font-size:clamp(1.15rem,3vw,1.7rem)}
+.pgin .zh{color:#7a5f36}
+.pgin .clocks{display:flex;gap:16px;justify-content:center}
+.pgin .clocks svg{width:92px}
+@keyframes pageflip{from{transform:rotateY(-88deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+.corner{position:absolute;right:0;bottom:0;width:96px;height:96px;border:0;background:linear-gradient(135deg,rgba(0,0,0,0) 50%,#ffd25e 50%);cursor:pointer;animation:glowpulse 1.2s infinite;color:#4a2f00;font-weight:700;font-size:.8rem;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px 10px}
+.pagectl{display:flex;align-items:center;gap:14px}
+.notelist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.notelist li{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08)}
+.lookbig{display:grid;place-items:center}
+.lookbig svg{width:110px;height:110px;filter:drop-shadow(0 0 14px #ffd25e)}
+@media (max-width:620px){#bagslots{order:3;flex:1 1 100%}.bagl{margin-right:auto}.cluebub{max-width:92%}.slotb{width:52px;height:52px}.slotb svg{width:32px;height:32px}.bagbtns .tool .lbl{display:none}}
+@media (prefers-reduced-motion:reduce){.lens,.cluebub{animation-duration:.01ms!important}}
+
+/* ---- 難度選擇器 ---- */
+.diff{border:0;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-width:0}
+.diff legend{padding:0 0 4px;font-weight:700;font-size:.95rem;color:var(--gold)}
+.dopt{position:relative;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;padding:9px 6px 8px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);cursor:pointer;min-width:0;transition:transform .12s,border-color .12s,background .12s}
+.dopt:hover{transform:translateY(-2px)}
+.dopt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.dopt .dn{font-family:var(--font-display);font-weight:700;font-size:1.15rem;line-height:1.1}
+.dopt .dn small{display:block;font-size:.78rem;font-weight:500;opacity:.8}
+.dopt .dd{font-size:.72rem;opacity:.85;line-height:1.3}
+.dopt[data-d=easy].on{border-color:#5fe3a1;background:rgba(95,227,161,.2)}
+.dopt[data-d=normal].on{border-color:#ffd25e;background:rgba(255,210,94,.2)}
+.dopt[data-d=hard].on{border-color:#ff7d99;background:rgba(255,125,153,.22)}
+.dopt:focus-within{outline:3px solid #fff;outline-offset:2px}
+.slot.lock{opacity:.75;background:#e6dcff;border-style:solid}
+.dtag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:700;margin-left:6px;color:#1a1040}
+.dtag.easy{background:#5fe3a1}.dtag.normal{background:#ffd25e}.dtag.hard{background:#ff7d99}
+@media(max-width:520px){.dopt .dd{display:none}.dopt{padding:8px 4px}}
+</style>
+<script>
+'use strict';
+/* =====================================================================
+ * 【一、教師資料區 TEACHER DATA】—— 想換單字、句型、故事,只要改這一區!
+ * 規則:
+ *  - 第 1~4 關每關要剛好 5 題(場景裡有 5 個可點物件)。
+ *  - 第 5 關有 4 題閱讀題,每題的 digit 會組成最後的 4 位數密碼,
+ *    slot 是這個數字在密碼中的位置(0~3),題目顯示順序會隨機,
+ *    但密碼順序永遠依 slot 排列。
+ *  - vocab 的 key 必須對應到下方 ACT 圖示名稱(getup、gotoschool...)。
+ * ===================================================================== */
+const DATA = {
+  // ① 單字庫(en 英文 / zh 中文)
+  vocab: {
+    getup:          { en: 'get up',          zh: '起床' },
+    gotoschool:     { en: 'go to school',    zh: '上學' },
+    havelunch:      { en: 'have lunch',      zh: '吃午餐' },
+    gohome:         { en: 'go home',         zh: '回家' },
+    dohomework:     { en: 'do my homework',  zh: '寫功課' },
+    playbasketball: { en: 'play basketball', zh: '打籃球' },
+    takeshower:     { en: 'take a shower',   zh: '洗澡' },
+    gobed:          { en: 'go to bed',       zh: '上床睡覺' }
+  },
+
+  // ② 開場故事(英文 + 繁體中文)
+  story: [
+    { en: 'You were reading an old book in the library.',           zh: '你正在圖書館裡讀一本舊書。' },
+    { en: 'Suddenly, a bright light came out of the book!',        zh: '突然,書裡冒出一道亮光!' },
+    { en: 'Now you are inside a magic castle. The big gate is locked!', zh: '現在你在一座魔法城堡裡,大門被鎖住了!' },
+    { en: 'Find five golden keys and escape!',                      zh: '找到五把金鑰匙,逃出城堡吧!' }
+  ],
+
+  // ③ 每個房間的資料:名稱、故事、目標、干擾物件的英文提示
+  levels: {
+    1: { name: 'The Mysterious Bedroom', zh: '神祕臥室',
+         story: { en: 'The castle clock rings. Something is hiding in this bedroom!', zh: '城堡的鐘響了。這間臥室裡藏著東西!' },
+         goal:  { en: 'Find 5 hidden objects. Explore the room and make the golden key!', zh: '找出 5 個隱藏物件,探索房間並做出金鑰匙!' },
+         tips: {
+           d_teddy:    { en: 'This is a teddy bear. It is soft.',       zh: '這是泰迪熊,它好柔軟。' },
+           d_painting: { en: 'A painting of the castle. It is pretty!', zh: '一幅城堡的畫,真漂亮!' },
+           d_plant:    { en: 'A green plant. It likes water.',          zh: '一盆綠色植物,它喜歡水。' },
+           d_window:   { en: 'Look! The moon is big and bright.',       zh: '看!月亮又大又亮。' },
+           d_slippers: { en: 'Pink slippers. They are warm.',           zh: '粉紅色拖鞋,穿起來好暖。' },
+           d_books:    { en: 'Three story books. Not a clue!',          zh: '三本故事書,不是線索!' } } },
+    2: { name: 'The Magic Library', zh: '魔法圖書館',
+         story: { en: 'Magic books are flying on the shelves. Catch them and spell the words!', zh: '魔法書在書架上飛來飛去。抓住它們,拼出單字吧!' },
+         goal:  { en: 'Click 5 glowing magic books. Find the golden key!', zh: '點擊 5 本發光的魔法書,並找出金鑰匙!' },
+         tips: {
+           d_ladder: { en: 'A tall ladder. Be careful!',               zh: '一座高高的梯子,要小心!' },
+           d_float:  { en: 'This book is empty. Shhh!',                zh: '這本書是空的,噓!' },
+           d_candle: { en: 'A candle. It makes the room warm.',        zh: '一根蠟燭,讓房間暖暖的。' },
+           d_sign:   { en: 'Be quiet in the library.',                 zh: '在圖書館要保持安靜。' } } },
+    3: { name: 'The Ghost Restaurant', zh: '幽靈餐廳',
+         story: { en: 'Friendly ghosts run this restaurant. Listen to their orders!', zh: '這間餐廳由友善的幽靈經營。仔細聽他們的點餐!' },
+         goal:  { en: 'Click 5 things on the table and listen. Find the golden key!', zh: '點擊桌上的 5 樣東西並仔細聽,再找出金鑰匙!' },
+         tips: {
+           d_ghost1:     { en: 'Boo! Welcome to our restaurant!',      zh: '嘘!歡迎光臨我們的餐廳!' },
+           d_ghost2:     { en: 'I am a happy ghost. Hello!',           zh: '我是快樂的幽靈。哈囉!' },
+           d_chandelier: { en: 'Many candles. It is bright!',          zh: '好多蠟燭,真明亮!' },
+           d_window:     { en: 'It is night. The moon is out.',        zh: '現在是晚上,月亮出來了。' },
+           d_cake:       { en: 'A big cake! Yummy!',                   zh: '一個大蛋糕!好好吃!' } } },
+    4: { name: "The Wizard's Laboratory", zh: '巫師實驗室',
+         story: { en: 'The wizard left magic potions. Each one hides a secret sentence!', zh: '巫師留下了魔法藥水。每一瓶都藏著一個祕密句子!' },
+         goal:  { en: 'Click 5 colorful potions. Find the golden key!', zh: '點擊 5 瓶彩色魔法藥水,並找出金鑰匙!' },
+         tips: {
+           d_cauldron: { en: 'Bubble, bubble! The soup is hot.',      zh: '咕嚕咕嚕!湯好燙。' },
+           d_jars:     { en: 'Magic jars. Do not open them!',          zh: '魔法罐子,不要打開!' },
+           d_owl:      { en: 'An owl in a wizard hat. Hoo hoo!',       zh: '戴巫師帽的貓頭鷹。咕咕!' },
+           d_circle:   { en: 'A magic circle. It is glowing.',         zh: '一個魔法陣,它在發光。' },
+           d_window:   { en: 'The stars are shining tonight.',         zh: '今晚星星閃閃發亮。' } } },
+    5: { name: 'The Secret Dungeon', zh: '神祕地下室',
+         story: { en: 'This is the last room. Read the old diary and find the secret code!', zh: '這是最後一個房間。讀讀老日記,找出祕密密碼!' },
+         goal:  { en: 'Read the diary, get 4 clue numbers, open the chest, then use the golden key on the gate.', zh: '閱讀日記、取得 4 個線索數字、打開寶箱,再用金鑰匙開大門。' },
+         tips: {
+           d_torch1: { en: 'A torch. It is hot! Do not touch.',        zh: '火把,好燙!不要碰。' },
+           d_torch2: { en: 'Another torch. It is warm here.',          zh: '另一支火把,這裡好暖和。' },
+           d_barrel: { en: 'Old barrels. They are empty.',             zh: '舊木桶,裡面是空的。' },
+           d_bat:    { en: 'A sleepy bat. Shhh!',                      zh: '一隻想睡覺的蝙蝠,噓!' },
+           d_coins:  { en: 'Gold coins! But we need the key.',         zh: '金幣!但我們需要的是鑰匙。' } } }
+  },
+
+  // ④ 第 1 關:看圖選英文單字(vocab = 單字庫 key;可加 wrong:['...'] 指定錯誤選項)
+  level1: [
+    { vocab: 'getup' }, { vocab: 'gotoschool' }, { vocab: 'havelunch' },
+    { vocab: 'gohome' }, { vocab: 'dohomework' }
+  ],
+
+  // ⑤ 第 2 關:字母重組(sentence 的 ____ 會換成單字)
+  level2: [
+    { word: 'lunch',      zh: '午餐', icon: 'havelunch',      sentence: 'I have ____ at twelve.' },
+    { word: 'school',     zh: '學校', icon: 'gotoschool',     sentence: 'I go to ____ at eight.' },
+    { word: 'shower',     zh: '淋浴', icon: 'takeshower',     sentence: 'I take a ____ at nine.' },
+    { word: 'homework',   zh: '功課', icon: 'dohomework',     sentence: 'I do my ____ at five.' },
+    { word: 'basketball', zh: '籃球', icon: 'playbasketball', sentence: 'I play ____ at four.' }
+  ],
+
+  // ⑥ 第 3 關:聽力。say = 要朗讀的句子(可多句);
+  //    type 'icon' → 選活動圖片(answer 為單字庫 key);type 'clock' → 選時鐘(answer 為幾點 1~12)
+  level3: [
+    { say: ['get up'],                                                   type: 'icon',  answer: 'getup',          zh: '起床' },
+    { say: ['play basketball'],                                          type: 'icon',  answer: 'playbasketball', zh: '打籃球' },
+    { say: ['I go to school at eight.'],                                 type: 'clock', answer: 8,                zh: '我八點去上學。' },
+    { say: ['What time do you have breakfast?', 'I have breakfast at seven.'], type: 'clock', answer: 7,          zh: '你幾點吃早餐?我七點吃早餐。' },
+    { say: ['What time do you go to bed?', 'I go to bed at nine.'],      type: 'clock', answer: 9,                zh: '你幾點上床睡覺?我九點睡覺。' }
+  ],
+
+  // ⑦ 第 4 關:句子重組(標點會自動拆成獨立的字卡)
+  level4: [
+    { sentence: 'I get up at seven.',                 zh: '我七點起床。' },
+    { sentence: 'What time do you have dinner?',      zh: '你幾點吃晚餐?' },
+    { sentence: 'I do my homework at five.',          zh: '我五點寫功課。' },
+    { sentence: 'What time do you take a shower?',    zh: '你幾點洗澡?' },
+    { sentence: 'I go to bed at nine.',               zh: '我九點上床睡覺。' }
+  ],
+
+  // ⑧ 第 5 關:短文閱讀 + 密碼(短文 56 字;ref = 對應短文第幾句,用於提示)
+  level5: {
+    passage: [
+      'Tom is a happy student.', 'He gets up at six every day.', 'He goes to school at seven.',
+      'He has lunch at twelve.', 'He goes home at four.', 'He plays basketball at five.',
+      'Then he does his homework at seven.', 'He takes a shower at eight.',
+      'He goes to bed at nine.', 'Tom loves his day!'
+    ],
+    passageZh: '湯姆是個快樂的學生。他每天六點起床。他七點去上學。他十二點吃午餐。他四點回家。他五點打籃球。然後他七點寫功課。他八點洗澡。他九點上床睡覺。湯姆愛他的一天!',
+    questions: [
+      { q: 'What time does Tom get up?',        zh: '湯姆幾點起床?',   options: ['five', 'six', 'seven', 'eight'],  answer: 'six',   digit: 6, slot: 0, ref: 1 },
+      { q: 'What time does Tom go to school?',  zh: '湯姆幾點去上學?', options: ['six', 'seven', 'eight', 'nine'],  answer: 'seven', digit: 7, slot: 1, ref: 2 },
+      { q: 'What time does Tom go home?',       zh: '湯姆幾點回家?',   options: ['three', 'four', 'five', 'six'],   answer: 'four',  digit: 4, slot: 2, ref: 4 },
+      { q: 'What time does Tom go to bed?',     zh: '湯姆幾點上床睡覺?', options: ['eight', 'nine', 'ten', 'eleven'], answer: 'nine',  digit: 9, slot: 3, ref: 8 }
+    ]
+  }
+};
+
+
+/* =====================================================================
+ * 【一之一、難度設定 DIFFICULTY】—— 老師可以直接調整(故事、場景、學習目標三種難度都相同)
+ *   wp = 答錯一次扣幾分;hp = 用提示扣幾分;floor = 每題最低得分(每題滿分 4 分,全場 100 分)
+ *   l1.opts 選項數;l1.zh 選項下是否顯示中文;l1.similar 是否用相近的干擾選項
+ *   l2.pre 預先放好的字母數(長單字 +1);l2.extra 干擾字母數;l2.pic/zh 是否顯示圖片與中文
+ *   l3.opts 選項數;l3.auto 自動播放速度;l3.text 一開始就顯示文字;l3.near 時鐘干擾選項接近答案
+ *   l4.pre 預先放好的單字數;l4.extra 干擾單字數;l4.zh 是否顯示中文句意
+ *   l5.set 使用哪一篇短文(見 PASSAGES);l5.opts 選項數;l5.zh 短文中文是否一開始就展開
+ *   help = 房間裡的輔助:ring 提示圈、sparkle 道具閃光、dialSentence 抽屜鎖旁邊的句子、dialAuto 自動出現鎖的提示、chestLabels 寶箱旁的文字
+ * ===================================================================== */
+/* =====================================================================
+ * 【成績回傳 SCORE_URL】—— 貼上 Google Apps Script 網頁應用程式網址(結尾 /exec),學生通關時會自動送出成績。
+ *   留空 '' 代表不回傳(學生資料只存在自己的裝置)。設定方式請看說明文件。
+ * ===================================================================== */
+const SCORE_URL = '';
+
+const DIFFICULTY = {
+  easy: { label: 'Easy', zh: '輕鬆', wp: 1, hp: 0, floor: 2,
+    l1: { opts: 3, zh: true, similar: false }, l2: { pre: 1, extra: 0, pic: true, zh: true },
+    l3: { opts: 3, auto: .55, text: true, near: false }, l4: { pre: 1, extra: 0, zh: true },
+    l5: { set: 'easy', opts: 3, zh: true }, help: { ring: true, sparkle: true, dialSentence: true, dialAuto: true, chestLabels: true } },
+  normal: { label: 'Normal', zh: '標準', wp: 1, hp: 1, floor: 1,
+    l1: { opts: 4, zh: false, similar: false }, l2: { pre: 0, extra: 0, pic: true, zh: true },
+    l3: { opts: 4, auto: .9, text: false, near: false }, l4: { pre: 0, extra: 0, zh: false },
+    l5: { set: 'normal', opts: 4, zh: false }, help: { ring: true, sparkle: true, dialSentence: true, dialAuto: false, chestLabels: true } },
+  hard: { label: 'Hard', zh: '挑戰', wp: 1, hp: 2, floor: 1,
+    l1: { opts: 4, zh: false, similar: true }, l2: { pre: 0, extra: 2, pic: false, zh: false },
+    l3: { opts: 4, auto: .9, text: false, near: true }, l4: { pre: 0, extra: 1, zh: false },
+    l5: { set: 'hard', opts: 4, zh: false }, help: { ring: false, sparkle: false, dialSentence: false, dialAuto: false, chestLabels: false } }
+};
+// 第 1、3 關 Hard 用的相近干擾選項(活動單字庫 key)
+const SIMILAR = {
+  getup: ['gobed', 'takeshower', 'gohome'], gotoschool: ['gohome', 'dohomework', 'getup'], havelunch: ['dohomework', 'takeshower', 'gobed'],
+  gohome: ['gotoschool', 'gobed', 'playbasketball'], dohomework: ['gotoschool', 'havelunch', 'takeshower'],
+  playbasketball: ['gohome', 'dohomework', 'gotoschool'], takeshower: ['gobed', 'getup', 'havelunch'], gobed: ['getup', 'takeshower', 'gohome']
+};
+// 第 5 關三種長度的短文:Easy 約 30 字、Normal 約 56 字(DATA.level5)、Hard 約 80 字且有干擾資訊。答案與密碼數字三種難度都相同。
+// refs[i] = 第 i 題的答案在第幾句(提示用)
+const PASSAGES = {
+  easy: {
+    passage: ['Tom is a happy student.', 'He gets up at six.', 'He goes to school at seven.', 'He goes home at four.', 'He goes to bed at nine.', 'Tom loves his day!'],
+    zh: '湯姆是個快樂的學生。他六點起床。他七點去上學。他四點回家。他九點上床睡覺。湯姆愛他的一天!', refs: [1, 2, 3, 4]
+  },
+  hard: {
+    passage: ['Tom is a happy student.', 'His sister Amy is happy too.', 'Tom gets up at six, but Amy gets up at seven.', 'Tom goes to school at seven.', 'Amy goes to school at eight.',
+      'He has lunch at twelve at school.', 'Then he plays basketball at three.', 'He goes home at four.', 'He does his homework at five and takes a shower at eight.',
+      'Tom goes to bed at nine, but Amy goes to bed at ten.', 'They love their days!'],
+    zh: '湯姆是個快樂的學生。他的妹妹艾米也很快樂。湯姆六點起床,但艾米七點起床。湯姆七點去上學。艾米八點去上學。他十二點在學校吃午餐。然後他三點打籃球。他四點回家。他五點寫功課,八點洗澡。湯姆九點上床睡覺,但艾米十點睡覺。他們都愛自己的一天!',
+    refs: [2, 3, 7, 9]
+  }
+};
+
+/* =====================================================================
+ * 【一之二、探索資料區 EXPLORE】—— 道具、組合、線索文字、密碼都在這裡,老師可以直接修改
+ *  - items:背包裡的道具(en 英文 / zh 中文 / desc 說明)
+ *  - combos:兩個道具組合成新道具(a + b = out)
+ *  - l1~l5:各房間的線索、密碼與魔法書頁
+ *  - 每個房間的流程:探索 → 取得金鑰匙(gkey)→ 完成 5 個任務 → 用金鑰匙開門
+ * ===================================================================== */
+const EXPLORE = {
+  items: {
+    keyHead:   { en: 'key head',     zh: '鑰匙頭',   desc: { en: 'The round head of a key. It needs a shaft.', zh: '鑰匙圓圓的頭,還需要鑰匙桿。' } },
+    keyShaft:  { en: 'key shaft',    zh: '鑰匙桿',   desc: { en: 'The long part of a key. It needs a head.', zh: '鑰匙長長的桿子,還需要鑰匙頭。' } },
+    gkey:      { en: 'golden key',   zh: '金鑰匙',   desc: { en: 'A golden key! Use it on the door.', zh: '一把金鑰匙!拿去開門吧。' } },
+    silverKey: { en: 'silver key',   zh: '銀鑰匙',   desc: { en: 'A small silver key. It opens a locked drawer.', zh: '一把小銀鑰匙,可以打開上鎖的抽屜。' } },
+    pageL:     { en: 'left page',    zh: '左半頁',   desc: { en: 'Half of a torn page. Find the other half.', zh: '撕破書頁的左半邊,去找右半邊。' } },
+    pageR:     { en: 'right page',   zh: '右半頁',   desc: { en: 'Half of a torn page. Find the other half.', zh: '撕破書頁的右半邊,去找左半邊。' } },
+    fullPage:  { en: 'magic page',   zh: '魔法書頁', desc: { en: 'The page is whole again. Read it carefully!', zh: '書頁完整了,仔細讀一讀!' } },
+    bottle:    { en: 'empty bottle', zh: '空瓶子',   desc: { en: 'A clean bottle. Fill it with something magic.', zh: '乾淨的瓶子,可以裝魔法的東西。' } },
+    brew:      { en: 'green brew',   zh: '綠色魔藥', desc: { en: 'A bottle of green brew from the cauldron.', zh: '從大鍋裡裝來的綠色魔藥。' } },
+    herb:      { en: 'moon herb',    zh: '月光草',   desc: { en: 'A glowing herb from the magic circle.', zh: '從魔法陣長出來的發光小草。' } },
+    elixir:    { en: 'magic elixir', zh: '魔法藥水', desc: { en: 'A shiny elixir. Who is thirsty?', zh: '閃閃發光的藥水,誰口渴了呢?' } }
+  },
+  combos: [
+    { a: 'keyHead', b: 'keyShaft', out: 'gkey',     msg: { en: 'Click! The key is whole again!', zh: '喀!鑰匙合體了!' } },
+    { a: 'pageL',   b: 'pageR',    out: 'fullPage', msg: { en: 'The two pages join together!', zh: '兩半書頁合在一起了!' } },
+    { a: 'brew',    b: 'herb',     out: 'elixir',   msg: { en: 'Brew + herb = magic elixir!', zh: '魔藥加月光草,變成魔法藥水!' } }
+  ],
+  // 第 1 關:臥室(地毯 → 鑰匙頭;時鐘 + 數字鎖抽屜 → 鑰匙桿;兩者組合成金鑰匙)
+  l1: {
+    clock:      { h: 7, tag: 'get up', en: "It is seven o'clock. Time to get up!", zh: '現在七點。該起床了!' },
+    drawer:     { answer: 7, q: { en: 'What time do you get up? Look at the clock!', zh: '你幾點起床?看看時鐘!' }, hint: { en: 'Look at the clock on the wall.', zh: '看看牆上的時鐘。' } },
+    rugClue:    { en: 'A key head! Where is the key shaft?', zh: '一個鑰匙頭!鑰匙桿在哪裡?' },
+    drawerClue: { en: 'A key shaft! Join the two parts.', zh: '一根鑰匙桿!把兩個零件組合起來。' }
+  },
+  // 第 2 關:圖書館(魔法書 → 左半頁;會飛的書 → 右半頁;組合後讀出寶箱密碼 → 金鑰匙)
+  l2: {
+    book: [
+      { en: 'Welcome to the Magic Library! Some pages are torn.', zh: '歡迎來到魔法圖書館!有些書頁被撕破了。' },
+      { en: 'This is the left half of a page. Tap the torn corner to take it.', zh: '這是半張書頁的左半邊。點一下破掉的書角,把它拿走。', take: 'pageL' },
+      { en: 'The right half is hiding in a book that can fly. Catch it!', zh: '右半邊藏在一本會飛的書裡。去抓住它!' }
+    ],
+    floatBlock: { en: 'The flying book flutters away. Maybe the magic book can help.', zh: '會飛的書飛走了。也許魔法書能幫上忙。' },
+    floatClue:  { en: 'The flying book drops a page!', zh: '會飛的書掉下一張書頁!' },
+    page: { title: "Mia's Day", lines: [
+      { en: 'Mia gets up at seven.', zh: '米雅七點起床。' },
+      { en: 'She goes to school at eight.', zh: '她八點去上學。' },
+      { en: 'She goes home at five.', zh: '她五點回家。' },
+      { en: 'She goes to bed at nine.', zh: '她九點上床睡覺。' } ],
+      tip: { en: 'Chest code: get up, school, home, bed.', zh: '寶箱密碼順序:起床、上學、回家、睡覺。' } },
+    chest: { code: '7859', labels: ['get up', 'school', 'home', 'bed'], q: { en: "Use Mia's day to find the code.", zh: '用米雅的一天找出密碼。' }, hint: { en: 'Join the two pages, then read them. Look at the order!', zh: '先把兩半書頁組合起來再閱讀,注意順序!' } },
+    chestClue: { en: 'The chest opens! A golden key is inside.', zh: '寶箱打開了!裡面有一把金鑰匙。' }
+  },
+  // 第 3 關:餐廳(地毯 → 銀鑰匙;用銀鑰匙打開餐具櫃抽屜 → 金鑰匙;時鐘可查看時間)
+  l3: {
+    clock:       { h: 6, tag: 'dinner', en: "It is six o'clock. Dinner time!", zh: '現在六點。晚餐時間!' },
+    rugClue:     { en: 'A silver key! What does it open?', zh: '一把銀鑰匙!它能打開什麼呢?' },
+    locked:      { en: "It's locked. Try a key.", zh: '抽屜上鎖了。試試用鑰匙。' },
+    drawerClue:  { en: 'The golden key! And a menu: "I have dinner at six."', zh: '金鑰匙!還有一張菜單:「我六點吃晚餐。」' }
+  },
+  // 第 4 關:實驗室(抽屜 → 空瓶;大鍋裝魔藥;魔法陣長出月光草;兩者組合 → 魔法藥水;給貓頭鷹 → 金鑰匙)
+  l4: {
+    drawerClue: { en: 'An empty bottle. Fill it with something magic.', zh: '一個空瓶子。把魔法的東西裝進去吧。' },
+    circleClue: { en: 'A moon herb grows in the magic circle!', zh: '魔法陣裡長出了一株月光草!' },
+    brewMsg:    { en: 'The bottle is full of green brew!', zh: '瓶子裡裝滿了綠色魔藥!' },
+    owlSay:     { en: 'Hoo hoo! I get up at seven. Thank you! Here is the key.', zh: '咕咕!我七點起床。謝謝你!這把鑰匙送你。' }
+  },
+  // 第 5 關:地下室(地毯下的刻痕告訴你密碼順序;魔法書給閱讀提示;寶箱 → 金鑰匙)
+  l5: {
+    rugClue: { en: "Tom's day: get up, go to school, go home, go to bed. Follow this order.", zh: '湯姆的一天:起床、上學、回家、睡覺。照這個順序輸入密碼。' },
+    book: [
+      { en: "Read Tom's diary on the wall.", zh: '去讀牆上湯姆的日記。' },
+      { en: 'Answer each question to get a number.', zh: '回答每一個問題,就能得到一個數字。' },
+      { en: 'The code follows the order of his day.', zh: '密碼的順序,就是他一天的順序。' }
+    ],
+    chestClue: { en: 'The golden key! Use it on the castle gate.', zh: '金鑰匙!拿去開城堡大門吧。' }
+  }
+};
+
+/* ===== 遊戲常數 ===== */
+const POINTS_PER_ITEM = 4;     // 每題滿分 4 分,共 25 題 = 100 分
+const TOTAL_ITEMS = 25;        // 第1~4關各5題 + 第5關4題 + 密碼鎖1次
+const NUM_WORD = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+
+/* ===== 小工具 ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const shuffleDiff = (a, same) => { if (a.length < 2) return a.slice(); let b, n = 0; do { b = shuffle(a); n++; } while (same(b) && n < 20); return b; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ===== 小圖示(UI 按鈕用) ===== */
+const IC = {
+  map:   '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  bulb:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  music: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  sound: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  clock: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ffd25e" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  star:  '<svg class="ic" viewBox="0 0 24 24" fill="#ffd25e" stroke="#e9a21f" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  close: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lock:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  undo:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  clear: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  shuf:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  play:  '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  turtle:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 15c0-4 3.5-7 8-7s8 3 8 7zM19 11l3-1v3zM6 15v3h3v-3M14 15v3h3v-3"/></svg>',
+  keyS:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M15 12v3"/></svg>'
+};
+const keyBig = (size = 150) => `<svg viewBox="0 0 120 120" width="${size}" height="${size}"><circle cx="38" cy="38" r="26" fill="#ffd25e" stroke="#b97708" stroke-width="5"/><circle cx="38" cy="38" r="11" fill="#3a2a8a" stroke="#b97708" stroke-width="3"/><path d="M56 56 L104 104" stroke="#b97708" stroke-width="20" stroke-linecap="round"/><path d="M56 56 L104 104" stroke="#ffd25e" stroke-width="12" stroke-linecap="round"/><path d="M84 84 l12 -12 M96 96 l12 -12" stroke="#ffd25e" stroke-width="11" stroke-linecap="round"/><path d="M26 26 q6 -8 14 -8" stroke="#fff6c8" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+
+/* =====================================================================
+ * 【二、角色與活動圖示 ACT】—— 看圖選字、聽力選圖都用這些 SVG 圖示
+ * ===================================================================== */
+const kid = (x, y, s = 1, shirt = '#7b5cd6', hair = '#3a2410') =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-20" y="22" width="40" height="46" rx="14" fill="${shirt}"/><circle r="26" fill="#ffd9b8"/><path d="M-27 -2C-30 -34 30 -34 27 -2C16 -16 -16 -16 -27 -2Z" fill="${hair}"/><circle cx="-9" cy="4" r="3.4" fill="#2b1a3a"/><circle cx="9" cy="4" r="3.4" fill="#2b1a3a"/><path d="M-8 14Q0 21 8 14" stroke="#c2574b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="-17" cy="12" r="4" fill="#ff9aa8" opacity=".6"/><circle cx="17" cy="12" r="4" fill="#ff9aa8" opacity=".6"/></g>`;
+const clockFace = (cx, cy, r, h, m = 0) => {
+  let t = '';
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 * Math.PI / 180, big = i % 3 === 0, r1 = r * (big ? .72 : .8), r2 = r * .86;
+    t += `<line x1="${cx + r1 * Math.sin(a)}" y1="${cy - r1 * Math.cos(a)}" x2="${cx + r2 * Math.sin(a)}" y2="${cy - r2 * Math.cos(a)}" stroke="#4a3a8a" stroke-width="${big ? r * .05 : r * .028}" stroke-linecap="round"/>`;
+  }
+  const ha = (h % 12) * 30 + m * .5, ma = m * 6;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd25e" stroke="#b97708" stroke-width="${r * .05}"/><circle cx="${cx}" cy="${cy}" r="${r * .9}" fill="#fffaf0"/>${t}` +
+    `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r * .46}" stroke="#2b1a66" stroke-width="${r * .095}" stroke-linecap="round" transform="rotate(${ha} ${cx} ${cy})"/>` +
+    `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r * .68}" stroke="#e0525e" stroke-width="${r * .06}" stroke-linecap="round" transform="rotate(${ma} ${cx} ${cy})"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${r * .07}" fill="#2b1a66"/>`;
+};
+const ACT_BG = '<rect width="200" height="200" rx="26" fill="#efeaff"/><rect x="3" y="3" width="194" height="194" rx="23" fill="none" stroke="#c9b8ff" stroke-width="3"/>';
+const rays = Array.from({ length: 8 }, (_, i) => { const a = i * 45 * Math.PI / 180; return `<line x1="${160 + 22 * Math.cos(a)}" y1="${42 + 22 * Math.sin(a)}" x2="${160 + 31 * Math.cos(a)}" y2="${42 + 31 * Math.sin(a)}" stroke="#ffc83d" stroke-width="4" stroke-linecap="round"/>`; }).join('');
+const drops = Array.from({ length: 16 }, (_, i) => `<ellipse cx="${66 + (i % 8) * 10}" cy="${56 + Math.floor(i / 8) * 22 + (i % 3) * 5}" rx="2.4" ry="5" fill="#59b9ff"/>`).join('');
+const ACT = {
+  getup: () => `${rays}<circle cx="160" cy="42" r="17" fill="#ffc83d"/><rect x="14" y="98" width="14" height="76" rx="6" fill="#5b3fa8"/><rect x="22" y="148" width="164" height="26" rx="8" fill="#8a5aa8"/><rect x="34" y="112" width="48" height="22" rx="11" fill="#fff" stroke="#d8cdf5" stroke-width="2"/><path d="M84 112L66 70M116 112L134 70" stroke="#ffd9b8" stroke-width="10" stroke-linecap="round"/><circle cx="66" cy="68" r="7" fill="#ffd9b8"/><circle cx="134" cy="68" r="7" fill="#ffd9b8"/>${kid(100, 82, 1)}<rect x="56" y="130" width="124" height="40" rx="14" fill="#ffd25e"/><path d="M72 130v40M100 130v40M128 130v40M156 130v40" stroke="#f1a92a" stroke-width="6"/>`,
+  gotoschool: () => `<rect y="158" width="200" height="42" fill="#8fe0a8"/><polygon points="98,92 148,54 198,92" fill="#c0453a"/><rect x="108" y="90" width="80" height="68" fill="#ff9f73"/><rect x="138" y="122" width="22" height="36" rx="4" fill="#7b4a2a"/><rect x="116" y="102" width="16" height="16" rx="2" fill="#bfe9ff"/><rect x="166" y="102" width="16" height="16" rx="2" fill="#bfe9ff"/><line x1="148" y1="54" x2="148" y2="28" stroke="#6a4a2a" stroke-width="3"/><polygon points="148,28 168,35 148,42" fill="#ffd25e"/><rect x="28" y="108" width="24" height="46" rx="9" fill="#ffc83d"/><path d="M48 152L42 176M64 152L76 174" stroke="#4a3a8a" stroke-width="9" stroke-linecap="round"/><ellipse cx="40" cy="178" rx="9" ry="5" fill="#2b1a3a"/><ellipse cx="79" cy="176" rx="9" ry="5" fill="#2b1a3a"/>${kid(58, 92, .9, '#e0525e')}`,
+  havelunch: () => `<rect y="150" width="200" height="50" fill="#7b5cd6"/><rect x="26" y="82" width="30" height="52" rx="6" fill="#ffb347"/><path d="M42 82V64l12-6" stroke="#e0525e" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="146" rx="78" ry="24" fill="#fff" stroke="#d8cdf5" stroke-width="3"/><ellipse cx="100" cy="144" rx="60" ry="16" fill="#f3edff"/><path d="M70 140Q82 92 100 92Q118 92 128 140Q100 150 70 140Z" fill="#fff" stroke="#cfc5f5" stroke-width="3"/><rect x="86" y="118" width="28" height="20" rx="3" fill="#1f2a44"/><circle cx="148" cy="126" r="17" fill="#ff5a6a"/><path d="M148 110q4-10 12-10" stroke="#3a9a4a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 78q-6-9 0-17t0-17M110 78q-6-9 0-17" stroke="#c9b8ff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  gohome: () => `<rect y="158" width="200" height="42" fill="#8fe0a8"/><rect x="52" y="88" width="100" height="70" fill="#ffd8a8"/><polygon points="40,92 102,40 164,92" fill="#e0525e"/><rect x="130" y="50" width="16" height="30" fill="#b8814f"/><rect x="90" y="116" width="26" height="42" rx="4" fill="#7b4a2a"/><circle cx="110" cy="138" r="2.6" fill="#ffd25e"/><rect x="62" y="104" width="22" height="22" rx="3" fill="#ffe9a0" stroke="#b8814f" stroke-width="3"/><rect x="124" y="104" width="22" height="22" rx="3" fill="#ffe9a0" stroke="#b8814f" stroke-width="3"/><rect x="16" y="112" width="14" height="28" rx="5" fill="#ffc83d"/><path d="M26 160L20 178M38 160L46 176" stroke="#4a3a8a" stroke-width="6" stroke-linecap="round"/>${kid(30, 118, .62, '#e0525e')}<path d="M44 184Q74 194 90 170" stroke="#ffc83d" stroke-width="6" fill="none" stroke-linecap="round"/><polygon points="94,162 80,166 88,178" fill="#ffc83d"/>`,
+  dohomework: () => `<circle cx="52" cy="92" r="30" fill="#ffe9a0" opacity=".5"/><path d="M34 146V96L62 80" stroke="#7b5cd6" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 72L78 84L66 98Z" fill="#ffd25e"/>${kid(112, 84, .85, '#2a8fd0')}<rect x="20" y="146" width="160" height="18" rx="6" fill="#b8814f"/><rect x="34" y="164" width="14" height="36" fill="#9a6a3a"/><rect x="152" y="164" width="14" height="36" fill="#9a6a3a"/><path d="M128 112L140 130" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/><path d="M70 146L78 122H146L152 146Z" fill="#fff" stroke="#c9b8ff" stroke-width="3"/><path d="M86 130h52M84 137h54" stroke="#9fb4ff" stroke-width="2.5"/><g transform="rotate(-28 150 128)"><rect x="136" y="124" width="38" height="8" fill="#ffc83d"/><polygon points="136,124 126,128 136,132" fill="#ffd9b8"/><polygon points="126,128 130,126.5 130,129.5" fill="#333"/></g>`,
+  playbasketball: () => `<rect y="164" width="200" height="36" fill="#d9a066"/><line x1="0" y1="178" x2="200" y2="178" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="186" y="22" width="8" height="146" fill="#9a8ab8"/><rect x="134" y="22" width="52" height="38" rx="4" fill="#fff" stroke="#e0525e" stroke-width="4"/><rect x="150" y="38" width="20" height="14" fill="none" stroke="#e0525e" stroke-width="3"/><ellipse cx="156" cy="70" rx="20" ry="6" fill="none" stroke="#ff7a2f" stroke-width="5"/><path d="M138 72L146 98M148 74L152 100M164 74L160 100M174 72L166 98M144 96H168" stroke="#fff" stroke-width="2" fill="none"/><path d="M60 150L46 172M76 150L96 166" stroke="#4a3a8a" stroke-width="9" stroke-linecap="round"/><path d="M52 116L70 66M82 116L94 66" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/>${kid(66, 92, .85, '#e0525e')}<circle cx="84" cy="52" r="17" fill="#ff8f3f" stroke="#7a3a10" stroke-width="2.5"/><path d="M67 52h34M84 35v34M72 41q12 11 0 22M96 41q-12 11 0 22" stroke="#7a3a10" stroke-width="2" fill="none"/>`,
+  takeshower: () => `<rect x="96" y="0" width="8" height="26" fill="#9aa6c8"/><ellipse cx="100" cy="34" rx="36" ry="12" fill="#b9c4e0" stroke="#8a97b8" stroke-width="3"/>${drops}${kid(100, 122, .85, '#2a8fd0')}<circle cx="84" cy="102" r="11" fill="#fff"/><circle cx="102" cy="94" r="13" fill="#fff"/><circle cx="118" cy="102" r="11" fill="#fff"/><circle cx="94" cy="106" r="9" fill="#f3edff"/><circle cx="38" cy="104" r="8" fill="none" stroke="#59b9ff" stroke-width="3"/><circle cx="164" cy="134" r="10" fill="none" stroke="#59b9ff" stroke-width="3"/><circle cx="152" cy="80" r="6" fill="none" stroke="#59b9ff" stroke-width="3"/>`,
+  gobed: () => `<path d="M150 26a22 22 0 1 0 22 32a18 18 0 1 1-22-32z" fill="#ffe07e"/><text x="86" y="84" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#7b5cd6">z</text><text x="108" y="62" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#9473f5">z</text><text x="124" y="44" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#b39ddb">z</text><rect x="12" y="100" width="14" height="74" rx="6" fill="#5b3fa8"/><rect x="20" y="148" width="168" height="26" rx="8" fill="#8a5aa8"/><rect x="30" y="116" width="62" height="30" rx="14" fill="#fff" stroke="#d8cdf5" stroke-width="2"/><circle cx="62" cy="126" r="22" fill="#ffd9b8"/><path d="M40 122C42 98 82 100 84 120C72 110 52 110 40 122Z" fill="#3a2410"/><path d="M50 128q5 5 10 0M66 128q5 5 10 0" stroke="#2b1a3a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="76" y="116" width="110" height="48" rx="18" fill="#7b5cd6"/><path d="M102 116v48M130 116v48M158 116v48" stroke="#ffd25e" stroke-width="6" opacity=".9"/>`
+};
+const iconSvg = (id) => `<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="picture">${ACT_BG}${ACT[id]()}</svg>`;
+const clockSvg = (h) => `<svg class="pic" viewBox="0 0 200 200" role="img" aria-label="clock">${ACT_BG}${clockFace(100, 100, 78, h)}</svg>`;
+
+/* =====================================================================
+ * 【三、場景插畫】—— 全部用 SVG 手繪,viewBox 1600×900(16:9)
+ *  class="hot task"  = 會觸發任務的物件
+ *  class="hot decoy" = 干擾物件(點擊只出現英文提示)
+ * ===================================================================== */
+const DEFS = `<defs>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#fff0b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></radialGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe283"/><stop offset="1" stop-color="#e9a21f"/></linearGradient>
+<linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3380"/><stop offset=".5" stop-color="#7a4aa4"/><stop offset="1" stop-color="#5a3380"/></linearGradient>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1250"/><stop offset="1" stop-color="#3a2a9a"/></linearGradient>
+<linearGradient id="gWall1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171c5c"/><stop offset="1" stop-color="#2f2a8c"/></linearGradient>
+<linearGradient id="gWall3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1760"/><stop offset="1" stop-color="#3a2685"/></linearGradient>
+<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f86"/><stop offset="1" stop-color="#25164f"/></linearGradient>
+<radialGradient id="gMoon"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe9a0"/></radialGradient>
+<pattern id="pStars" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2.4" fill="#ffe9a0"/><circle cx="66" cy="62" r="1.6" fill="#c9b8ff"/></pattern>
+<pattern id="pBrick" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#262a78"/><path d="M0 .5H120M0 30.5H120M0 60H120M60 0V30M0 30V60M120 30V60" stroke="#161a55" stroke-width="3" fill="none"/></pattern>
+<pattern id="pCheck" width="160" height="80" patternUnits="userSpaceOnUse"><rect width="160" height="80" fill="#2c1d66"/><rect width="80" height="40" fill="#3d2a85"/><rect x="80" y="40" width="80" height="40" fill="#3d2a85"/></pattern>
+<radialGradient id="gVig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050520" stop-opacity=".6"/></radialGradient>
+<radialGradient id="gLight"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffe07e"/><stop offset="1" stop-color="#ffb347"/></radialGradient>
+</defs>`;
+const arch = (x, y, w, h) => `M${x} ${y + h}V${y + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2}V${y + h}Z`;
+const spark = (x, y, s = 1, d = 0) => `<g class="tw" style="animation-delay:${d}s;transform-origin:${x}px ${y}px"><path d="M${x} ${y - 14 * s}L${x + 4 * s} ${y - 4 * s}L${x + 14 * s} ${y}L${x + 4 * s} ${y + 4 * s}L${x} ${y + 14 * s}L${x - 4 * s} ${y + 4 * s}L${x - 14 * s} ${y}L${x - 4 * s} ${y - 4 * s}Z" fill="#fff6c8"/></g>`;
+const glow = (x, y, r, o = .8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gGlow)" opacity="${o}" class="breathe"/>`;
+const candle = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-62" r="48" fill="url(#gGlow)" class="breathe"/><rect x="-12" y="-40" width="24" height="60" rx="5" fill="#fff3d6"/><rect x="-12" y="-40" width="8" height="60" rx="4" fill="#ffe3a8" opacity=".7"/><path d="M0-78C11-62 11-50 0-44C-11-50-11-62 0-78Z" fill="#ffb347" class="flame"/><path d="M0-68C5-60 5-54 0-50C-5-54-5-60 0-68Z" fill="#fff4b0" class="flame"/></g>`;
+const candlestick = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${candle(0, 0, 1)}<path d="M-28 20h56l-10 16h-36z" fill="url(#gGold)"/><rect x="-6" y="36" width="12" height="14" fill="#e9a21f"/><ellipse cy="52" rx="28" ry="7" fill="#e9a21f"/></g>`;
+const windowArt = (x, y, w, h) => `<path d="${arch(x - 12, y - 12, w + 24, h + 12)}" fill="url(#gGold)"/><path d="${arch(x, y, w, h)}" fill="url(#gSky)"/><circle cx="${x + w * .62}" cy="${y + w * .55}" r="${w * .34}" fill="url(#gGlow)" opacity=".5"/><circle cx="${x + w * .62}" cy="${y + w * .55}" r="${w * .16}" fill="url(#gMoon)"/>${spark(x + w * .25, y + w * .4, .8, .3)}${spark(x + w * .4, y + h * .5, .6, 1.1)}${spark(x + w * .75, y + h * .62, .7, 1.8)}<path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h * .55}H${x + w}" stroke="#ffd25e" stroke-width="7"/>`;
+const hot = (cls, id, label, inner) => `<g class="hot ${cls}" data-spot="${id}" tabindex="0" role="button" aria-label="${label}">${inner}</g>`;
+
+// 上鎖的門(含金色鎖頭,完成關卡後 JS 會加上 unlocked 讓門發光)
+const doorSpot = (x, y, w, h, id = 'door', label = 'Door') => {
+  const k = Math.max(1, w / 190), cx = x + w / 2, cy = y + h * (w > 300 ? .55 : .5);
+  let planks = '', bands = '';
+  if (w > 300) {
+    for (let i = 1; i < 8; i++) planks += `<path d="M${x + i * w / 8} ${y + 40}V${y + h}" stroke="#00000030" stroke-width="3"/>`;
+    [.3, .55, .8].forEach(f => bands += `<rect x="${x}" y="${y + h * f}" width="${w}" height="22" fill="#2a2f6a"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${x + 30 + i * (w - 60) / 7}" cy="${y + h * f + 11}" r="5" fill="#ffd25e"/>`).join('')}`);
+  }
+  return hot('door', id, label, `
+  <path d="${arch(x - 16, y - 16, w + 32, h + 16)}" fill="url(#gGold)"/>
+  <path class="dlight" d="${arch(x + 5, y + 5, w - 10, h - 5)}" fill="url(#gLight)"/>
+  <g class="dpanel"><path d="${arch(x, y, w, h)}" fill="url(#gWood)"/>
+  <path class="doorglow" d="${arch(x + 6, y + 6, w - 12, h - 6)}" fill="#fff3b0"/>
+  ${planks}
+  <path d="${arch(x + 18, y + 18, w - 36, h - 36)}" fill="none" stroke="#a579d4" stroke-width="5" opacity=".6"/>
+  ${bands}
+  ${w > 300 ? `<path d="M${cx} ${y + 20}V${y + h}" stroke="#1d1250" stroke-width="6"/>` : `<circle cx="${x + w - 30}" cy="${y + h * .58}" r="9" fill="#ffd25e" stroke="#b97708" stroke-width="3"/>`}
+  <g class="padlock" transform="translate(${cx} ${cy}) scale(${k})"><path d="M-20 -6V-26A20 20 0 0 1 20 -26V-6" fill="none" stroke="#c98a14" stroke-width="10"/><rect x="-30" y="-8" width="60" height="50" rx="9" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/><circle cy="14" r="7" fill="#3a2a8a"/><rect x="-3" y="16" width="6" height="14" rx="2" fill="#3a2a8a"/></g>
+  </g>${spark(x + w * .2, y + h * .25, .9, .4)}${spark(x + w * .8, y + h * .6, .7, 1.3)}`);
+};
+/* 場景分層:<!--MID--> 之前是背景,之後是中景,<!--FG--> 之後是前景(視差速度:前景 > 中景 > 背景) */
+const wrapScene = (inner) => {
+  const [bg, r1 = ''] = inner.split('<!--MID-->'), [mid, fg = ''] = r1.split('<!--FG-->');
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Room scene">${DEFS}<g id="sceneRoot"><g class="layer bg">${bg}</g><g class="layer mid">${mid}<g id="fxLayer"></g></g><g class="layer fg" pointer-events="none">${fg}</g></g><rect width="1600" height="900" fill="url(#gVig)" pointer-events="none"/></svg>`;
+};
+
+/* ---------- 第 1 關:神祕臥室 ---------- */
+function sceneBedroom() {
+  return wrapScene(`
+  <rect width="1600" height="900" fill="url(#gWall1)"/><rect width="1600" height="660" fill="url(#pStars)" opacity=".55"/>
+  <rect y="632" width="1600" height="28" fill="#3a2a7e"/><rect y="660" width="1600" height="240" fill="url(#gFloor)"/>
+  <path d="M0 730H1600M0 800H1600M0 860H1600M200 660L120 900M560 660L520 900M900 660V900M1240 660L1290 900M1500 660L1580 900" stroke="#00000026" stroke-width="3"/>
+  <g class="hot decoy" data-spot="d_window" tabindex="0" role="button" aria-label="Window">${windowArt(630, 110, 260, 340)}</g>
+  <path d="M588 92Q652 108 652 200Q652 340 626 470H588Z" fill="#7b3fa8"/><path d="M932 92Q868 108 868 200Q868 340 894 470H932Z" fill="#7b3fa8"/><rect x="566" y="84" width="388" height="12" rx="6" fill="url(#gGold)"/>
+  ${hot('decoy', 'd_painting', 'Painting', `<rect x="1030" y="140" width="190" height="140" rx="8" fill="url(#gGold)"/><rect x="1042" y="152" width="166" height="116" rx="4" fill="url(#gSky)"/><circle cx="1180" cy="186" r="14" fill="url(#gMoon)"/><path d="M1060 268V220h14v-14h14v14h14v-10h14v10h14v48z" fill="#4a2f86"/>`)}
+  ${clockProp(250, 200, 58, 7, 'p_clock', 'get up')}
+  <!--MID-->${rugProp('p_rug', 800, 808, 360, 62, '#6c3fb5', '#ffd25e', pickup('p_rug_item', 'keyHead', 1090, 812, null), -340)}
+  <rect x="58" y="380" width="44" height="300" rx="18" fill="#5b3fa8"/><rect x="58" y="604" width="528" height="66" rx="10" fill="#4b2f86"/>
+  <rect x="100" y="520" width="486" height="100" rx="34" fill="#7b5cd6"/><path d="M200 520v100M290 520v100M380 520v100M470 520v100" stroke="#ffd25e" stroke-width="7" opacity=".85"/>
+  <ellipse cx="172" cy="510" rx="76" ry="32" fill="#fff"/><ellipse cx="160" cy="504" rx="44" ry="14" fill="#efe8ff"/><rect x="566" y="560" width="26" height="110" rx="10" fill="#5b3fa8"/>
+  ${hot('decoy', 'd_teddy', 'Teddy bear', `<ellipse cx="430" cy="520" rx="40" ry="36" fill="#c08a5a"/><circle cx="430" cy="468" r="34" fill="#c08a5a"/><circle cx="402" cy="440" r="13" fill="#c08a5a"/><circle cx="458" cy="440" r="13" fill="#c08a5a"/><ellipse cx="430" cy="480" rx="16" ry="12" fill="#f0cfa0"/><circle cx="418" cy="462" r="4.5" fill="#2b1a3a"/><circle cx="442" cy="462" r="4.5" fill="#2b1a3a"/><ellipse cx="430" cy="474" rx="5" ry="3.5" fill="#3a2410"/><path d="M386 510q-22 4-26 26M474 510q22 4 26 26" stroke="#c08a5a" stroke-width="16" stroke-linecap="round" fill="none"/>`)}
+  <rect x="630" y="530" width="180" height="20" rx="8" fill="#7b5cd6"/><rect x="644" y="550" width="152" height="124" rx="8" fill="#5a3a9a"/>${drawerProp(662, 574, 116, 42, 'p_drawer', 'keyShaft', 40)}
+  ${hot('task', 't0', 'Alarm clock', `${glow(720, 480, 70, .7)}<circle cx="690" cy="432" r="17" fill="#ffd25e"/><circle cx="750" cy="432" r="17" fill="#ffd25e"/><path d="M696 520l-12 18M744 520l12 18" stroke="#b97708" stroke-width="7" stroke-linecap="round"/><g>${clockFace(720, 484, 48, 7)}</g>`)}
+  ${hot('task', 't1', 'School bag', `${glow(930, 770, 100, .5)}<path d="M890 712q40-34 80 0" fill="none" stroke="#b86a12" stroke-width="12" stroke-linecap="round"/><rect x="870" y="716" width="120" height="132" rx="28" fill="#ffb347" stroke="#b86a12" stroke-width="5"/><rect x="888" y="786" width="84" height="52" rx="14" fill="#ff8f3f" stroke="#b86a12" stroke-width="3"/><path d="M870 758h120" stroke="#b86a12" stroke-width="4"/><circle cx="930" cy="812" r="6" fill="#ffd25e"/><path d="M990 740l22 22-14 8" stroke="#ffd25e" stroke-width="5" fill="none"/>`)}
+  <rect x="1020" y="560" width="370" height="26" rx="8" fill="#5b3a8e"/><rect x="1044" y="586" width="22" height="98" fill="#4a2f7a"/><rect x="1344" y="586" width="22" height="98" fill="#4a2f7a"/><rect x="1080" y="586" width="170" height="56" rx="6" fill="#4a2f7a"/><circle cx="1165" cy="614" r="7" fill="#ffd25e"/>
+  ${hot('task', 't4', 'Notebook', `${glow(1115, 536, 80, .55)}<rect x="1068" y="520" width="112" height="40" rx="5" fill="#3aa6d8" stroke="#1f6e9a" stroke-width="3"/><rect x="1068" y="530" width="112" height="10" fill="#ffd25e"/><path d="M1190 548l50-24" stroke="#ffc83d" stroke-width="9" stroke-linecap="round"/><path d="M1240 524l12-6" stroke="#333" stroke-width="5" stroke-linecap="round"/>`)}
+  ${hot('decoy', 'd_plant', 'Plant', `<path d="M1290 560l8-50h52l8 50z" fill="#e0525e"/><ellipse cx="1324" cy="502" rx="40" ry="10" fill="#c0453a"/><path d="M1324 500C1290 460 1296 420 1324 410C1350 420 1360 460 1324 500zM1324 500C1290 480 1270 470 1264 440C1296 440 1316 470 1324 500zM1324 500C1360 480 1384 470 1388 442C1352 442 1332 470 1324 500z" fill="#5fe3a1"/>`)}
+  <rect x="1030" y="354" width="340" height="16" rx="6" fill="url(#gGold)"/><path d="M1060 370v26M1340 370v26" stroke="#e9a21f" stroke-width="6"/>
+  ${hot('task', 't2', 'Lunch box', `${glow(1150, 316, 90, .6)}<path d="M1120 300q30-24 60 0" fill="none" stroke="#c0457a" stroke-width="8" stroke-linecap="round"/><rect x="1086" y="296" width="130" height="58" rx="14" fill="#ff7ea8" stroke="#c0457a" stroke-width="4"/><rect x="1086" y="296" width="130" height="18" rx="9" fill="#ff9ec0"/><rect x="1142" y="312" width="18" height="14" rx="3" fill="#ffd25e"/>`)}
+  ${hot('decoy', 'd_books', 'Story books', `<rect x="1244" y="314" width="26" height="40" rx="3" fill="#5fb3ff"/><rect x="1272" y="304" width="26" height="50" rx="3" fill="#e0525e"/><rect x="1300" y="320" width="26" height="34" rx="3" fill="#ffd25e"/>`)}
+  <path d="M400 212v16" stroke="#e9a21f" stroke-width="6"/><circle cx="400" cy="208" r="9" fill="url(#gGold)"/>
+  ${hot('task', 't3', 'Towel', `${glow(400, 300, 90, .5)}<path d="M364 226h72l4 140q-40 18-80 0z" fill="#6fd1ff" stroke="#2a8fd0" stroke-width="4"/><path d="M360 266h80M362 306h78" stroke="#fff" stroke-width="10" opacity=".8"/><path d="M370 366v14M386 368v14M402 369v14M418 368v14M432 366v14" stroke="#2a8fd0" stroke-width="4"/>`)}
+  ${hot('decoy', 'd_slippers', 'Slippers', `<ellipse cx="690" cy="846" rx="34" ry="16" fill="#ff8fb2"/><ellipse cx="770" cy="856" rx="34" ry="16" fill="#ff8fb2"/><ellipse cx="690" cy="838" rx="22" ry="10" fill="#ffb7cf"/><ellipse cx="770" cy="848" rx="22" ry="10" fill="#ffb7cf"/>`)}
+  ${doorSpot(1405, 250, 165, 406)}
+  <!--FG-->${fgLeaf(0, 905, 1.15, false)}${fgLeaf(1600, 905, 1.05, true)}${spark(300, 120, 1, 0)}${spark(520, 300, .8, .9)}${spark(1000, 90, 1.1, 1.4)}${spark(1480, 150, .9, .5)}${spark(200, 560, .7, 2)}`);
+}
+
+/* ---------- 第 2 關:魔法圖書館 ---------- */
+function sceneLibrary() {
+  const rnd = seeded(11), cols = ['#e0525e', '#ffd25e', '#5fb3ff', '#7b5cd6', '#5fe3a1', '#ff9ad1', '#ff8f3f', '#8ad8ff'], rows = [250, 420, 590, 760];
+  let books = '';
+  rows.forEach(by => { let x = 108; while (x < 1120) { const w = 22 + Math.floor(rnd() * 26), hh = 104 + Math.floor(rnd() * 48), c = cols[Math.floor(rnd() * cols.length)]; books += `<rect x="${x}" y="${by - hh}" width="${w}" height="${hh}" rx="3" fill="${c}"/><rect x="${x + 3}" y="${by - hh + 14}" width="${w - 6}" height="6" fill="#fff" opacity=".35"/><rect x="${x + 3}" y="${by - 26}" width="${w - 6}" height="4" fill="#fff" opacity=".25"/>`; x += w + 3; if (rnd() < .1) x += 30 + rnd() * 30; } });
+  const magic = [[330, 250], [840, 420], [210, 590], [990, 590], [560, 760]];
+  const magicBook = ([x, by], i) => hot('task', 't' + i, 'Magic book', `${glow(x, by - 74, 90, .9)}<g transform="rotate(-9 ${x} ${by})"><rect x="${x - 24}" y="${by - 150}" width="48" height="150" rx="5" fill="#7b3fd6" stroke="#ffd25e" stroke-width="4"/><rect x="${x - 24}" y="${by - 130}" width="48" height="8" fill="#ffd25e"/><rect x="${x - 24}" y="${by - 30}" width="48" height="8" fill="#ffd25e"/><path d="M${x} ${by - 98}l9 12-9 12-9-12z" fill="#5fe3ff" stroke="#fff" stroke-width="2"/></g>${spark(x + 22, by - 150, .9, i * .4)}${spark(x - 24, by - 60, .7, i * .4 + 1)}`);
+  return wrapScene(`
+  <rect width="1600" height="900" fill="url(#gWall1)"/><rect width="1600" height="780" fill="url(#pStars)" opacity=".4"/>
+  <rect y="780" width="1600" height="120" fill="url(#gFloor)"/><path d="M0 830H1600M0 880H1600" stroke="#00000026" stroke-width="3"/>
+  <rect x="60" y="54" width="1120" height="34" rx="8" fill="#4b2f86"/><rect x="70" y="86" width="1100" height="706" fill="#1a1450"/>
+  <rect x="70" y="86" width="34" height="706" fill="#4b2f86"/><rect x="1136" y="86" width="34" height="706" fill="#4b2f86"/>
+  ${books}
+  ${rows.map(by => `<rect x="100" y="${by}" width="1040" height="16" rx="4" fill="#4b2f86"/><rect x="100" y="${by + 14}" width="1040" height="4" fill="#00000040"/>`).join('')}
+  <!--MID-->${magic.map(magicBook).join('')}
+  ${hot('decoy', 'd_ladder', 'Ladder', `<path d="M1196 790L1262 170M1236 790L1302 170" stroke="#b8814f" stroke-width="12" stroke-linecap="round"/>${Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 10; return `<path d="M${1196 + 66 * (1 - t) + 0} ${790 - 620 * (1 - t) - 0}" />`; }).join('')}${Array.from({ length: 8 }, (_, i) => { const y = 740 - i * 72, off = (790 - y) / 620 * 66; return `<path d="M${1196 + off} ${y}H${1236 + off}" stroke="#8a5a2a" stroke-width="10" stroke-linecap="round"/>`; }).join('')}`)}
+  ${hot('prop floatbook', 'p_float', 'Floating book', `<g class="bob">${glow(1400, 280, 80, .6)}<path d="M1350 290Q1400 270 1400 270Q1400 270 1450 290V340Q1400 322 1350 340Z" fill="#fff6dc" stroke="#e9a21f" stroke-width="4"/><path d="M1400 270V326" stroke="#e9a21f" stroke-width="4"/><path d="M1364 296q24-8 26 0M1364 312q24-8 26 0M1412 296q24-8 26 0" stroke="#b39ddb" stroke-width="3" fill="none"/></g>`)}
+  ${hot('decoy', 'd_candle', 'Candle', `${candlestick(1308, 700, 1.1)}`)}
+  ${hot('decoy', 'd_sign', 'Quiet sign', `<path d="M1010 130h150v70h-150z" fill="#ffd25e" stroke="#b97708" stroke-width="4" transform="translate(70 -50)"/><text x="1155" y="126" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="38" fill="#4a2f86">Shhh!</text>`)}
+  ${doorSpot(1405, 250, 165, 406)}
+  ${bookProp(700, 800, 'p_book', 1)}${chestProp(930, 850, 1, 'p_chest')}
+  <!--FG-->${fgBooks()}${spark(1250, 120, 1, 0)}${spark(1480, 230, .8, 1)}${spark(640, 40, 1, 1.5)}${spark(40, 300, .8, .7)}`);
+}
+
+/* ---------- 第 3 關:幽靈餐廳 ---------- */
+function ghost(x, y, s, id, label) {
+  return hot('decoy', id, label, `<g transform="translate(${x} ${y}) scale(${s})"><g class="ghostbob"><ellipse cy="64" rx="40" ry="8" fill="#000" opacity=".15"/><path d="M-42 60V-6C-42-66 42-66 42-6V60Q32 46 21 60Q10 74 0 60Q-10 46-21 60Q-32 74-42 60Z" fill="#f6f3ff" stroke="#cfc5f5" stroke-width="3"/><ellipse cx="-14" cy="-8" rx="6" ry="9" fill="#2b1a3a"/><ellipse cx="14" cy="-8" rx="6" ry="9" fill="#2b1a3a"/><circle cx="-12" cy="-12" r="2.4" fill="#fff"/><circle cx="16" cy="-12" r="2.4" fill="#fff"/><circle cx="-26" cy="6" r="6" fill="#ff9aa8" opacity=".6"/><circle cx="26" cy="6" r="6" fill="#ff9aa8" opacity=".6"/><path d="M-9 8Q0 18 9 8" stroke="#2b1a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-10 26l10 8 10-8-10-6z" fill="#e0525e"/><path d="M-10 26l10 8 10-8" fill="none" stroke="#b02a3a" stroke-width="2"/></g></g>`);
+}
+function sceneRestaurant() {
+  let scal = ''; for (let i = 0; i < 19; i++) scal += `<path d="M${230 + i * 60} 760q30 44 60 0z" fill="#d7c8fa"/>`;
+  const chand = hot('decoy', 'd_chandelier', 'Chandelier', `<path d="M800 0v70" stroke="#e9a21f" stroke-width="6"/><path d="M640 96Q800 150 960 96" fill="none" stroke="url(#gGold)" stroke-width="12" stroke-linecap="round"/><circle cx="800" cy="74" r="14" fill="url(#gGold)"/>${[650, 725, 800, 875, 950].map((x, i) => candle(x, 104 + (i === 2 ? 38 : (i % 2 ? 22 : 6)), .6)).join('')}`);
+  return wrapScene(`
+  <rect width="1600" height="900" fill="url(#gWall3)"/><rect width="1600" height="480" fill="url(#pStars)" opacity=".4"/>
+  <rect y="470" width="1600" height="190" fill="#2a1f6e"/><path d="M0 470H1600" stroke="#ffd25e" stroke-width="5"/>
+  ${Array.from({ length: 9 }, (_, i) => `<rect x="${40 + i * 180}" y="500" width="140" height="130" rx="10" fill="none" stroke="#ffd25e" stroke-width="3" opacity=".25"/>`).join('')}
+  <rect y="660" width="1600" height="240" fill="url(#pCheck)"/><rect y="650" width="1600" height="14" fill="#ffd25e" opacity=".5"/>
+  <g class="hot decoy" data-spot="d_window" tabindex="0" role="button" aria-label="Window">${windowArt(110, 150, 200, 290)}</g>
+  ${chand}
+  ${clockProp(800, 330, 62, 6, 'p_clock', 'dinner')}
+  <!--MID-->
+  <path d="M330 560L1270 560L1370 650L230 650Z" fill="#f3ecff"/><path d="M330 560L1270 560L1290 580L310 580Z" fill="#fff" opacity=".6"/>
+  <rect x="230" y="650" width="1140" height="112" fill="#d7c8fa"/>${scal}<path d="M230 650H1370" stroke="#ffd25e" stroke-width="5"/>
+  ${hot('task', 't4', 'Candlestick', `${candlestick(370, 580, 1)}`)}
+  ${hot('task', 't0', 'Dish with lid', `${glow(550, 590, 100, .5)}<ellipse cx="550" cy="622" rx="82" ry="16" fill="#fff" stroke="#cfc5f5" stroke-width="3"/><path d="M482 620Q482 540 550 540Q618 540 618 620Z" fill="#e6e9f5" stroke="#aeb7d6" stroke-width="4"/><circle cx="550" cy="534" r="9" fill="url(#gGold)"/><path d="M508 590Q514 564 538 556" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>`)}
+  ${hot('task', 't1', 'Teapot', `${glow(730, 590, 90, .5)}<ellipse cx="730" cy="592" rx="56" ry="42" fill="#9473f5" stroke="#5b3fa8" stroke-width="4"/><path d="M780 580q44-14 38 16q-4 20-34 16" fill="none" stroke="#5b3fa8" stroke-width="9" stroke-linecap="round"/><path d="M678 590q-34-12-40-48q22 6 42 30" fill="#9473f5" stroke="#5b3fa8" stroke-width="4"/><path d="M700 556q30-22 60 0z" fill="#b39ddb" stroke="#5b3fa8" stroke-width="3"/><circle cx="730" cy="530" r="9" fill="url(#gGold)"/><path d="M690 600h80" stroke="#ffd25e" stroke-width="6"/>`)}
+  ${hot('decoy', 'd_cake', 'Cake', `<ellipse cx="880" cy="626" rx="46" ry="10" fill="#e6e9f5"/><rect x="838" y="580" width="84" height="44" rx="8" fill="#ffb7cf"/><path d="M838 596q10 14 21 0t21 0t21 0t21 0" fill="#fff" /><circle cx="880" cy="570" r="10" fill="#e0525e"/><rect x="878" y="548" width="4" height="14" fill="#ffd25e"/>`)}
+  ${hot('task', 't2', 'Teacup', `${glow(1020, 592, 90, .5)}<ellipse cx="1020" cy="624" rx="64" ry="12" fill="#fff" stroke="#cfc5f5" stroke-width="3"/><path d="M976 574h88q0 54-44 54t-44-54z" fill="#fff" stroke="#9473f5" stroke-width="4"/><path d="M1064 586q26 0 22 18t-26 14" fill="none" stroke="#9473f5" stroke-width="7" stroke-linecap="round"/><path d="M976 590h88" stroke="#ffd25e" stroke-width="6"/><path d="M1006 556q-8-14 0-26M1030 556q-8-14 0-26" stroke="#c9b8ff" stroke-width="4" fill="none" stroke-linecap="round"/>`)}
+  ${hot('task', 't3', 'Bell', `${glow(1170, 590, 90, .5)}<ellipse cx="1170" cy="626" rx="52" ry="10" fill="url(#gGold)"/><path d="M1124 620Q1124 560 1170 560Q1216 560 1216 620Z" fill="url(#gGold)" stroke="#b97708" stroke-width="4"/><circle cx="1170" cy="552" r="9" fill="#e9a21f"/><path d="M1142 604Q1146 582 1160 574" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>`)}
+  ${ghost(470, 360, 1.4, 'd_ghost1', 'Ghost waiter')}${ghost(1160, 390, 1.25, 'd_ghost2', 'Ghost guest')}
+  <rect x="64" y="566" width="160" height="150" rx="10" fill="#4b2f86"/><rect x="52" y="546" width="184" height="24" rx="8" fill="#7a4aa4"/><rect x="74" y="716" width="18" height="60" fill="#3b2780"/><rect x="196" y="716" width="18" height="60" fill="#3b2780"/>
+  ${drawerProp(80, 590, 128, 48, 'p_drawer', 'gkey', 44)}<rect x="80" y="650" width="128" height="46" rx="6" fill="none" stroke="#a58be0" stroke-width="3" opacity=".6"/>
+  ${rugProp('p_rug', 800, 852, 430, 48, '#c0453a', '#ffd25e', pickup('p_rug_item', 'silverKey', 1130, 852, null), -380)}
+  ${doorSpot(1405, 250, 165, 406)}
+  <!--FG-->${fgChair()}${spark(330, 80, 1, 0)}${spark(1260, 100, .9, .8)}${spark(640, 330, .8, 1.4)}${spark(1010, 340, .7, .4)}`);
+}
+
+/* ---------- 第 4 關:巫師實驗室 ---------- */
+function potion(x, y, col, shape, id, label) {
+  const tops = [-104, -130, -104, -110, -92];
+  const body = [
+    `<rect x="-11" y="-104" width="22" height="36"/><circle cy="-40" r="38"/>`,
+    `<rect x="-20" y="-130" width="40" height="130" rx="16"/>`,
+    `<rect x="-11" y="-104" width="22" height="30"/><polygon points="-14,-80 14,-80 46,0 -46,0"/>`,
+    `<rect x="-11" y="-110" width="22" height="30"/><rect x="-36" y="-86" width="72" height="86" rx="18"/>`,
+    `<rect x="-9" y="-92" width="18" height="26"/><circle cy="-60" r="20"/><circle cy="-22" r="26"/>`][shape];
+  return hot('task', id, label, `<g transform="translate(${x} ${y})"><circle cy="-52" r="78" fill="${col}" opacity=".28" class="breathe"/><g fill="${col}" stroke="#fff" stroke-width="4" stroke-opacity=".7">${body}</g><g fill="#fff" opacity=".35"><rect x="-8" y="-60" width="6" height="40" rx="3"/></g><rect x="-14" y="${tops[shape] - 12}" width="28" height="16" rx="4" fill="#b8814f"/><circle cx="-8" cy="-30" r="5" fill="#fff" opacity=".7" class="bubble"/><circle cx="10" cy="-14" r="3.5" fill="#fff" opacity=".7" class="bubble" style="animation-delay:1.2s"/></g>${spark(x + 30, y + tops[shape] - 4, .7, shape * .5)}`);
+}
+function sceneLab() {
+  const jars = [[130, '#ff7ea8'], [210, '#5fe3a1'], [290, '#5fb3ff'], [370, '#ffd25e'], [450, '#c9a0ff']];
+  const jarRow = (y) => jars.map(([x, c], i) => `<rect x="${x - 26}" y="${y - 70}" width="52" height="70" rx="12" fill="${c}" opacity=".85" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="${x - 18}" y="${y - 82}" width="36" height="14" rx="4" fill="#b8814f"/>${i % 2 ? '' : `<circle cx="${x}" cy="${y - 40}" r="6" fill="#fff" opacity=".6" class="bubble"/>`}`).join('');
+  return wrapScene(`
+  <rect width="1600" height="900" fill="url(#pBrick)"/><rect width="1600" height="900" fill="#0a0e2e" opacity=".35"/>
+  <rect y="720" width="1600" height="180" fill="#1d1456"/><path d="M0 720H1600" stroke="#ffd25e" stroke-width="5" opacity=".5"/><path d="M0 790H1600M0 850H1600M300 720L240 900M700 720L680 900M1100 720L1140 900M1500 720L1560 900" stroke="#00000030" stroke-width="3"/>
+  <g class="hot decoy" data-spot="d_window" tabindex="0" role="button" aria-label="Window">${windowArt(640, 110, 200, 290)}</g>
+  ${hot('decoy', 'd_jars', 'Magic jars', `<rect x="84" y="254" width="420" height="16" rx="5" fill="#6b3f8f"/><rect x="84" y="404" width="420" height="16" rx="5" fill="#6b3f8f"/>${jarRow(254)}${jarRow(404)}`)}
+  <!--MID-->${hot('decoy', 'd_cauldron', 'Cauldron', `<g><ellipse cx="300" cy="708" rx="90" ry="14" fill="#000" opacity=".25"/><path d="M262 690Q250 640 282 628L318 628Q350 640 338 690z" fill="#ff8f3f" class="flame"/><path d="M280 694Q276 660 298 652Q320 660 320 694z" fill="#ffd25e" class="flame"/><path d="M200 560Q196 690 300 690Q404 690 400 560Z" fill="#2a2f6a" stroke="#161a55" stroke-width="5"/><ellipse cx="300" cy="560" rx="102" ry="26" fill="#161a55"/><ellipse cx="300" cy="560" rx="88" ry="18" fill="#5fe3a1"/><circle cx="270" cy="556" r="12" fill="#a8ffd0" class="bubble"/><circle cx="326" cy="552" r="9" fill="#a8ffd0" class="bubble" style="animation-delay:1s"/><circle cx="300" cy="560" r="7" fill="#a8ffd0" class="bubble" style="animation-delay:2s"/><path d="M204 540q-20-2-22 14M396 540q20-2 22 14" stroke="#161a55" stroke-width="8" fill="none" stroke-linecap="round"/></g>`)}
+  <rect x="620" y="640" width="750" height="30" rx="10" fill="#7a4aa4"/><rect x="636" y="670" width="718" height="150" fill="#4a2a6e"/><path d="M636 700H1354" stroke="#ffd25e" stroke-width="4" opacity=".6"/><rect x="660" y="716" width="150" height="80" rx="8" fill="none" stroke="#ffd25e" stroke-width="3" opacity=".4"/>${drawerProp(1180, 716, 150, 80, 'p_drawer', 'bottle', 74)}
+  ${potion(720, 640, '#ff5a6a', 0, 't0', 'Red potion')}${potion(850, 640, '#4da3ff', 1, 't1', 'Blue potion')}${potion(985, 640, '#5fe3a1', 2, 't2', 'Green potion')}${potion(1120, 640, '#ffd25e', 3, 't3', 'Yellow potion')}${potion(1255, 640, '#d08cff', 4, 't4', 'Purple potion')}
+  <rect x="930" y="330" width="220" height="12" rx="5" fill="#b8814f"/>
+  ${hot('decoy', 'd_owl', 'Owl with hat', `<g transform="translate(1040 296)"><g class="ghostbob"><ellipse cy="0" rx="34" ry="38" fill="#c08a5a"/><ellipse cy="10" rx="22" ry="24" fill="#f0cfa0"/><circle cx="-13" cy="-12" r="11" fill="#fff"/><circle cx="13" cy="-12" r="11" fill="#fff"/><circle cx="-13" cy="-12" r="5" fill="#2b1a3a"/><circle cx="13" cy="-12" r="5" fill="#2b1a3a"/><polygon points="-5,-2 5,-2 0,8" fill="#ffb347"/><polygon points="-44,-30 0,-110 44,-30" fill="#5b3fa8"/><ellipse cy="-30" rx="52" ry="10" fill="#7b5cd6"/><path d="M-4 -78l4 -10 4 10-4 10z" fill="#ffd25e"/></g></g>`)}
+  ${hot('decoy', 'd_circle', 'Magic circle', `<ellipse cx="500" cy="810" rx="150" ry="36" fill="none" stroke="#c9a0ff" stroke-width="5" class="breathe"/><ellipse cx="500" cy="810" rx="110" ry="25" fill="none" stroke="#ffd25e" stroke-width="3" class="breathe"/><path d="M420 810h160M500 786v48" stroke="#c9a0ff" stroke-width="3" opacity=".7"/>${spark(420, 800, .8, 0)}${spark(580, 820, .8, 1)}`)}
+  ${doorSpot(1405, 250, 165, 406)}
+  ${pickup('p_herb_item', 'herb', 500, 790, 'circle4')}
+  <!--FG-->${fgFlask()}${spark(560, 90, 1, 0)}${spark(900, 200, .8, 1)}${spark(560, 640, .8, .5)}${spark(30, 120, .9, 1.4)}`);
+}
+
+/* ---------- 第 5 關:神祕地下室 ---------- */
+function torch(x, y, id, label) {
+  return hot('decoy', id, label, `${glow(x, y - 50, 110, .8)}<rect x="${x - 10}" y="${y}" width="20" height="70" rx="6" fill="#7a4aa4"/><path d="M${x - 18} ${y}h36l-6 -26h-24z" fill="#4a2f86"/><path d="M${x} ${y - 100}C${x + 28} ${y - 64} ${x + 24} ${y - 34} ${x} ${y - 24}C${x - 24} ${y - 34} ${x - 28} ${y - 64} ${x} ${y - 100}Z" fill="#ffb347" class="flame"/><path d="M${x} ${y - 72}C${x + 12} ${y - 54} ${x + 10} ${y - 42} ${x} ${y - 36}C${x - 10} ${y - 42} ${x - 12} ${y - 54} ${x} ${y - 72}Z" fill="#fff4b0" class="flame"/>`);
+}
+function sceneDungeon() {
+  const runes = [0, 1, 2, 3].map(i => `<rect x="${1135 + i * 70}" y="400" width="60" height="72" rx="12" fill="#2a2f7a" stroke="#ffd25e" stroke-width="3"/><text class="rune" data-i="${i}" x="${1165 + i * 70}" y="452">?</text>`).join('');
+  return wrapScene(`
+  <rect width="1600" height="900" fill="url(#pBrick)"/><rect width="1600" height="900" fill="#070a28" opacity=".42"/>
+  <rect y="712" width="1600" height="188" fill="#1a1456"/><path d="M0 712H1600" stroke="#ffd25e" stroke-width="4" opacity=".5"/><path d="M0 790H1600M0 850H1600M260 712L200 900M640 712L620 900M1000 712L1020 900M1380 712L1440 900" stroke="#00000035" stroke-width="3"/>
+  <!--MID-->${doorSpot(560, 140, 480, 580, 'gate', 'Castle gate')}
+  ${torch(500, 330, 'd_torch1', 'Torch')}${torch(1100, 330, 'd_torch2', 'Torch')}
+  ${hot('task', 'read', 'Old diary', `${glow(280, 400, 230, .35)}<rect x="110" y="214" width="330" height="400" rx="16" fill="#f6e7bf" stroke="#b8814f" stroke-width="5"/><rect x="92" y="196" width="366" height="32" rx="16" fill="#e4c98a" stroke="#b8814f" stroke-width="4"/><rect x="92" y="600" width="366" height="32" rx="16" fill="#e4c98a" stroke="#b8814f" stroke-width="4"/><text x="275" y="276" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="38" fill="#6a4a1a">Tom's Day</text>${clockFace(275, 370, 62, 6)}<path d="M150 470h250M150 505h230M150 540h250M150 575h180" stroke="#b89a5a" stroke-width="7" stroke-linecap="round"/>${spark(420, 230, 1, 0)}`)}
+  <text x="275" y="176" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="30" fill="#ffd25e" opacity=".9">Read me!</text>
+  ${runes}
+  <text x="1270" y="372" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="28" fill="#c9b8ff">4 clues</text>
+  ${hot('task', 'chest', 'Treasure chest', `${glow(1270, 640, 220, .45)}<rect x="1130" y="610" width="280" height="140" rx="12" fill="#7a4a2a" stroke="#4a2a14" stroke-width="5"/><path d="M1130 612Q1130 520 1270 520Q1410 520 1410 612Z" fill="#8a5a3a" stroke="#4a2a14" stroke-width="5"/><rect x="1176" y="524" width="26" height="226" fill="url(#gGold)"/><rect x="1338" y="524" width="26" height="226" fill="url(#gGold)"/><rect x="1130" y="598" width="280" height="22" fill="url(#gGold)"/><rect x="1240" y="590" width="60" height="68" rx="10" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/><circle cx="1270" cy="618" r="9" fill="#3a2a8a"/><rect x="1266" y="620" width="8" height="22" rx="3" fill="#3a2a8a"/>${spark(1400, 540, 1, 0)}${spark(1140, 700, .8, 1)}`)}
+  ${hot('decoy', 'd_barrel', 'Barrels', `<rect x="90" y="680" width="130" height="160" rx="26" fill="#8a5a3a" stroke="#4a2a14" stroke-width="4"/><path d="M90 724H220M90 800H220" stroke="#3a2a6a" stroke-width="10"/><rect x="230" y="720" width="110" height="120" rx="22" fill="#7a4a2a" stroke="#4a2a14" stroke-width="4"/><path d="M230 756H340M230 806H340" stroke="#3a2a6a" stroke-width="8"/>`)}
+  ${hot('decoy', 'd_bat', 'Sleepy bat', `<g transform="translate(800 40)"><path d="M0 -40V0" stroke="#4a2f86" stroke-width="6"/><g class="ghostbob"><ellipse cy="40" rx="24" ry="32" fill="#5b3fa8"/><path d="M-22 22Q-48 40 -30 70Q-14 60 -12 40Zm44 0Q48 40 30 70Q14 60 12 40Z" fill="#4a2f86"/><polygon points="-16,10 -22,-8 -6,4" fill="#5b3fa8"/><polygon points="16,10 22,-8 6,4" fill="#5b3fa8"/><path d="M-12 38q5 5 10 0M2 38q5 5 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-6 52q6 5 12 0" stroke="#fff" stroke-width="3" fill="none"/></g></g>`)}
+  ${hot('decoy', 'd_coins', 'Gold coins', `<ellipse cx="1500" cy="800" rx="86" ry="22" fill="#e9a21f"/><ellipse cx="1500" cy="786" rx="70" ry="18" fill="#ffd25e"/><circle cx="1470" cy="770" r="18" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/><circle cx="1520" cy="764" r="18" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/><circle cx="1498" cy="750" r="18" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/>${spark(1500, 730, .9, .2)}`)}
+  ${bookProp(285, 718, 'p_book', .55)}
+  ${rugProp('p_rug', 800, 842, 250, 38, '#5b2a6e', '#ffd25e', slabArt(880, 842), -300)}
+  <!--FG-->${fgPillar()}${spark(760, 90, 1, 0)}${spark(480, 600, .8, 1)}${spark(1040, 650, .8, .6)}`);
+}
+const SCENES = { 1: sceneBedroom, 2: sceneLibrary, 3: sceneRestaurant, 4: sceneLab, 5: sceneDungeon };
+
+/* 開始畫面的城堡插畫 */
+function castleArt() {
+  const tower = (x, w, h, roof, win) => `<rect x="${x}" y="${420 - h}" width="${w}" height="${h}" fill="#3b2c8c"/><rect x="${x - 6}" y="${420 - h - 10}" width="${w + 12}" height="14" fill="#4a3aa8"/><polygon points="${x - 10},${420 - h - 8} ${x + w / 2},${420 - h - roof} ${x + w + 10},${420 - h - 8}" fill="#7b3fd6"/><line x1="${x + w / 2}" y1="${420 - h - roof}" x2="${x + w / 2}" y2="${420 - h - roof - 26}" stroke="#ffd25e" stroke-width="3"/><polygon points="${x + w / 2},${420 - h - roof - 26} ${x + w / 2 + 22},${420 - h - roof - 19} ${x + w / 2},${420 - h - roof - 12}" fill="#ffd25e"/>${win ? `<path d="${arch(x + w / 2 - 11, 420 - h + 24, 22, 40)}" fill="#ffe07e"/>${glow(x + w / 2, 420 - h + 44, 30, .6)}` : ''}`;
+  return `<svg viewBox="0 0 640 512" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Magic castle at night"><defs><linearGradient id="csSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090d3a"/><stop offset=".7" stop-color="#3a2a9a"/><stop offset="1" stop-color="#7b4fc4"/></linearGradient><radialGradient id="gGlow"><stop offset="0" stop-color="#fff0b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></radialGradient><radialGradient id="gMoon"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe9a0"/></radialGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe283"/><stop offset="1" stop-color="#e9a21f"/></linearGradient></defs>
+  <rect width="640" height="512" fill="url(#csSky)"/><circle cx="500" cy="96" r="120" fill="url(#gGlow)" opacity=".35"/><circle cx="500" cy="96" r="44" fill="url(#gMoon)"/><circle cx="486" cy="84" r="8" fill="#f1dc9a" opacity=".6"/>
+  ${Array.from({ length: 28 }, (_, i) => spark(10 + (i * 97) % 620, 12 + (i * 53) % 210, .5 + (i % 3) * .25, (i % 7) * .4)).join('')}
+  <path d="M0 400Q160 340 320 380T640 360V512H0Z" fill="#2a2080"/>
+  ${tower(90, 70, 170, 70, true)}${tower(480, 70, 190, 76, true)}${tower(290, 60, 250, 90, true)}
+  <rect x="150" y="300" width="140" height="120" fill="#3b2c8c"/><rect x="350" y="290" width="130" height="130" fill="#3b2c8c"/>
+  ${Array.from({ length: 8 }, (_, i) => `<rect x="${150 + i * 18}" y="290" width="12" height="14" fill="#4a3aa8"/>`).join('')}${Array.from({ length: 7 }, (_, i) => `<rect x="${352 + i * 19}" y="280" width="12" height="14" fill="#4a3aa8"/>`).join('')}
+  <path d="${arch(300, 330, 40, 90)}" fill="url(#gGold)"/><path d="${arch(306, 340, 28, 80)}" fill="#7a4aa4"/><circle cx="320" cy="390" r="5" fill="#ffd25e"/>
+  <path d="${arch(190, 340, 22, 36)}" fill="#ffe07e"/><path d="${arch(410, 330, 22, 36)}" fill="#ffe07e"/><path d="${arch(236, 340, 22, 36)}" fill="#ffe07e"/>
+  <path d="M0 440Q200 400 330 440T640 430V512H0Z" fill="#1c1560"/><path d="M0 470Q220 440 360 470T640 460V512H0Z" fill="#150f4a"/>
+  <path d="M300 512L316 420H324L340 512Z" fill="#ffd25e" opacity=".25"/></svg>`.replace(/gGlow|gMoon|gGold/g, m => 'cs' + m.slice(1)); // 改用獨立的漸層 id,避免和遊戲場景重複而失效
+}
+</script>
+<script>
+/* =====================================================================
+ * 【四、遊戲狀態與儲存】—— 進度只存在這台裝置的 localStorage
+ * ===================================================================== */
+const SAVE_KEY = 'escapeMagicCastle_v1', SET_KEY = 'escapeMagicCastle_settings_v1';
+const freshState = (keep = {}) => Object.assign({
+  v: 1, diff: 'normal', cls: '', seat: '', nick: '', name: '', started: false, finished: false,
+  cur: 1, unlocked: 1, keys: [false, false, false, false, false],
+  score: 0, elapsed: 0, hints: 0, firstTry: 0, items: 0,
+  mistakes: [], solved: { 1: [], 2: [], 3: [], 4: [], 5: [] }, order: {}, tries: {},
+  digits: [null, null, null, null], lockSolved: false, intro: {}, inv: [], flags: {}, notes: []
+}, keep);
+let S = freshState();
+let SET = { music: true, sfx: true, diff: 'normal' };
+const D = () => DIFFICULTY[S.diff] || DIFFICULTY.normal;   // 目前難度的設定
+let cur = null;     // 目前開啟中的任務
+let modal = null;   // 目前開啟中的卡片
+
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 無法儲存時忽略 */ } }
+function loadSave() { try { const j = JSON.parse(localStorage.getItem(SAVE_KEY)); if (j && j.v === 1 && j.started) return Object.assign(freshState(), j); } catch (e) { } return null; }
+function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } }
+function loadSet() { try { const j = JSON.parse(localStorage.getItem(SET_KEY)); if (j) SET = Object.assign(SET, j); } catch (e) { } }
+const qCount = (n) => n === 5 ? DATA.level5.questions.length : DATA['level' + n].length;
+function ensureOrder() { for (let n = 1; n <= 5; n++) { const o = S.order[n]; if (!o || o.length !== qCount(n)) S.order[n] = shuffle([...Array(qCount(n)).keys()]); } }
+const LEVEL_CODE = () => DATA.level5.questions.slice().sort((a, b) => a.slot - b.slot).map(q => q.digit).join('');
+// tasksDone = 房間裡的英文任務是否全部完成;levelDone = 已經用金鑰匙開過這道門
+const tasksDone = (n) => n === 5 ? S.solved[5].length >= qCount(5) : S.solved[n].length >= qCount(n);
+const levelDone = (n) => !!S.keys[n - 1];
+function isSpotSolved(n, id) {
+  if (n <= 4) { const qi = S.order[n][+id.slice(1)]; return S.solved[n].includes(qi); }
+  return id === 'read' ? S.solved[5].length >= qCount(5) : S.lockSolved;
+}
+
+/* =====================================================================
+ * 【五、音效與背景音樂】—— 用 WebAudio 即時合成,不需外部檔案
+ * ===================================================================== */
+const AU = { ctx: null, master: null, timer: null, step: 0 };
+function actx() {
+  if (!AU.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.gain.value = .8; AU.master.connect(AU.ctx.destination); }
+  if (AU.ctx.state === 'suspended') AU.ctx.resume();
+  return AU.ctx;
+}
+function note(f, t, d, type = 'sine', v = .15) {
+  const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + d + .05);
+}
+const SFX = {
+  click() { const t = AU.ctx.currentTime; note(660, t, .09, 'triangle', .1); },
+  good()  { const t = AU.ctx.currentTime; [523, 659, 784, 1047].forEach((f, i) => note(f, t + i * .08, .28, 'triangle', .16)); },
+  bad()   { const t = AU.ctx.currentTime; note(240, t, .22, 'sawtooth', .06); note(180, t + .13, .3, 'sawtooth', .06); },
+  key()   { const t = AU.ctx.currentTime; [659, 784, 988, 1319, 1568, 1976].forEach((f, i) => note(f, t + i * .1, .5, 'sine', .15)); },
+  door()  { const t = AU.ctx.currentTime; for (let i = 0; i < 10; i++) note(90 + i * 6, t + i * .1, .3, 'sawtooth', .035); note(523, t + 1.1, .8, 'triangle', .12); note(784, t + 1.2, .9, 'triangle', .12); },
+  win()   { const t = AU.ctx.currentTime; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => note(f, t + i * .13, .4, 'triangle', .16)); }
+};
+function sfx(name) { if (!SET.sfx) return; try { if (actx()) SFX[name](); } catch (e) { } }
+const MEL = [440, 523, 659, 523, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 0], BASS = [110, 110, 87.3, 98];
+function startMusic() {
+  if (!SET.music || AU.timer) return;
+  try { if (!actx()) return; } catch (e) { return; }
+  AU.timer = setInterval(() => {
+    if (!SET.music || document.hidden || !AU.ctx) return;
+    const t = AU.ctx.currentTime + .05, f = MEL[AU.step % MEL.length];
+    if (f) note(f, t, .55, 'sine', .06);
+    if (AU.step % 4 === 0) note(BASS[(AU.step / 4 | 0) % BASS.length], t, 1.5, 'triangle', .05);
+    AU.step++;
+  }, 420);
+}
+function stopMusic() { clearInterval(AU.timer); AU.timer = null; }
+
+/* =====================================================================
+ * 【六、語音朗讀】—— 瀏覽器內建 SpeechSynthesis(免費、不上傳)
+ * ===================================================================== */
+const TTS = { ok: 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined', voice: null };
+function pickVoice() { if (!TTS.ok) return; const vs = speechSynthesis.getVoices(); TTS.voice = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }
+if (TTS.ok) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let speakId = 0;
+function speak(lines, rate, onEnd) {
+  if (!TTS.ok) { onEnd && onEnd(); return false; }
+  const id = ++speakId; try { speechSynthesis.cancel(); } catch (e) { }
+  setTimeout(() => {
+    if (id !== speakId) return;
+    lines.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate; u.pitch = 1.05; if (TTS.voice) u.voice = TTS.voice;
+      if (i === lines.length - 1) u.onend = u.onerror = () => onEnd && onEnd();
+      speechSynthesis.speak(u);
+    });
+  }, 90);
+  return true;
+}
+function stopSpeak() { speakId++; try { TTS.ok && speechSynthesis.cancel(); } catch (e) { } }
+
+/* =====================================================================
+ * 【七、畫面工具:卡片、提示、特效】
+ * ===================================================================== */
+const overlay = $('#overlay');
+function openModal(card, opts = {}) {
+  overlay.replaceChildren(card); overlay.classList.add('show'); modal = Object.assign({}, opts);
+  setTimeout(() => { (card.querySelector('[data-focus]') || card.querySelector('.opt,.tile,.btn'))?.focus({ preventScroll: true }); }, 40);
+}
+function closeModal(silent) {
+  if (!modal) return;
+  overlay.classList.remove('show'); overlay.replaceChildren();
+  const m = modal; modal = null; stopSpeak();
+  if (!silent && m.onClose) m.onClose();
+}
+overlay.addEventListener('click', e => { if (e.target === overlay && modal && modal.dismiss !== false) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal && modal.dismiss !== false) closeModal(); });
+const btn = (label, cls, fn) => { const b = el(`<button type="button" class="btn ${cls || ''}">${label}</button>`); b.onclick = fn; return b; };
+function makeCard({ title = '', sub = '', body = '', actions = [], cls = '', close = true }) {
+  const c = el(`<div class="card ${cls}"><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="cbody"></div><div class="actions"></div></div>`);
+  if (close) { const x = el(`<button type="button" class="xbtn" aria-label="Close 關閉">${IC.close}</button>`); x.onclick = () => closeModal(); c.prepend(x); }
+  const b = $('.cbody', c); if (typeof body === 'string') b.innerHTML = body; else b.appendChild(body);
+  const a = $('.actions', c); actions.forEach(n => a.appendChild(n)); if (!actions.length) a.remove();
+  return c;
+}
+let toastT;
+function toast(t) { const e = $('#toast'); e.innerHTML = `<div class="en">${esc(t.en)}</div><div class="zh">${esc(t.zh || '')}</div>`; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 2800); }
+function makeParticles(sel, n = 24) {
+  const c = $(sel); c.innerHTML = '';
+  for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.cssText = `left:${rand(0, 100)}%;top:${rand(30, 100)}%;--s:${rand(3, 8)}px;--d:${rand(7, 14)}s;--dl:-${rand(0, 12)}s;--dx:${rand(-40, 40)}px`; c.appendChild(s); }
+}
+function burst(x, y, n = 36) {
+  const fx = $('#fx'), colors = ['#ffd25e', '#ff7d99', '#5fe3a1', '#8ad8ff', '#c9b8ff', '#ffffff'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.className = 'cf';
+    p.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--x:${(Math.random() - .5) * 560}px;--y:${-60 - Math.random() * 340}px;--r:${Math.random() * 720}deg`;
+    fx.appendChild(p); setTimeout(() => p.remove(), 1200);
+  }
+}
+function cheer(en, zh) { const d = el(`<div class="cheer">${esc(en)}<small>${esc(zh)}</small></div>`); $('#fx').appendChild(d); setTimeout(() => d.remove(), 1200); }
+const PRAISE = [['Great job!', '答對了!'], ['Awesome!', '太棒了!'], ['Super!', '好厲害!'], ['Well done!', '做得好!'], ['Excellent!', '太優秀了!']];
+
+/* ---------- HUD ---------- */
+function renderTime() { $('#hudTime').textContent = fmt(S.elapsed); }
+function renderHud() {
+  $('#hudLevel').textContent = `Level ${S.cur} · ${DATA.levels[S.cur].name}`;
+  $('#hudName').innerHTML = `${esc(S.name)}<span class="dtag ${DIFFICULTY[S.diff] ? S.diff : 'normal'}">${D().label}</span>`;
+  $('#hudKeys').innerHTML = S.keys.map((k, i) => `<span class="ks ${k ? 'on' : ''}" title="Key ${i + 1}">${k ? keyBig(24) : IC.lock}</span>`).join('');
+  $('#hudScore').textContent = S.score; renderTime();
+  $('#btnMusic').setAttribute('aria-pressed', SET.music); $('#btnSfx').setAttribute('aria-pressed', SET.sfx);
+}
+function updateBadge() {
+  const n = S.cur, labels = { 1: 'Found', 2: 'Books', 3: 'Orders', 4: 'Potions', 5: 'Clues' };
+  const k = n === 5 ? S.solved[5].length : S.solved[n].length;
+  $('#progBadge').textContent = `${labels[n]} ${k}/${qCount(n)}` + (n === 5 && S.lockSolved ? ' ✓' : '');
+}
+
+/* ---------- 場景渲染 ---------- */
+function renderLevel(n) {
+  S.cur = n; save();
+  $('#scene').innerHTML = SCENES[n]();
+  $('#start').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('#hud').hidden = false;
+  const L = DATA.levels[n];
+  $('#ribbon').innerHTML = `<b>Level ${n} · ${esc(L.name)}</b><span>${esc(L.zh)}</span>`;
+  $('#goal').innerHTML = `<b>Goal:</b> ${esc(L.goal.en)} <span>${esc(L.goal.zh)}</span>`;
+  makeParticles('#particles'); decorate(); renderHud(); updateBadge();
+  window.scrollTo(0, 0);
+}
+function decorate() {
+  const n = S.cur, svg = $('#scene svg'); if (!svg) return;
+  let html = '';
+  svg.querySelectorAll('.hot.task').forEach(g => {
+    const solved = isSpotSolved(n, g.dataset.spot);
+    g.classList.toggle('done', solved);
+    const b = g.getBBox();
+    if (solved) html += `<g pointer-events="none"><circle cx="${b.x + b.width - 10}" cy="${b.y + 16}" r="24" fill="#5fe3a1" stroke="#fff" stroke-width="5"/><path d="M${b.x + b.width - 22} ${b.y + 16}l9 9 15-18" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    else html += spark(b.x + b.width - 8, b.y + 10, 1.2, Math.random() * 2);
+  });
+  $('#fxLayer').innerHTML = html;
+  svg.querySelectorAll('.door').forEach(d => d.classList.toggle('unlocked', levelDone(n)));
+  if (n === 5) svg.querySelectorAll('.rune').forEach(t => { const v = S.digits[+t.dataset.i]; t.textContent = v == null ? '?' : v; });
+}
+
+/* ---------- 點擊場景物件 ---------- */
+function onSpot(id) {
+  if (modal) return;
+  const n = S.cur;
+  if (id === 'door' || id === 'gate') return doorInfo(n);
+  if (id.startsWith('d_')) { sfx('click'); return toast(DATA.levels[n].tips[id] || { en: 'Nothing special here.', zh: '這裡沒什麼特別的。' }); }
+  if (n <= 4) {
+    ensureOrder(); const qi = S.order[n][+id.slice(1)];
+    if (S.solved[n].includes(qi)) return toast({ en: 'Done! You solved this one.', zh: '這個已經完成囉!' });
+    sfx('click'); return startTask(n, qi);
+  }
+  if (id === 'read') return openReading();
+  if (id === 'chest') return openLock();
+}
+$('#scene').addEventListener('click', e => { const g = e.target.closest('[data-spot]'); if (g) onSpot(g.dataset.spot); });
+$('#scene').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-spot]')) { e.preventDefault(); onSpot(e.target.dataset.spot); } });
+
+/* ---------- 提示按鈕 ---------- */
+function useHint() {
+  if (!S.started || S.finished) return;
+  if (cur && !cur.done && cur.hintFn) { markHint(); cur.hintFn(); return; }
+  if (modal) return;
+  S.hints++; save(); renderHud(); sceneHint();
+}
+function markHint() { S.hints++; cur.hinted = true; const t = S.tries[cur.key] = S.tries[cur.key] || { w: 0, h: 0 }; t.h = 1; save(); renderHud(); }
+function nextTarget(n) {
+  if (n <= 4) { for (let i = 0; i < qCount(n); i++) if (!S.solved[n].includes(S.order[n][i])) return 't' + i; return 'door'; }
+  if (S.solved[5].length < qCount(5)) return 'read'; if (!S.lockSolved) return 'chest'; return 'gate';
+}
+function sceneHint() {
+  const id = nextTarget(S.cur), g = $(`#scene [data-spot="${id}"]`); if (!g) return;
+  const b = g.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  ring.setAttribute('class', 'ring'); ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', Math.max(50, Math.min(b.width, b.height) / 2 + 20));
+  $('#fxLayer').appendChild(ring); g.classList.add('pulse'); setTimeout(() => { ring.remove(); g.classList.remove('pulse'); }, 3000);
+  sfx('pop' in SFX ? 'pop' : 'click');
+  toast(id === 'door' || id === 'gate' ? { en: 'Everything is done. Try the door!', zh: '都完成了,去試試門吧!' } : { en: 'Look at the sparkling object!', zh: '看看閃閃發光的物件!' });
+}
+
+/* ---------- 門 / 解鎖條件 ---------- */
+function doorInfo(n) {
+  const done = levelDone(n), solved = n === 5 ? S.solved[5].length : S.solved[n].length, total = qCount(n);
+  const rows = n === 5 ? [
+    [`Read the diary and answer ${total} questions`, `閱讀日記並回答 ${total} 題`, `${solved}/${total}`, solved >= total],
+    ['Open the chest with the 4-digit code', '用 4 位數密碼打開寶箱', S.lockSolved ? '✓' : '—', S.lockSolved]
+  ] : [
+    [`Solve ${total} tasks in this room`, `完成這個房間的 ${total} 個任務`, `${solved}/${total}`, solved >= total],
+    ['Get the golden key', '取得金鑰匙', done ? '✓' : '—', done]
+  ];
+  const body = `<ul class="howto">${rows.map(r => `<li style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>${r[0]}</b><br><span class="zh">${r[1]}</span></span><span class="en" style="color:${r[3] ? 'var(--ok)' : 'var(--gold)'}">${r[2]}</span></li>`).join('')}</ul>`;
+  const actions = done
+    ? [btn(`${n < 5 ? 'Open the door' : 'Open the castle gate'} 開門`, 'gold', () => { closeModal(true); n < 5 ? goNextLevel(n) : finishGame(); })]
+    : [btn('OK 好的', '', () => closeModal())];
+  openModal(makeCard({ title: done ? 'The door is open! 門開了!' : 'The door is locked by magic. 門被魔法鎖住了', sub: done ? 'You have the golden key. 你拿到金鑰匙了!' : 'Here is how to unlock it. 解鎖條件如下:', body, actions, cls: 'narrow' }));
+}
+function doorTransition(mid) {
+  const d = $('#doorfx'); d.classList.remove('run'); void d.offsetWidth; d.classList.add('run'); sfx('door');
+  setTimeout(mid, 1100); setTimeout(() => d.classList.remove('run'), 1950);
+}
+function goNextLevel(n) { doorTransition(() => { renderLevel(n + 1); showLevelIntro(n + 1); }); }
+function finishGame() { doorTransition(() => showEnd()); }
+
+function showLevelIntro(n) {
+  if (S.intro[n]) return; S.intro[n] = true; save();
+  const L = DATA.levels[n];
+  openModal(makeCard({
+    title: `Level ${n}: ${esc(L.name)}`, sub: esc(L.zh), cls: 'narrow', close: false,
+    body: `<p class="en" style="font-size:1.3rem;margin:0 0 4px">${esc(L.story.en)}</p><p class="zh" style="margin:0 0 12px">${esc(L.story.zh)}</p><p style="margin:0"><b>Goal:</b> ${esc(L.goal.en)}<br><span class="zh">${esc(L.goal.zh)}</span></p>`,
+    actions: [btn("Let's go! 出發", 'gold', () => closeModal())]
+  }), { dismiss: false });
+}
+
+/* ---------- 地圖 ---------- */
+function openMap() {
+  if (modal) return;
+  const nodes = [1, 2, 3, 4, 5].map(n => {
+    const locked = n > S.unlocked, done = S.keys[n - 1], here = n === S.cur, L = DATA.levels[n];
+    return `<button type="button" class="node ${locked ? 'locked' : ''} ${done ? 'done' : ''} ${here ? 'here' : ''}" data-n="${n}" ${locked ? 'disabled' : ''}>${locked ? IC.lock : (done ? keyBig(34) : IC.map)}<b>${n}. ${esc(L.name)}</b><small>${esc(L.zh)}</small><small>${locked ? 'Locked 未解鎖' : (done ? 'Key ✓' : (here ? 'You are here 目前位置' : 'Open 可前往'))}</small></button>`;
+  }).join('');
+  const c = makeCard({ title: 'Castle Map 城堡地圖', sub: `Keys: ${S.keys.filter(Boolean).length}/5`, body: `<div class="path" style="--p:${S.keys.filter(Boolean).length * 20}%"></div><div class="maprow">${nodes}</div>`, actions: [btn('Close 關閉', 'ghost', () => closeModal())] });
+  c.querySelectorAll('.node:not(:disabled)').forEach(b => b.onclick = () => { const n = +b.dataset.n; closeModal(true); if (n !== S.cur) renderLevel(n); showLevelIntro(n); });
+  openModal(c);
+}
+
+/* =====================================================================
+ * 【八、任務共用機制:計分、答錯提示、完成特效】
+ * ===================================================================== */
+function newCur(n, qi, key) {
+  const t = S.tries[key] || { w: 0, h: 0 };
+  return { n, qi, key, wrong: t.w || 0, hinted: !!t.h, done: false, hintFn: null, review: null, answer: null };
+}
+function noteWrong(c) {
+  c.wrong++; const t = S.tries[c.key] = S.tries[c.key] || { w: 0, h: 0 }; t.w = c.wrong;
+  if (c.review && !S.mistakes.some(m => m.key === c.key)) S.mistakes.push(Object.assign({ key: c.key, lv: c.n }, c.review));
+  save(); sfx('bad');
+}
+function finishTask(c, commit, after) {
+  c.done = true;
+  const pts = Math.max(D().floor, POINTS_PER_ITEM - c.wrong * D().wp - (c.hinted ? D().hp : 0));
+  S.score = Math.min(100, S.score + pts); S.items++; if (c.wrong === 0) S.firstTry++;
+  commit && commit(); save(); renderHud(); updateBadge(); sfx('good');
+  const p = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  burst(innerWidth / 2, innerHeight * .45); cheer(p[0] + ' +' + pts, p[1]);
+  setTimeout(() => { closeModal(true); cur = null; after && after(); }, 1050);
+}
+const hintBtn = () => { const b = el(`<button type="button" class="btn ghost sm">${IC.bulb} Hint 提示</button>`); b.onclick = useHint; return b; };
+
+// 選擇題(第 1、3、5 關共用):opts = [{id, html}],answer = 正確 id
+function setupChoices(box, opts, answer, c, fb, kind) {
+  c.answer = String(answer);
+  const btns = opts.map(o => {
+    const b = el(`<button type="button" class="opt ${kind === 'pic' ? 'pic-opt' : ''}" data-id="${esc(o.id)}" ${kind === 'pic' ? 'aria-label="Picture option"' : ''}>${o.html}</button>`);
+    b.onclick = () => pick(o, b); box.appendChild(b); return b;
+  });
+  function pick(o, b) {
+    if (c.done) return;
+    if (String(o.id) === String(answer)) {
+      b.classList.add('ok'); btns.forEach(x => { if (x !== b) x.classList.add('dim'); x.disabled = true; });
+      fb.className = 'fb good'; fb.textContent = 'Correct! 答對了!'; c.onRight && c.onRight(); return;
+    }
+    b.classList.add('bad'); b.disabled = true; noteWrong(c);
+    fb.className = 'fb no'; fb.innerHTML = 'Not quite. Try again! <span class="zh">不對喔,再試一次!</span>';
+  }
+  c.eliminate = () => { const w = btns.find(x => !x.disabled && String(x.dataset.id) !== String(answer)); if (w) { w.disabled = true; w.classList.add('dim'); } };
+  return btns;
+}
+
+// 排序題(第 2、4 關共用):字母或單字依序點擊
+function orderUI(c, tokens, expectedTokens, join, fb, onRight, opt = {}) {
+  const PRE = Math.min(opt.pre || 0, expectedTokens.length - 1), N = expectedTokens.length;   // PRE = 預先放好(鎖定)的字數;tokens 可含干擾字
+  const expected = join(expectedTokens);
+  let pool = shuffleDiff(tokens.map(t => ({ t, used: false })), p => join(p.map(x => x.t)) === expected), placed = [];
+  function lockPre() { for (let k = 0; k < PRE; k++) { const i = pool.findIndex(p => !p.used && p.t === expectedTokens[k]); if (i >= 0) { pool[i].used = true; placed.push(i); } } }
+  lockPre();
+  c.expected = expected;
+  const wrap = el('<div><div class="slots"></div><div class="pool"></div></div>');
+  const slots = $('.slots', wrap), poolEl = $('.pool', wrap);
+  const ctrl = el('<div class="actions"></div>');
+  const bUndo = btn(`${IC.undo} Undo 退回`, 'ghost sm', () => { if (c.done) return; if (placed.length <= PRE) return; const i = placed.pop(); if (i != null) pool[i].used = false; render(); });
+  const bClear = btn(`${IC.clear} Clear 清除`, 'ghost sm', () => { if (c.done) return; clearAll(); });
+  const bShuf = btn(`${IC.shuf} Shuffle 重新排列`, 'ghost sm', () => { if (c.done) return; pool.forEach(p => p.used = false); placed = []; pool = shuffleDiff(pool, p => join(p.map(x => x.t)) === expected); lockPre(); render(); });
+  const bCheck = btn(`${IC.check} Check 檢查`, 'gold sm', () => check()); bCheck.disabled = true;
+  [bUndo, bClear, bShuf, bCheck].forEach(b => ctrl.appendChild(b));
+  wrap.appendChild(ctrl);
+  function clearAll() { pool.forEach(p => p.used = false); placed = []; lockPre(); render(); }
+  function render() {
+    slots.className = 'slots';
+    slots.innerHTML = placed.length ? placed.map((i, k) => `<span class="slot fill${k < PRE ? ' lock' : ''}">${esc(pool[i].t)}</span>`).join('') : '<span class="slot" aria-hidden="true">&nbsp;</span>';
+    poolEl.innerHTML = '';
+    pool.forEach((p, i) => { const b = el(`<button type="button" class="tile" ${p.used ? 'disabled' : ''}>${esc(p.t)}</button>`); b.onclick = () => { if (c.done || p.used || placed.length >= N) return; p.used = true; placed.push(i); sfx('click'); render(); }; poolEl.appendChild(b); });
+    bCheck.disabled = placed.length !== N || c.done; bUndo.disabled = placed.length <= PRE;
+  }
+  function check() {
+    if (c.done || placed.length !== N) return;
+    if (join(placed.map(i => pool[i].t)) === expected) { slots.classList.add('right'); fb.className = 'fb good'; fb.textContent = 'Correct! 答對了!'; onRight(); return; }
+    slots.classList.add('wrong'); noteWrong(c); fb.className = 'fb no'; fb.innerHTML = 'Not quite. Try again! <span class="zh">不對喔,再試一次!</span>';
+    setTimeout(() => { if (!c.done) clearAll(); }, 900);
+  }
+  c.glowNext = () => {
+    const ok = placed.every((pi, k) => pool[pi].t === expectedTokens[k]);
+    if (!ok) { fb.className = 'fb tip'; fb.innerHTML = 'Press Undo first. <span class="zh">先按「退回」再試試。</span>'; return false; }
+    const nxt = expectedTokens[placed.length]; const idx = pool.findIndex(p => !p.used && p.t === nxt);
+    if (idx >= 0) { const b = poolEl.children[idx]; b.classList.add('glow'); setTimeout(() => b.classList.remove('glow'), 2400); }
+    return true;
+  };
+  render(); return wrap;
+}
+
+/* =====================================================================
+ * 【九、各關任務】
+ * ===================================================================== */
+function startTask(n, qi) {
+  ensureOrder(); const q = DATA['level' + n][qi];
+  cur = newCur(n, qi, `${n}:${qi}`);
+  const card = ({ 1: buildL1, 2: buildL2, 3: buildL3, 4: buildL4 })[n](cur, q);
+  openModal(card, { onClose: () => { stopSpeak(); cur = null; } });
+}
+const commitSolved = (n, qi) => () => { if (!S.solved[n].includes(qi)) S.solved[n].push(qi); };
+const afterSolved = (n) => () => {
+  decorate(); updateBadge();
+  if (tasksDone(n)) toast(S.inv.includes('gkey') ? { en: 'All tasks done! Use the golden key on the door.', zh: '任務完成!用金鑰匙打開門吧。' } : { en: 'All tasks done! Now find the golden key. Explore the room!', zh: '任務完成!接著探索房間,找出金鑰匙。' });
+};
+
+/* ---- 第 1 關:看圖選單字 ---- */
+function buildL1(c, q) {
+  const dc = D().l1, v = DATA.vocab[q.vocab], others = Object.keys(DATA.vocab).filter(k => k !== q.vocab);
+  let wrongs = q.wrong || (dc.similar && SIMILAR[q.vocab] ? SIMILAR[q.vocab].slice() : shuffle(others));
+  wrongs = wrongs.filter(w => DATA.vocab[w]).slice(0, dc.opts - 1);
+  const opts = shuffle([q.vocab, ...wrongs]).map(id => ({ id, html: esc(DATA.vocab[id].en) + (dc.zh ? `<br><span class="zh" style="font-size:.7em;font-weight:500">${esc(DATA.vocab[id].zh)}</span>` : '') }));
+  const card = makeCard({
+    title: 'What is this? 這是什麼?', sub: 'Look at the picture and choose the English phrase. 看圖片,選出正確的英文。',
+    body: `<div class="media">${iconSvg(q.vocab)}</div><div class="opts"></div><div class="fb" aria-live="polite"></div>`, actions: [hintBtn()]
+  });
+  const fb = $('.fb', card);
+  c.review = { q: `Picture: ${v.zh}`, a: v.en, zh: v.zh };
+  setupChoices($('.opts', card), opts, q.vocab, c, fb);
+  c.onRight = () => finishTask(c, commitSolved(1, c.qi), afterSolved(1));
+  c.hintFn = () => {
+    const L = esc(v.en[0].toUpperCase());
+    if (S.diff === 'easy') { c.eliminate(); c.eliminate(); } else if (S.diff !== 'hard') c.eliminate();
+    fb.className = 'fb tip';
+    fb.innerHTML = S.diff === 'hard' ? `Hint: it starts with "${L}". <span class="zh">提示:開頭是「${L}」。</span>` : `Hint: it starts with "${L}". <span class="zh">提示:開頭是「${L}」,中文是「${esc(v.zh)}」。</span>`;
+  };
+  return card;
+}
+
+/* ---- 第 2 關:字母重組 ---- */
+function buildL2(c, q) {
+  const dc = D().l2, sentence = esc(q.sentence).replace('____', '<u>&nbsp;</u>');
+  const card = makeCard({
+    title: 'Magic Spelling 魔法拼字', sub: 'Tap the letters in order to spell the word. 依序點擊字母,拼出單字。',
+    body: `${dc.pic ? `<div class="media">${iconSvg(q.icon)}</div>` : ''}<p class="sentence">${sentence}</p>${dc.zh ? `<p class="zh center" style="margin:0">${esc(q.zh)}</p>` : ''}<div class="ord"></div><div class="fb" aria-live="polite"></div>`, actions: [hintBtn()]
+  });
+  const fb = $('.fb', card), word = q.word.split(''), pre = dc.pre ? (word.length >= 7 ? dc.pre + 1 : dc.pre) : 0;
+  const pool = [...word];
+  if (dc.extra) { const abc = shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(l => !word.includes(l))); pool.push(...abc.slice(0, dc.extra)); }
+  c.review = { q: `Spell: ${q.zh}  (${q.sentence})`, a: q.word, zh: q.zh };
+  $('.ord', card).appendChild(orderUI(c, pool, word, t => t.join(''), fb, () => finishTask(c, commitSolved(2, c.qi), afterSolved(2)), { pre }));
+  c.hintFn = () => {
+    if (!c.glowNext()) return;
+    fb.className = 'fb tip';
+    fb.innerHTML = S.diff === 'hard' ? 'Hint: look at the glowing letter. <span class="zh">提示:看看發光的字母!</span>' : `Hint: the word starts with "${esc(q.word[0])}"${S.diff === 'easy' ? ` (${esc(q.zh)})` : ''}. <span class="zh">提示:第一個字母是「${esc(q.word[0])}」,看看發光的字母!</span>`;
+  };
+  return card;
+}
+
+/* ---- 第 3 關:聽力選圖 ---- */
+function buildL3(c, q) {
+  let opts, answer;
+  if (q.type === 'icon') {
+    answer = q.answer; const dc = D().l3, w = (dc.near && SIMILAR[q.answer] ? SIMILAR[q.answer] : shuffle(Object.keys(DATA.vocab).filter(k => k !== q.answer))).slice(0, dc.opts - 1);
+    opts = shuffle([q.answer, ...w]).map(id => ({ id, html: iconSvg(id) }));
+  } else {
+    answer = q.answer; const dc = D().l3, all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(h => h !== q.answer), nearHs = [1, -1, 2, -2].map(d => ((q.answer - 1 + d + 12) % 12) + 1);
+    const hs = (dc.near ? nearHs : shuffle(all)).slice(0, dc.opts - 1);
+    opts = shuffle([q.answer, ...hs]).map(h => ({ id: h, html: clockSvg(h) }));
+  }
+  const text = q.say.join(' ');
+  const card = makeCard({
+    title: 'Listen and choose 聽一聽,選圖片', sub: 'Press play. Choose the picture you hear. 按播放鍵,選出你聽到的圖片。',
+    body: `<div class="audio"><button type="button" class="abtn" id="aPlay">${IC.play} Play 播放</button><button type="button" class="abtn slow" id="aSlow">${IC.turtle} Slow 慢速</button></div><div class="speechtext" hidden></div><div class="opts"></div><div class="fb" aria-live="polite"></div>`,
+    actions: [hintBtn(), ...(D().l3.text ? [] : [btn("Can't hear? Show text 聽不到?看文字", 'ghost sm', () => { if (!c.hinted) { markHint(); } showText(); })])]
+  });
+  const fb = $('.fb', card), st = $('.speechtext', card), aPlay = $('#aPlay', card), aSlow = $('#aSlow', card);
+  function showText() { st.hidden = false; st.innerHTML = `<span class="en" style="font-size:1.3rem">${esc(text)}</span><br><span class="zh">${esc(q.zh)}</span>`; }
+  function play(rate, b) { sfx('click'); b.classList.add('on'); const ok = speak(q.say, rate, () => b.classList.remove('on')); if (!ok) { b.classList.remove('on'); showText(); } }
+  aPlay.onclick = () => play(.9, aPlay); aSlow.onclick = () => play(.55, aSlow);
+  c.review = { q: `Listen: "${text}"`, a: q.type === 'icon' ? DATA.vocab[q.answer].en : `${NUM_WORD[q.answer]} o'clock (${q.answer}:00)`, zh: q.zh };
+  setupChoices($('.opts', card), opts, answer, c, fb, 'pic');
+  c.onRight = () => finishTask(c, commitSolved(3, c.qi), afterSolved(3));
+  c.hintFn = () => { play(.55, aSlow); fb.className = 'fb tip'; if (S.diff === 'hard') fb.innerHTML = 'Listen again slowly. <span class="zh">再慢慢聽一次。</span>'; else { c.eliminate(); fb.innerHTML = 'Listen again slowly. One wrong picture is gone. <span class="zh">再慢慢聽一次,已經幫你去掉一個錯誤圖片。</span>'; } };
+  if (!TTS.ok || D().l3.text) showText();
+  if (TTS.ok) setTimeout(() => { if (cur === c && !c.done) { const slow = D().l3.auto < .8; play(D().l3.auto, slow ? aSlow : aPlay); } }, 450);
+  return card;
+}
+
+/* ---- 第 4 關:句子重組 ---- */
+const sentJoin = (t) => t.join(' ').replace(/ ([.?!,])/g, '$1');
+function buildL4(c, q) {
+  const dc = D().l4, tokens = q.sentence.match(/[A-Za-z']+|[.?!,]/g), expected = sentJoin(tokens);
+  const card = makeCard({
+    title: 'Potion Sentence 魔法句子', sub: 'Tap the words in order to make a sentence. 依序點擊單字,組成句子。',
+    body: `${dc.zh ? `<p class="zh center" style="margin:0 0 6px;font-size:1.05rem">${esc(q.zh)}</p>` : ''}<div class="ord"></div><div class="fb" aria-live="polite"></div>`, actions: [hintBtn()]
+  });
+  const fb = $('.fb', card), pool = [...tokens];
+  if (dc.extra) { const lower = tokens.map(t => t.toLowerCase()); pool.push(...shuffle(['the', 'is', 'in', 'she', 'are', 'on', 'we', 'my'].filter(w => !lower.includes(w))).slice(0, dc.extra)); }
+  c.review = { q: `Order the words: ${q.zh}`, a: q.sentence, zh: q.zh };
+  $('.ord', card).appendChild(orderUI(c, pool, tokens, sentJoin, fb, () => finishTask(c, commitSolved(4, c.qi), afterSolved(4)), { pre: dc.pre }));
+  c.hintFn = () => { if (c.glowNext()) { fb.className = 'fb tip'; fb.innerHTML = S.diff === 'hard' ? 'Hint: look at the glowing word. <span class="zh">提示:看看發光的單字,它是下一個!</span>' : `Hint: ${esc(q.zh)} <span class="zh">看看發光的單字,它是下一個!</span>`; } };
+  return card;
+}
+
+/* ---- 第 5 關:短文閱讀 ---- */
+function openReading() {
+  const remain = S.order[5].filter(qi => !S.solved[5].includes(qi));
+  if (!remain.length) return toast({ en: 'All clues found! Open the chest.', zh: '線索都找到了!去打開寶箱吧。' });
+  const dc = D().l5, P = PASSAGES[dc.set], qi = remain[0], q = DATA.level5.questions[qi], R = P ? { passage: P.passage, passageZh: P.zh } : DATA.level5, ref = P ? P.refs[qi] : q.ref, k = S.solved[5].length + 1;
+  cur = newCur(5, qi, `5:${qi}`);
+  const passage = R.passage.map((s, i) => `<span data-s="${i}">${esc(s)}</span>`).join(' ');
+  const keep = shuffle(q.options.filter(o => o !== q.answer)).slice(0, dc.opts - 1), opts = shuffle([q.answer, ...keep]).map(o => ({ id: o, html: esc(o) }));
+  const card = makeCard({
+    title: 'The Old Diary 老日記', sub: 'Read the story. Answer the question to get a code digit. 讀短文,答對就得到一個密碼數字。', cls: '',
+    body: `<div class="read"><div><div class="paper"><div class="ptxt">${passage}</div><div class="pzh" ${dc.zh ? '' : 'hidden'}>${esc(R.passageZh)}</div></div><div class="actions" style="justify-content:flex-start"><button type="button" class="btn ghost sm" id="rZh">中文翻譯 Translate</button><button type="button" class="btn ghost sm" id="rListen">${IC.play} Listen</button></div></div>
+    <div><span class="qtag">Question ${k}/${qCount(5)} · Code digit #${q.slot + 1}</span><p class="en" style="margin:0 0 2px">${esc(q.q)}</p><p class="zh qzh" style="margin:0 0 12px" ${dc.zh || S.diff !== 'hard' ? '' : 'hidden'}>${esc(q.zh)}</p><div class="opts"></div><div class="fb" aria-live="polite"></div></div></div>`,
+    actions: [hintBtn()]
+  });
+  const fb = $('.fb', card);
+  $('#rZh', card).onclick = () => { const z = $('.pzh', card); z.hidden = !z.hidden; $('.qzh', card).hidden = z.hidden && S.diff === 'hard'; };
+  $('#rListen', card).onclick = () => { sfx('click'); speak([R.passage.join(' ')], .85); };
+  cur.review = { q: q.q, a: q.answer, zh: q.zh };
+  setupChoices($('.opts', card), opts, q.answer, cur, fb);
+  const c = cur;
+  c.onRight = () => {
+    fb.className = 'fb good'; fb.innerHTML = `Clue found! Code digit #${q.slot + 1} is <b style="font-size:1.4em;color:var(--gold)">${q.digit}</b> <span class="zh">找到線索!第 ${q.slot + 1} 位數字是 ${q.digit}</span>`;
+    finishTask(c, () => { if (!S.solved[5].includes(qi)) S.solved[5].push(qi); S.digits[q.slot] = q.digit; },
+      () => { decorate(); updateBadge(); if (S.solved[5].length < qCount(5)) openReading(); else { toast({ en: 'All 4 clues found! Open the chest.', zh: '4 個線索都找到了!去打開寶箱吧。' }); sceneHint(); } });
+  };
+  c.hintFn = () => {
+    if (S.diff !== 'hard') c.eliminate(); const s = $(`.paper [data-s="${ref}"]`, card); if (s) { const m = document.createElement('mark'); s.replaceWith(m); m.textContent = s.textContent; m.dataset.s = ref; m.scrollIntoView({ block: 'nearest' }); }
+    fb.className = 'fb tip'; fb.innerHTML = 'Read the yellow sentence. <span class="zh">看看黃色標記的句子,答案就在裡面!</span>';
+  };
+  openModal(card, { onClose: () => { stopSpeak(); cur = null; } });
+}
+
+/* ---- 第 5 關:數字密碼鎖 ---- */
+function openLock() {
+  if (S.lockSolved) return toast({ en: 'The chest is open. Go to the gate!', zh: '寶箱已經打開了,去大門吧!' });
+  const have = S.solved[5].length >= qCount(5);
+  const clues = [0, 1, 2, 3].map(i => `<div class="clue ${S.digits[i] != null ? 'got' : ''}"><small>Clue ${i + 1}</small>${S.digits[i] != null ? S.digits[i] : '?'}</div>`).join('');
+  if (!have) {
+    return openModal(makeCard({
+      title: 'The chest has a code lock 寶箱有密碼鎖', sub: 'You need all 4 clues first. 先找齊 4 個線索。', cls: 'narrow',
+      body: `<div class="clues">${clues}</div><p class="center en" style="font-size:1.2rem">Read the old diary on the wall!</p><p class="center zh">去讀牆上的老日記,回答問題就能得到數字。</p>`,
+      actions: [btn('OK 好的', '', () => closeModal())]
+    }));
+  }
+  cur = newCur(5, 'lock', '5:lock'); const c = cur, code = LEVEL_CODE(); let dig = [0, 0, 0, 0];
+  const card = makeCard({
+    title: 'Enter the 4-digit code 輸入 4 位數密碼', sub: 'Use the clues in order: 1, 2, 3, 4. 依照線索 1、2、3、4 的順序輸入。', cls: 'narrow',
+    body: `<div class="clues">${clues}</div><div class="lockbox">${dig.map((_, i) => `<div class="dial"><button type="button" data-d="${i}" data-s="1" aria-label="Up">▲</button><output id="dg${i}" aria-live="polite">0</output><button type="button" data-d="${i}" data-s="-1" aria-label="Down">▼</button></div>`).join('')}</div><div class="fb" aria-live="polite"></div>`,
+    actions: [hintBtn(), btn(`${IC.lock} Unlock 開鎖`, 'gold', () => tryCode())]
+  });
+  const fb = $('.fb', card), box = $('.lockbox', card);
+  card.querySelectorAll('.dial button').forEach(b => b.onclick = () => { const i = +b.dataset.d; dig[i] = (dig[i] + +b.dataset.s + 10) % 10; $('#dg' + i, card).textContent = dig[i]; sfx('click'); });
+  c.review = { q: 'Chest code 寶箱密碼', a: code, zh: '依線索 1~4 的順序' };
+  c.answer = code;
+  function tryCode() {
+    if (c.done) return;
+    if (dig.join('') === code) { fb.className = 'fb good'; fb.textContent = 'Click! The chest is open! 喀!寶箱打開了!'; finishTask(c, () => { S.lockSolved = true; }, () => { decorate(); updateBadge(); giveItem('gkey', $('#scene [data-spot="chest"]')); setTimeout(() => toast(EXPLORE.l5.chestClue), 900); }); return; }
+    noteWrong(c); box.classList.remove('wrong'); void box.offsetWidth; box.classList.add('wrong');
+    fb.className = 'fb no'; fb.innerHTML = 'Not the code. Check the clue order! <span class="zh">密碼不對,檢查一下線索的順序!</span>';
+  }
+  c.hintFn = () => { fb.className = 'fb tip'; fb.innerHTML = `Type the clues from Clue 1 to Clue 4. <span class="zh">把線索 1 到線索 4 的數字,依序轉到密碼鎖上。</span>`; };
+  openModal(card, { onClose: () => { cur = null; } });
+}
+
+/* =====================================================================
+ * 【十、鑰匙、過關與結束】
+ * ===================================================================== */
+function awardKey(n) {
+  S.keys[n - 1] = true; if (n < 5) S.unlocked = Math.max(S.unlocked, n + 1); save(); renderHud(); decorate(); sfx('key');
+  burst(innerWidth / 2, innerHeight * .4, 60);
+  openModal(makeCard({
+    title: `You got Golden Key ${n}! 你獲得第 ${n} 把金鑰匙!`, sub: n < 5 ? 'The door to the next room is open. 通往下個房間的門開了!' : 'All five keys are ready. The castle gate is open! 五把鑰匙集齊,城堡大門開了!',
+    cls: 'narrow', close: false, body: `<div class="keyimg">${keyBig(150)}</div><p class="center en" style="margin:0">${n} / 5</p>`,
+    actions: [btn(n < 5 ? 'Open the door 開門' : 'Open the castle gate 打開城堡大門', 'gold', () => { closeModal(true); n < 5 ? goNextLevel(n) : finishGame(); })]
+  }), { dismiss: false });
+}
+
+let fwRun = false, fallEls = [];
+function startFireworks() {
+  const cv = $('#fw'), ctx = cv.getContext('2d'); let parts = []; fwRun = true;
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; }; size(); addEventListener('resize', size);
+  const boom = () => { const x = rand(.12, .88) * cv.width, y = rand(.08, .5) * cv.height, h = rand(0, 360); for (let i = 0; i < 48; i++) { const a = Math.PI * 2 * i / 48, s = rand(2, 6); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, h }); } };
+  const frame = () => {
+    if (!fwRun) return; ctx.clearRect(0, 0, cv.width, cv.height); if (Math.random() < .04) boom();
+    parts = parts.filter(p => p.life > 0);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.vx *= .985; p.vy *= .985; p.life -= .012; ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = `hsl(${p.h},95%,66%)`; ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1; requestAnimationFrame(frame);
+  };
+  boom(); boom(); frame();
+}
+function stopCelebration() { fwRun = false; fallEls.forEach(e => e.remove()); fallEls = []; }
+function chestArt() {
+  return `<svg viewBox="0 0 220 200" role="img" aria-label="Treasure chest"><defs><linearGradient id="chGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe283"/><stop offset="1" stop-color="#e9a21f"/></linearGradient><radialGradient id="chGlow"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></radialGradient></defs>
+  <g class="rays"><circle cx="110" cy="96" r="120" fill="url(#chGlow)" opacity=".8"/>${Array.from({ length: 9 }, (_, i) => `<path d="M110 96L${110 + 170 * Math.cos((-160 + i * 17) * Math.PI / 180)} ${96 + 170 * Math.sin((-160 + i * 17) * Math.PI / 180)}" stroke="#ffe9a0" stroke-width="6" opacity=".5"/>`).join('')}</g>
+  <g transform="translate(70 30) scale(.8)">${keyBig(60)}</g><g transform="translate(110 14) scale(.7)">${keyBig(60)}</g><g transform="translate(26 40) scale(.7)">${keyBig(60)}</g>
+  <rect x="30" y="108" width="160" height="80" rx="10" fill="#7a4a2a" stroke="#4a2a14" stroke-width="4"/><rect x="62" y="108" width="16" height="80" fill="url(#chGold)"/><rect x="142" y="108" width="16" height="80" fill="url(#chGold)"/><rect x="30" y="122" width="160" height="12" fill="url(#chGold)"/>
+  <g class="lid"><path d="M30 108Q30 52 110 52Q190 52 190 108Z" fill="#8a5a3a" stroke="#4a2a14" stroke-width="4"/><rect x="62" y="56" width="16" height="52" fill="url(#chGold)"/><rect x="142" y="56" width="16" height="52" fill="url(#chGold)"/></g></svg>`;
+}
+function showEnd() {
+  S.finished = true; save(); stopSpeak();
+  $('#start').hidden = true; $('#game').hidden = true; $('#hud').hidden = true; $('#end').hidden = false; window.scrollTo(0, 0);
+  const acc = Math.round(S.firstTry / TOTAL_ITEMS * 100);
+  $('#chestArt').innerHTML = chestArt(); $('#chestArt').classList.remove('open'); setTimeout(() => $('#chestArt').classList.add('open'), 500);
+  const cell = (l, v) => `<div class="stat2"><small>${l}</small><b>${esc(v)}</b></div>`;
+  $('#endStats').innerHTML = cell('Name 暱稱', S.name) + cell('Score 總分', S.score + ' / 100') + cell('Time 完成時間', fmt(S.elapsed)) + cell('Accuracy 答對率', acc + '%') + cell('Hints 提示次數', String(S.hints)) + cell('Level 難度', D().label + ' ' + D().zh);
+  const mist = S.mistakes;
+  $('#endReview').innerHTML = `<h3>Review 錯題複習 (${mist.length})</h3>` + (mist.length
+    ? `<ul>${mist.map(m => `<li><small class="zh">Level ${m.lv}</small><br>${esc(m.q)}<br>Answer 答案: <b>${esc(m.a)}</b> <span class="zh">${esc(m.zh || '')}</span></li>`).join('')}</ul>`
+    : '<p class="center" style="margin:6px 0">No mistakes. Perfect! 全部一次答對,太厲害了!</p>');
+  sendScore();
+  stopCelebration(); startFireworks();
+  const cols = ['#ffd25e', '#ff7d99', '#5fe3a1', '#8ad8ff', '#c9b8ff'];
+  for (let i = 0; i < 56; i++) { const f = document.createElement('i'); f.className = 'fall'; f.style.cssText = `left:${rand(0, 100)}vw;background:${cols[i % 5]};--d:${rand(4, 8)}s;--dl:-${rand(0, 8)}s`; document.body.appendChild(f); fallEls.push(f); }
+  sfx('win');
+}
+
+/* ---- 成績回傳(Google 試算表):通關時自動送出一次;失敗時可按鈕重送 ---- */
+function sendScore(force) {
+  let box = $('#sendStat');
+  if (!box) { box = el('<p id="sendStat" class="small center" style="margin:8px 0 0"></p>'); $('#endReview').after(box); }
+  if (!SCORE_URL) { box.textContent = ''; return; }
+  if (S.sent && !force) { box.innerHTML = 'Score sent. 成績已送出 ✓'; return; }
+  const acc = Math.round(S.firstTry / TOTAL_ITEMS * 100);
+  const data = new URLSearchParams({
+    cls: S.cls || '', seat: S.seat || '', nick: S.nick || S.name || '', diff: D().label, score: S.score, seconds: S.elapsed, time: fmt(S.elapsed),
+    accuracy: acc + '%', hints: S.hints, mistakes: S.mistakes.map(m => `L${m.lv} ${m.q} → ${m.a}`).join(' | '), ts: new Date().toISOString()
+  });
+  box.textContent = 'Sending score… 成績傳送中…';
+  fetch(SCORE_URL + '?' + data.toString().slice(0, 1800), { method: 'GET', mode: 'no-cors' }).then(() => {
+    S.sent = true; save(); box.innerHTML = 'Score sent. 成績已送出 ✓';
+  }).catch(() => {
+    box.innerHTML = 'Could not send. 傳送失敗(請檢查網路) ';
+    const r = btn('Try again 重新送出', 'ghost sm', () => sendScore(true)); box.appendChild(r);
+  });
+}
+
+/* ---- 證書(Canvas 繪製成 PNG) ---- */
+function drawCert() {
+  const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 990; const g = cv.getContext('2d');
+  const F = (w, s) => `${w} ${s}px Fredoka, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+  const bg = g.createLinearGradient(0, 0, 0, 990); bg.addColorStop(0, '#0a0e2e'); bg.addColorStop(1, '#3a2685'); g.fillStyle = bg; g.fillRect(0, 0, 1400, 990);
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,233,160,${Math.random() * .6})`; g.beginPath(); g.arc(Math.random() * 1400, Math.random() * 990, Math.random() * 2.4 + .6, 0, 7); g.fill(); }
+  g.strokeStyle = '#ffd25e'; g.lineWidth = 10; g.strokeRect(36, 36, 1328, 918); g.lineWidth = 3; g.strokeRect(58, 58, 1284, 874);
+  g.textAlign = 'center'; g.fillStyle = '#ffd25e'; g.font = F('700', 88); g.fillText('Certificate of Escape', 700, 190);
+  g.fillStyle = '#c9b8ff'; g.font = F('700', 46); g.fillText('魔法城堡 · 闖關證書', 700, 256);
+  g.fillStyle = '#f4f0ff'; g.font = F('500', 34); g.fillText('This certificate is proudly given to', 700, 350);
+  g.fillStyle = '#fff'; g.font = F('700', 112); let nm = S.name, fs = 112; while (g.measureText(nm).width > 1100 && fs > 40) { fs -= 6; g.font = F('700', fs); } g.fillText(nm, 700, 480);
+  g.strokeStyle = '#ffd25e'; g.lineWidth = 4; g.beginPath(); g.moveTo(280, 510); g.lineTo(1120, 510); g.stroke();
+  g.fillStyle = '#f4f0ff'; g.font = F('500', 38); g.fillText('for escaping from the Magic Castle!', 700, 580);
+  g.fillStyle = '#c9b8ff'; g.font = F('500', 30); g.fillText('成功蒐集五把魔法鑰匙,逃離魔法城堡', 700, 628);
+  const acc = Math.round(S.firstTry / TOTAL_ITEMS * 100), stats = [['Score 總分', S.score + '/100'], ['Time 時間', fmt(S.elapsed)], ['Accuracy 答對率', acc + '%']];
+  stats.forEach((s, i) => { const x = 330 + i * 370; g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.roundRect ? g.roundRect(x - 150, 680, 300, 120, 20) : g.rect(x - 150, 680, 300, 120); g.fill(); g.fillStyle = '#c9b8ff'; g.font = F('500', 26); g.fillText(s[0], x, 718); g.fillStyle = '#ffd25e'; g.font = F('700', 52); g.fillText(s[1], x, 776); });
+  for (let i = 0; i < 5; i++) { const x = 560 + i * 70, y = 856; g.fillStyle = '#ffd25e'; g.strokeStyle = '#b97708'; g.lineWidth = 4; g.beginPath(); g.arc(x - 12, y, 15, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#0a0e2e'; g.beginPath(); g.arc(x - 12, y, 6, 0, 7); g.fill(); g.fillStyle = '#ffd25e'; g.fillRect(x, y - 5, 30, 10); g.fillRect(x + 20, y, 7, 14); }
+  g.fillStyle = '#c9b8ff'; g.font = F('500', 26); g.textAlign = 'left'; g.fillText('Date ' + new Date().toLocaleDateString('en-CA') + '  ·  ' + D().label + ' ' + D().zh, 100, 920); g.textAlign = 'right'; g.fillText('Magic Castle Master 魔法城堡守護者', 1300, 920);
+  return cv;
+}
+async function openCert() {
+  try { await document.fonts.ready; } catch (e) { }
+  const url = drawCert().toDataURL('image/png');
+  const card = makeCard({
+    title: 'Your Certificate 你的闖關證書', cls: '',
+    body: `<div class="certbox"><img alt="Certificate" src="${url}"><p class="small center">若按下載沒有反應,請在圖片上長按(手機)或按右鍵(電腦)另存圖片。<br>If the download does not start, long-press or right-click the image to save it.</p></div>`,
+    actions: [btn('Download PNG 下載', 'gold', () => { const a = document.createElement('a'); a.href = url; a.download = `Magic-Castle-Certificate-${(S.name || 'student').replace(/[^\w一-鿿-]+/g, '_')}.png`; document.body.appendChild(a); a.click(); a.remove(); }), btn('Close 關閉', 'ghost', () => closeModal())]
+  });
+  openModal(card);
+}
+
+/* =====================================================================
+ * 【十一、開始畫面、玩法說明、流程控制】
+ * ===================================================================== */
+function showHowTo() {
+  const li = (en, zh) => `<li><b>${en}</b><br><span class="zh">${zh}</span></li>`;
+  openModal(makeCard({
+    title: 'How to Play 玩法說明', cls: '',
+    body: `<ul class="howto">${li('Tap things in the room to find tasks.', '點擊房間裡的物件,尋找任務。閃閃發光的是任務物件。')}${li('Finish the 5 tasks AND find the golden key. Then use the key on the door!', '完成 5 個任務,並找出金鑰匙,再用鑰匙打開門!')}${li('Open drawers, move rugs, read magic books and look at clocks to find clues.', '打開抽屜、移動地毯、翻閱魔法書、查看時鐘,找出線索。')}${li('Items go into your Bag. Tap an item, then tap an object to use it. Tap two items to join them.', '撿到的道具會放進背包。點選道具再點物件來使用;點選兩個道具可以組合。')}${li('Wrong answer? Try again! Use Hint if you need help.', '答錯不會重來,可以再試一次;需要幫忙就按 Hint 提示。')}${li('Open the Map to see all rooms. Locked rooms show a lock.', '打開地圖可以看所有房間,還沒解鎖的房間有鎖頭。')}${li('Level 3 uses sound. Turn up your volume!', '第 3 關要聽聲音,請把音量打開!')}${li('Level 5: read the diary, get 4 clue numbers, then crack the code.', '第 5 關:讀日記、取得 4 個線索數字,再破解密碼。')}${li('Full score is 100. Fewer mistakes and hints = more points.', '滿分 100 分。錯得越少、用提示越少,分數越高。')}${li('Easy, Normal or Hard? Same story and rooms. Easy gives more help. Hard has longer text and less help.', '三種難度的故事和房間都一樣。Easy 提示多、Normal 標準、Hard 文章較長、提示較少。')}</ul>`,
+    actions: [btn('Got it! 我知道了', 'gold', () => closeModal())]
+  }));
+}
+function showStory() {
+  const body = `<ul class="howto">${DATA.story.map(s => `<li><span class="en" style="font-size:1.25rem;font-weight:500">${esc(s.en)}</span><br><span class="zh">${esc(s.zh)}</span></li>`).join('')}</ul>`;
+  openModal(makeCard({
+    title: 'The Story 故事', sub: 'Welcome to the Magic Castle! 歡迎來到魔法城堡!', body, close: false,
+    actions: [btn('Begin 開始', 'gold', () => { closeModal(true); renderLevel(1); showLevelIntro(1); })]
+  }), { dismiss: false });
+}
+function beginAudio() { try { actx(); } catch (e) { } if (SET.music) startMusic(); }
+function startNew(cls, seat, nick, diff) {
+  const name = nick || `${cls} No.${seat}`;
+  S = freshState({ cls, seat, nick, name, started: true, diff: DIFFICULTY[diff] ? diff : 'normal' }); ensureOrder(); save(); beginAudio(); showStory();
+}
+function continueGame(saved) {
+  S = saved; ensureOrder(); beginAudio();
+  if (S.finished) return showEnd();
+  S.cur = Math.min(S.cur, S.unlocked); renderLevel(S.cur);
+}
+function restart() {
+  stopCelebration(); const keep = { cls: S.cls, seat: S.seat, nick: S.nick, name: S.name, started: true, diff: S.diff };
+  S = freshState(keep); ensureOrder(); save(); renderLevel(1); showLevelIntro(1);
+}
+let tickBusy = false;
+setInterval(() => { if (S.started && !S.finished && !document.hidden && !$('#game').hidden) { S.elapsed++; renderTime(); if (S.elapsed % 5 === 0) save(); } }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopSpeak(); save(); } });
+addEventListener('beforeunload', save);
+
+function init() {
+  loadSet();
+  $('#icTime').innerHTML = IC.clock; $('#icStar').innerHTML = IC.star;
+  $('#btnMap').innerHTML = IC.map + '<span class="lbl">Map 地圖</span>';
+  $('#btnHint').innerHTML = IC.bulb + '<span class="lbl">Hint 提示</span>';
+  $('#btnMusic').innerHTML = IC.music + '<span class="lbl">Music 音樂</span>';
+  $('#btnSfx').innerHTML = IC.sound + '<span class="lbl">Sound 音效</span>';
+  $('#btnMusic').setAttribute('aria-pressed', SET.music); $('#btnSfx').setAttribute('aria-pressed', SET.sfx);
+  $('#btnMap').onclick = openMap; $('#btnHint').onclick = useHint;
+  $('#btnMusic').onclick = () => { SET.music = !SET.music; saveSet(); SET.music ? startMusic() : stopMusic(); renderHud(); };
+  $('#btnSfx').onclick = () => { SET.sfx = !SET.sfx; saveSet(); renderHud(); if (SET.sfx) sfx('click'); };
+  $('#castleArt').innerHTML = castleArt(); makeParticles('#startParticles', 26);
+  $('#btnHow').onclick = showHowTo;
+  $('#btnCert').onclick = openCert; $('#btnAgain').onclick = restart;
+  const setDiff = v => { document.querySelectorAll('input[name=diff]').forEach(r => { r.checked = r.value === v; r.closest('.dopt').classList.toggle('on', r.checked); }); };
+  document.querySelectorAll('input[name=diff]').forEach(r => r.addEventListener('change', () => { setDiff(r.value); sfx('click'); }));
+  setDiff(DIFFICULTY[SET.diff] ? SET.diff : 'normal');
+  const saved = loadSave();
+  if (saved) {
+    $('#inCls').value = saved.cls || ''; $('#inSeat').value = saved.seat || ''; $('#inNick').value = saved.nick || '';
+    $('#contRow').hidden = false; $('#btnContinue').textContent = `Continue 繼續: ${saved.name} (${(DIFFICULTY[saved.diff] || DIFFICULTY.normal).label}) · ${saved.finished ? 'Finished 已通關' : 'Level ' + Math.min(saved.cur, saved.unlocked)}`;
+    $('#btnContinue').onclick = () => continueGame(saved);
+  }
+  $('#nameForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const cls = $('#inCls').value.trim(), seat = $('#inSeat').value.trim(), nick = $('#inNick').value.trim();
+    if (!nick && !(cls && seat)) { $('#nameErr').textContent = 'Please type a nickname, or class and seat number. 請輸入暱稱,或班級加座號。'; return; }
+    $('#nameErr').textContent = ''; const dv = ($('input[name=diff]:checked') || {}).value || 'normal'; SET.diff = dv; saveSet(); startNew(cls, seat, nick, dv);
+  });
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+ * 【十二、探索道具的美術】抽屜、地毯、時鐘、魔法書、寶箱、道具圖示與前景剪影
+ * ===================================================================== */
+// 前景剪影(最靠近鏡頭,視差移動最大,並稍微模糊增加景深)
+const fgLeaf = (x, y, s, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})" opacity=".9" style="filter:blur(2.5px)"><path d="M0 0C-14-120 36-230 140-270C122-160 76-58 0 0ZM0 0C-62-86-66-176-128-216C-138-122-84-38 0 0ZM0 0C26-92 96-150 168-148C126-78 72-20 0 0Z" fill="#0a0d33"/></g>`;
+const fgBooks = () => `<g opacity=".92" style="filter:blur(2.5px)"><rect x="-10" y="800" width="84" height="110" rx="4" fill="#0a0d33"/><rect x="74" y="830" width="60" height="80" rx="4" fill="#14174d"/><rect x="1510" y="808" width="100" height="100" rx="4" fill="#0a0d33"/><rect x="1450" y="846" width="64" height="64" rx="4" fill="#14174d"/></g>`;
+const fgChair = () => `<g opacity=".85" style="filter:blur(3px)"><rect x="-14" y="640" width="46" height="270" rx="10" fill="#0a0d33"/><rect x="1568" y="640" width="46" height="270" rx="10" fill="#0a0d33"/></g>`;
+const fgFlask = () => `<g opacity=".92" style="filter:blur(2.5px)"><path d="M10 900V790l30-40V700h40v50l30 40v110z" fill="#0a0d33"/><path d="M1540 900V810l24-34V740h32v36l24 34v90z" fill="#0a0d33"/></g>`;
+const fgPillar = () => `<g opacity=".92" style="filter:blur(2.5px)"><rect x="-30" y="0" width="90" height="900" fill="#080b2c"/><rect x="1550" y="0" width="90" height="900" fill="#080b2c"/></g>`;
+
+// 地毯下的刻痕石板(第 5 關)
+const slabArt = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-90" y="-20" width="180" height="40" rx="8" fill="#3a3a7a" stroke="#ffd25e" stroke-width="3"/>${['getup', 'gotoschool', 'gohome', 'gobed'].map((k, i) => `<g transform="translate(${-67 + i * 45} 0) scale(.16) translate(-100 -100)">${ACT[k]()}</g>`).join('')}</g><g class="hot prop" data-spot="p_slab" tabindex="0" role="button" aria-label="Floor carving"><rect x="${x - 90}" y="${y - 20}" width="180" height="40" fill="transparent"/></g>`;
+
+// 可撿起的道具(放在場景裡)。need = 需要的旗標,出現前先隱藏
+const pickup = (id, item, x, y, need) => `<g class="hot prop pickup" data-spot="${id}" data-item="${item}" ${need ? `data-need="${need}"` : ''} tabindex="0" role="button" aria-label="${EXPLORE.items[item].en}"><g transform="translate(${x} ${y}) scale(1.1)"><circle r="46" fill="url(#gGlow)" class="breathe"/>${itemInner(item)}</g></g>`;
+
+// 可滑開的地毯,under 是藏在地毯下的東西,dx 是滑開的距離
+const rugProp = (id, cx, cy, rx, ry, c1, c2, under, dx) => `${under}<g class="hot prop rug" data-spot="${id}" tabindex="0" role="button" aria-label="Rug" style="--rx:${dx}px"><ellipse cx="${cx}" cy="${cy + 9}" rx="${rx}" ry="${ry}" fill="#000" opacity=".28"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c1}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .92}" ry="${ry * .86}" fill="none" stroke="${c2}" stroke-width="4" stroke-dasharray="14 10"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .56}" ry="${ry * .5}" fill="${c2}" opacity=".16"/>${[-.62, -.31, 0, .31, .62].map(f => `<path d="M${cx + rx * f - 9} ${cy}l9-11 9 11-9 11z" fill="${c2}" opacity=".5"/>`).join('')}</g>`;
+
+// 可拉開的抽屜:item 是裡面的道具,dy 是面板滑出的距離
+const drawerProp = (x, y, w, h, id, item, dy) => `<g class="hot prop drawer" data-spot="${id}" data-item="${item}" tabindex="0" role="button" aria-label="Drawer" style="--dy:${dy}px"><rect class="dslot" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#1b1040"/><g class="ditem" transform="translate(${x + w / 2} ${y + h * .45}) scale(.85)">${itemInner(item)}</g><g class="dpanel2"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#6d4cb8" stroke="#3b2780" stroke-width="3"/><rect x="${x + 8}" y="${y + 7}" width="${w - 16}" height="${h - 14}" rx="4" fill="none" stroke="#a58be0" stroke-width="2"/><circle cx="${x + w / 2}" cy="${y + h / 2}" r="7" fill="#ffd25e" stroke="#b97708" stroke-width="2"/></g></g>`;
+
+// 可查看時間的時鐘
+const clockProp = (x, y, r, h, id, tag) => hot('prop clockp', id, 'Wall clock', `${glow(x, y, r * 1.6, .45)}<circle cx="${x}" cy="${y}" r="${r + 9}" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/>${clockFace(x, y, r, h)}<line class="sec" x1="${x}" y1="${y + 8}" x2="${x}" y2="${y - r * .8}" stroke="#ff5a6a" stroke-width="2.5" stroke-linecap="round" style="transform-origin:${x}px ${y}px"/><rect x="${x - r * .8}" y="${y + r + 14}" width="${r * 1.6}" height="26" rx="8" fill="#2a2f6a" stroke="#ffd25e" stroke-width="2"/><text x="${x}" y="${y + r + 33}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="20" fill="#ffd25e">${tag}</text>`);
+
+// 魔法書(放在書架台上,可翻頁)
+const bookProp = (x, y, id, s = 1) => hot('prop bookp', id, 'Magic book', `<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-130" r="110" fill="url(#gGlow)" class="breathe"/><ellipse cy="10" rx="84" ry="12" fill="#000" opacity=".28"/><path d="M-60 12h120l-14-16h-92z" fill="#5a3380"/><rect x="-10" y="-96" width="20" height="100" fill="#7a4aa4"/><path d="M-72 -96L72 -96L54 -128L-54 -128Z" fill="#8a5aa8"/><path d="M-64 -100L0 -90L64 -100L60 -150L0 -140L-60 -150Z" fill="#fff6dc" stroke="#e9a21f" stroke-width="3"/><path d="M0 -90V-140" stroke="#e9a21f" stroke-width="3"/><path d="M-50 -132q24-6 42 0M-50 -120q24-6 42 0M12 -132q24-6 42 0M12 -120q24-6 42 0" stroke="#b39ddb" stroke-width="3" fill="none"/>${spark(-40, -158, .8, .2)}${spark(46, -150, .7, 1)}</g>`);
+
+// 寶箱(lid 打開時會發光)
+const chestProp = (x, y, s, id) => `<g class="hot prop chestp" data-spot="${id}" tabindex="0" role="button" aria-label="Treasure chest"><g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="4" rx="96" ry="14" fill="#000" opacity=".3"/><circle class="cglow" cy="-70" r="120" fill="url(#gGlow)"/><rect x="-80" y="-76" width="160" height="76" rx="10" fill="#7a4a2a" stroke="#4a2a14" stroke-width="4"/><rect x="-62" y="-76" width="18" height="76" fill="url(#gGold)"/><rect x="44" y="-76" width="18" height="76" fill="url(#gGold)"/><g class="clid"><path d="M-80 -76Q-80 -134 0 -134Q80 -134 80 -76Z" fill="#8a5a3a" stroke="#4a2a14" stroke-width="4"/><rect x="-62" y="-130" width="18" height="54" fill="url(#gGold)"/><rect x="44" y="-130" width="18" height="54" fill="url(#gGold)"/></g><rect x="-18" y="-92" width="36" height="42" rx="7" fill="url(#gGold)" stroke="#b97708" stroke-width="3"/><circle cy="-74" r="5" fill="#3a2a8a"/></g></g>`;
+
+/* ---------- 背包道具圖示 ---------- */
+const keyInner = (a, b) => `<circle cx="38" cy="38" r="26" fill="${a}" stroke="${b}" stroke-width="5"/><circle cx="38" cy="38" r="11" fill="#3a2a8a" stroke="${b}" stroke-width="3"/><path d="M56 56L104 104" stroke="${b}" stroke-width="20" stroke-linecap="round"/><path d="M56 56L104 104" stroke="${a}" stroke-width="12" stroke-linecap="round"/><path d="M84 84l12-12M96 96l12-12" stroke="${a}" stroke-width="11" stroke-linecap="round"/><path d="M26 26q6-8 14-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`;
+const bottleBody = (fill) => `<path d="M26 8h12v10l11 15v22a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V33l11-15z" fill="#dff4ff" fill-opacity=".55" stroke="#8ad8ff" stroke-width="3"/>${fill ? `<path d="M17 38h30v17a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3z" fill="${fill}"/>` : ''}<rect x="23" y="3" width="18" height="8" rx="2" fill="#b8814f"/><path d="M22 36v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+const ITEM_ART = {
+  keyHead:  { vb: '0 0 64 64', b: `<circle cx="32" cy="28" r="18" fill="#ffd25e" stroke="#b97708" stroke-width="4"/><circle cx="32" cy="28" r="7" fill="#3a2a8a"/><rect x="27" y="44" width="10" height="14" rx="2" fill="#ffd25e" stroke="#b97708" stroke-width="3"/><path d="M22 20q4-6 10-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>` },
+  keyShaft: { vb: '0 0 64 64', b: `<rect x="26" y="8" width="12" height="48" rx="3" fill="#ffd25e" stroke="#b97708" stroke-width="3"/><path d="M38 38h12v7H38zM38 26h9v7h-9z" fill="#ffd25e" stroke="#b97708" stroke-width="2.5"/><rect x="23" y="4" width="18" height="9" rx="2" fill="#e9a21f" stroke="#b97708" stroke-width="2"/>` },
+  gkey:     { vb: '0 0 120 120', b: keyInner('#ffd25e', '#b97708') },
+  silverKey:{ vb: '0 0 120 120', b: keyInner('#e3ebf8', '#7b8aa8') },
+  pageL:    { vb: '0 0 64 64', b: `<path d="M10 6h32l-7 10 7 10-7 10 7 10-7 12H10z" fill="#fff6dc" stroke="#b8814f" stroke-width="3"/><path d="M16 18h16M16 27h14M16 36h16M16 45h12" stroke="#c9a96a" stroke-width="3"/>` },
+  pageR:    { vb: '0 0 64 64', b: `<path d="M54 6H22l7 10-7 10 7 10-7 10 7 12h25z" fill="#fff6dc" stroke="#b8814f" stroke-width="3"/><path d="M30 18h18M32 27h16M30 36h18M34 45h14" stroke="#c9a96a" stroke-width="3"/>` },
+  fullPage: { vb: '0 0 64 64', b: `<rect x="8" y="6" width="48" height="52" rx="3" fill="#fff6dc" stroke="#b8814f" stroke-width="3"/><path d="M32 6v52" stroke="#e0525e" stroke-width="2" stroke-dasharray="4 3"/><path d="M14 18h36M14 27h36M14 36h36M14 45h26" stroke="#c9a96a" stroke-width="3"/>` },
+  bottle:   { vb: '0 0 64 64', b: bottleBody('') },
+  brew:     { vb: '0 0 64 64', b: bottleBody('#5fe3a1') },
+  elixir:   { vb: '0 0 64 64', b: bottleBody('#c08cff') + `<path d="M32 28l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z" fill="#ffd25e"/>` },
+  herb:     { vb: '0 0 64 64', b: `<circle cx="32" cy="32" r="24" fill="#a8ffd0" opacity=".25"/><path d="M32 58V30" stroke="#1f9a63" stroke-width="4" stroke-linecap="round"/><path d="M32 42C16 40 12 26 14 14c14 0 20 10 18 28zM32 36c14-2 20-12 18-22-12 2-20 10-18 22z" fill="#5fe3a1" stroke="#1f9a63" stroke-width="2.5"/>` }
+};
+const itemSvg = (id, px = 48) => `<svg viewBox="${ITEM_ART[id].vb}" width="${px}" height="${px}" aria-hidden="true">${ITEM_ART[id].b}</svg>`;
+const itemInner = (id) => `<svg x="-32" y="-32" width="64" height="64" viewBox="${ITEM_ART[id].vb}">${ITEM_ART[id].b}</svg>`;
+
+/* =====================================================================
+ * 【十三、探索系統:旗標、背包、組合、放大鏡】
+ * ===================================================================== */
+let SEL = null;                                   // 目前在背包裡選取的道具
+const F = (k) => !!S.flags[k];
+const setF = (k) => { S.flags[k] = true; save(); };
+const got = (id) => F('got:' + S.cur + ':' + id);   // 這個房間是否曾經拿到某道具
+const EMPTY = { en: 'Nothing else here.', zh: '這裡沒有別的東西了。' };
+const NO_USE = { en: 'That does not work here.', zh: '這裡不能這樣用。' };
+Object.assign(SFX, {
+  pick()  { const t = AU.ctx.currentTime; [784, 1047].forEach((f, i) => note(f, t + i * .08, .25, 'triangle', .14)); },
+  chime() { const t = AU.ctx.currentTime; [988, 1319, 1760].forEach((f, i) => note(f, t + i * .12, .5, 'sine', .1)); },
+  slide() { const t = AU.ctx.currentTime; for (let i = 0; i < 6; i++) note(120 - i * 8, t + i * .07, .2, 'sawtooth', .03); }
+});
+
+function addNote(c) { if (!S.notes.some(n => n.en === c.en)) { S.notes.push({ lv: S.cur, en: c.en, zh: c.zh }); save(); } }
+
+/* ---- 背包 ---- */
+function renderBag() {
+  if (SEL && !S.inv.includes(SEL)) SEL = null;
+  const box = $('#bagslots'); box.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const id = S.inv[i], b = document.createElement('button'); b.type = 'button';
+    b.className = 'slotb' + (id ? ' has' : '') + (id && SEL === id ? ' sel' : '');
+    if (id) { const it = EXPLORE.items[id]; b.innerHTML = itemSvg(id) + `<span>${esc(it.en)}</span>`; b.setAttribute('aria-label', it.en + ' ' + it.zh); b.onclick = () => pickBag(id); }
+    else { b.disabled = true; b.setAttribute('aria-hidden', 'true'); }
+    box.appendChild(b);
+  }
+  $('#stage').classList.toggle('has-sel', !!SEL);
+  $('#bLook').disabled = !SEL;
+  const it = SEL && EXPLORE.items[SEL];
+  $('#bagHelp').textContent = it ? `Selected: ${it.en} 已選取:${it.zh}。 Tap an object to use it, or tap another item to join them. 點場景物件來使用,或點另一個道具來組合。` : (S.inv.length ? 'Tap an item to select it. 點一下道具來選取。' : 'Your bag is empty. Explore the room! 背包是空的,去探索房間吧!');
+}
+function pickBag(id) {
+  sfx('click');
+  if (SEL && SEL !== id) { if (tryCombine(SEL, id)) return; SEL = id; }
+  else SEL = SEL === id ? null : id;
+  renderBag();
+}
+function giveItem(id, fromEl) {
+  if (!S.inv.includes(id)) S.inv.push(id);
+  S.flags['got:' + S.cur + ':' + id] = true; save();
+  const it = EXPLORE.items[id]; flyItem(id, fromEl); renderBag(); sfx('pick'); decorate();
+  toast({ en: 'You got: ' + it.en, zh: '得到:' + it.zh });
+}
+function removeItem(id) { S.inv = S.inv.filter(x => x !== id); if (SEL === id) SEL = null; save(); renderBag(); }
+function flyItem(id, fromEl) {
+  const fx = $('#fx'), r = fromEl && fromEl.getBoundingClientRect ? fromEl.getBoundingClientRect() : $('#stage').getBoundingClientRect();
+  const slots = $('#bagslots').children, tgt = (slots[S.inv.indexOf(id)] || $('#bagslots')).getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'fly'; d.innerHTML = itemSvg(id, 64); fx.appendChild(d);
+  const sx = r.x + r.width / 2 - 32, sy = r.y + r.height / 2 - 32, tx = tgt.x + tgt.width / 2 - 32, ty = tgt.y + tgt.height / 2 - 32;
+  const a = d.animate([{ transform: `translate(${sx}px,${sy}px) scale(.6)`, opacity: 0 }, { transform: `translate(${sx}px,${sy - 50}px) scale(1.5)`, opacity: 1, offset: .35 }, { transform: `translate(${tx}px,${ty}px) scale(.55)`, opacity: .4 }], { duration: 900, easing: 'ease-in-out' });
+  a.onfinish = () => d.remove();
+}
+function tryCombine(a, b) {
+  const c = EXPLORE.combos.find(k => (k.a === a && k.b === b) || (k.a === b && k.b === a));
+  if (!c) { toast({ en: 'These two do not go together.', zh: '這兩樣不能組合。' }); sfx('bad'); return false; }
+  removeItem(a); removeItem(b); SEL = null;
+  S.inv.push(c.out); S.flags['got:' + S.cur + ':' + c.out] = true; save(); renderBag(); decorate();
+  sfx('key'); burst(innerWidth / 2, innerHeight * .5, 40); toast(c.msg);
+  if (c.out === 'fullPage') setTimeout(() => openLook('fullPage'), 900);
+  return true;
+}
+function openLook(id) {
+  const it = EXPLORE.items[id]; let body = `<div class="lookbig">${itemSvg(id, 110)}</div><p class="center en" style="margin:6px 0 0">${esc(it.en)}</p><p class="center zh" style="margin:0 0 8px">${esc(it.zh)}</p><p class="center" style="margin:0">${esc(it.desc.en)}<br><span class="zh">${esc(it.desc.zh)}</span></p>`;
+  if (id === 'fullPage') {
+    const P = EXPLORE.l2.page; addNote({ en: P.title + ': ' + P.lines.map(l => l.en).join(' '), zh: P.tip.zh });
+    body = `<div class="bk" style="min-height:0"><div class="pgin" style="min-height:0"><p class="en" style="margin:0"><b>${esc(P.title)}</b></p>${P.lines.map(l => `<p class="en" style="margin:0;font-size:1.3rem">${esc(l.en)}<br><span class="zh">${esc(l.zh)}</span></p>`).join('')}<p style="margin:6px 0 0;color:#8a4a10"><b>${esc(P.tip.en)}</b><br><span class="zh">${esc(P.tip.zh)}</span></p></div></div>`;
+  }
+  openModal(makeCard({ title: 'Look 查看', body, cls: 'narrow', actions: [btn('OK 好的', 'gold', () => closeModal())] }));
+}
+function openNotes() {
+  if (modal) return;
+  const list = S.notes.length ? `<ul class="notelist">${S.notes.map(n => `<li><small class="zh">Level ${n.lv}</small><br>${esc(n.en)}<br><span class="zh">${esc(n.zh)}</span></li>`).join('')}</ul>` : '<p class="center">No clues yet. Explore the room! 還沒有線索,去探索房間吧!</p>';
+  openModal(makeCard({ title: 'Clue Notes 線索筆記', body: list, actions: [btn('Close 關閉', 'ghost', () => closeModal())] }));
+}
+
+/* ---- 放大鏡特效:真的把場景放大顯示,再冒出線索文字 ---- */
+function magnify(target, clue) {
+  if (!target || !target.getBoundingClientRect) return;
+  const stage = $('#stage'), sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
+  const cxp = tr.x + tr.width / 2 - sr.x, cyp = tr.y + tr.height / 2 - sr.y, u = 1600 / sr.width;
+  const R = Math.max(55, Math.min(95, Math.max(tr.width, tr.height) * u * .6));   // 依物件大小決定放大範圍
+  const size = Math.max(150, Math.min(230, sr.width * .2)), svg = $('#scene svg');
+  const lx = Math.max(size / 2 + 4, Math.min(sr.width - size / 2 - 4, cxp)), ly = Math.max(size / 2 + 4, Math.min(sr.height - size / 2 - 4, cyp));   // 放大鏡不要超出舞台
+  const lens = el(`<div class="lens" style="left:${lx - size / 2}px;top:${ly - size / 2}px;width:${size}px;height:${size}px"><div class="hd"></div><div class="lc"><svg viewBox="${cxp * u - R} ${cyp * u - R} ${2 * R} ${2 * R}" style="--px:${svg.style.getPropertyValue('--px') || 0};--py:${svg.style.getPropertyValue('--py') || 0}"><use href="#sceneRoot"></use></svg><div class="gl"></div></div></div>`);
+  const bx = sr.width < 520 ? sr.width / 2 : Math.max(150, Math.min(sr.width - 150, lx)), by = Math.max(110, ly - size / 2 - 8);
+  const bub = el(`<div class="cluebub" style="left:${bx}px;top:${by}px"><div class="en">${esc(clue.en)}</div><div class="zh">${esc(clue.zh)}</div></div>`);
+  stage.appendChild(lens); stage.appendChild(bub); sfx('chime'); addNote(clue);
+  const done = () => { lens.remove(); bub.remove(); }; bub.onclick = done; setTimeout(done, 3900);
+}
+
+/* ---- 各種小視窗:數字鎖、時鐘、魔法書 ---- */
+function openDial(o) {
+  const n = o.code.length, dig = Array(n).fill(0);
+  const cols = dig.map((_, i) => `<div class="dialcol"><div class="dial"><button type="button" data-d="${i}" data-s="1" aria-label="Up">▲</button><output id="dg${i}">0</output><button type="button" data-d="${i}" data-s="-1" aria-label="Down">▼</button></div>${o.labels ? `<small>${esc(o.labels[i])}</small>` : ''}</div>`).join('');
+  const card = makeCard({ title: o.title, sub: o.sub, cls: 'narrow', body: `${o.sentence ? '<p class="sentence" id="dsent"></p>' : ''}<div class="lockbox">${cols}</div><div class="fb" aria-live="polite"></div>`, actions: [btn(`${IC.bulb} Hint 提示`, 'ghost sm', () => { S.hints++; save(); renderHud(); fb.className = 'fb tip'; fb.innerHTML = `${esc(o.hint.en)} <span class="zh">${esc(o.hint.zh)}</span>`; }), btn(`${IC.lock} Unlock 開鎖`, 'gold', () => tryIt())] });
+  const fb = $('.fb', card), box = $('.lockbox', card), sent = $('#dsent', card); let ok = false;
+  const upd = () => { if (sent) sent.innerHTML = esc(o.sentence(dig)).replace(/(\w+)\.$/, '<u>$1</u>.'); };
+  card.querySelectorAll('.dial button').forEach(b => b.onclick = () => { const i = +b.dataset.d; dig[i] = (dig[i] + +b.dataset.s + 10) % 10; $('#dg' + i, card).textContent = dig[i]; upd(); sfx('click'); });
+  function tryIt() {
+    if (ok) return;
+    if (dig.join('') === o.code) { ok = true; fb.className = 'fb good'; fb.textContent = 'Click! It opens! 喀!打開了!'; sfx('good'); burst(innerWidth / 2, innerHeight * .45, 30); setTimeout(() => { closeModal(true); o.onOk(); }, 800); return; }
+    sfx('bad'); box.classList.remove('wrong'); void box.offsetWidth; box.classList.add('wrong');
+    fb.className = 'fb no'; fb.innerHTML = `Not the code. Try again! <span class="zh">密碼不對,再試一次!</span>`;
+  }
+  upd(); if (o.autoHint) { fb.className = 'fb tip'; fb.innerHTML = `${esc(o.hint.en)} <span class="zh">${esc(o.hint.zh)}</span>`; }
+  openModal(card);
+}
+function openClock(n, p) {
+  const sp = `<line class="sec" x1="100" y1="108" x2="100" y2="30" stroke="#ff5a6a" stroke-width="3" stroke-linecap="round" style="transform-origin:100px 100px"/>`;
+  const card = makeCard({
+    title: 'The Clock 時鐘', sub: 'Look at the time. 看看現在幾點。', cls: 'narrow',
+    body: `<div class="clockbig"><svg viewBox="0 0 200 200" role="img" aria-label="Clock showing ${p.h} o'clock">${clockFace(100, 100, 88, p.h)}${sp}</svg></div><p class="center en" style="margin:0">${esc(p.en)}</p><p class="center zh" style="margin:0 0 4px">${esc(p.zh)}</p>`,
+    actions: [btn(`${IC.play} Listen`, 'ghost sm', () => speak([p.en], .85)), btn('OK 好的', 'gold', () => closeModal())]
+  });
+  setF('clock' + n); addNote({ en: `The clock shows ${NUM_WORD[p.h]} o'clock (${p.tag}).`, zh: `時鐘指著 ${p.h} 點(${p.tag})。` });
+  openModal(card, { onClose: () => { stopSpeak(); decorate(); } }); decorate();
+}
+function openBook(pages, flag, title) {
+  let i = 0; setF(flag);
+  const card = makeCard({ title: title || 'Magic Book 魔法書', body: `<div class="bookwrap"><div class="bk"><div class="pgin" id="pg"></div></div><div class="pagectl"><button type="button" class="btn ghost sm" id="bPrev">‹ Prev 上一頁</button><span id="bNum" class="small"></span><button type="button" class="btn ghost sm" id="bNext">Next 下一頁 ›</button></div></div>`, actions: [btn('Close 關閉', 'gold', () => closeModal())] });
+  const bk = $('.bk', card);
+  function render() {
+    const p = pages[i]; const el1 = $('#pg', card); const nw = el1.cloneNode(false); el1.replaceWith(nw);
+    nw.innerHTML = `${p.clocks ? `<div class="clocks">${p.clocks.map(h => `<svg viewBox="0 0 200 200">${clockFace(100, 100, 88, h)}</svg>`).join('')}</div>` : ''}<p class="en" style="margin:0">${esc(p.en)}</p><p class="zh" style="margin:0">${esc(p.zh)}</p>`;
+    bk.querySelectorAll('.corner').forEach(c => c.remove());
+    if (p.take && !got(p.take)) { const c = el(`<button type="button" class="corner" aria-label="Take the torn page">Take 拿走</button>`); c.onclick = () => { giveItem(p.take, c); c.remove(); }; bk.appendChild(c); }
+    $('#bNum', card).textContent = `${i + 1} / ${pages.length}`; $('#bPrev', card).disabled = i === 0; $('#bNext', card).disabled = i === pages.length - 1;
+  }
+  $('#bPrev', card).onclick = () => { if (i > 0) { i--; sfx('slide'); render(); } };
+  $('#bNext', card).onclick = () => { if (i < pages.length - 1) { i++; sfx('slide'); render(); } };
+  render(); openModal(card, { onClose: () => decorate() });
+}
+
+/* =====================================================================
+ * 【十四、各房間的互動物件 PROPS】click = 點擊,use = 用背包道具點它,active = 還有東西可以做(會閃光)
+ * ===================================================================== */
+const rugClick = (key, sel, clue) => {
+  if (F(key)) return toast({ en: 'The rug is already moved.', zh: '地毯已經移開了。' });
+  setF(key); sfx('slide'); decorate();
+  setTimeout(() => { const t = $(sel); if (t) magnify(t, clue); }, 1150);
+};
+const PROPS = {
+  1: {
+    p_clock:  { click() { openClock(1, EXPLORE.l1.clock); }, active: () => !F('clock1') },
+    p_rug:    { click() { rugClick('rug1', '#scene [data-spot="p_rug_item"]', EXPLORE.l1.rugClue); }, active: () => !F('rug1') },
+    p_rug_item: { active: () => F('rug1') && !got('keyHead') },
+    p_drawer: {
+      click(g) {
+        if (F('drawer1')) return got('keyShaft') ? toast(EMPTY) : giveItem('keyShaft', g);
+        const DR = EXPLORE.l1.drawer;
+        openDial({ title: 'Number lock 數字鎖', sub: `${DR.q.en} ${DR.q.zh}`, code: String(DR.answer), hint: DR.hint, sentence: D().help.dialSentence ? (d => `I get up at ${NUM_WORD[d[0]]}.`) : null, autoHint: D().help.dialAuto,
+          onOk() { setF('drawer1'); decorate(); sfx('slide'); setTimeout(() => magnify($('#scene .drawer .ditem'), EXPLORE.l1.drawerClue), 800); } });
+      }, active: () => !got('keyShaft')
+    }
+  },
+  2: {
+    p_book: { click() { openBook(EXPLORE.l2.book, 'book2'); }, active: () => !got('pageL') },
+    p_float: {
+      click(g) {
+        if (got('pageR')) return toast({ en: 'The book is empty now.', zh: '這本書現在空了。' });
+        if (!F('book2')) { sfx('click'); return toast(EXPLORE.l2.floatBlock); }
+        setF('float2'); decorate(); sfx('chime'); toast(EXPLORE.l2.floatClue); setTimeout(() => giveItem('pageR', g), 600);
+      }, active: () => F('book2') && !got('pageR')
+    },
+    p_chest: {
+      click(g) {
+        if (F('chest2')) return toast(EMPTY);
+        const C = EXPLORE.l2.chest;
+        openDial({ title: 'Chest code 寶箱密碼', sub: `${C.q.en} ${C.q.zh}`, code: C.code, labels: D().help.chestLabels ? C.labels : null, hint: C.hint,
+          onOk() { setF('chest2'); decorate(); sfx('door'); setTimeout(() => { giveItem('gkey', $('#scene [data-spot="p_chest"]')); toast(EXPLORE.l2.chestClue); }, 700); } });
+      }, active: () => !F('chest2')
+    }
+  },
+  3: {
+    p_clock: { click() { openClock(3, EXPLORE.l3.clock); }, active: () => !F('clock3') },
+    p_rug:   { click() { rugClick('rug3', '#scene [data-spot="p_rug_item"]', EXPLORE.l3.rugClue); }, active: () => !F('rug3') },
+    p_rug_item: { active: () => F('rug3') && !got('silverKey') },
+    p_drawer: {
+      click(g) { if (!F('drawer3')) { sfx('bad'); return toast(EXPLORE.l3.locked); } return got('gkey') ? toast(EMPTY) : giveItem('gkey', g); },
+      use(item, g) {
+        if (item !== 'silverKey' || F('drawer3')) return false;
+        removeItem('silverKey'); setF('drawer3'); sfx('slide'); decorate(); setTimeout(() => magnify($('#scene .drawer .ditem'), EXPLORE.l3.drawerClue), 800); return true;
+      }, active: () => F('drawer3') && !got('gkey')
+    }
+  },
+  4: {
+    p_drawer: {
+      click(g) {
+        if (!F('drawer4')) { setF('drawer4'); sfx('slide'); decorate(); setTimeout(() => magnify($('#scene .drawer .ditem'), EXPLORE.l4.drawerClue), 800); return; }
+        return got('bottle') ? toast(EMPTY) : giveItem('bottle', g);
+      }, active: () => !got('bottle')
+    },
+    d_circle: {
+      click() {
+        if (F('circle4')) return toast(DATA.levels[4].tips.d_circle);
+        setF('circle4'); sfx('chime'); decorate(); setTimeout(() => magnify($('#scene [data-spot="p_herb_item"]'), EXPLORE.l4.circleClue), 300);
+      }, active: () => !F('circle4')
+    },
+    p_herb_item: { active: () => F('circle4') && !got('herb') },
+    d_cauldron: {
+      use(item, g) { if (item !== 'bottle') return false; removeItem('bottle'); sfx('pick'); toast(EXPLORE.l4.brewMsg); giveItem('brew', g); return true; },
+      active: () => got('bottle') && !got('brew')
+    },
+    d_owl: {
+      use(item, g) {
+        if (item !== 'elixir') return false;
+        removeItem('elixir'); setF('owl4'); sfx('chime'); toast(EXPLORE.l4.owlSay); speak([EXPLORE.l4.owlSay.en], .85); setTimeout(() => giveItem('gkey', g), 700); return true;
+      }, active: () => got('elixir') && !got('gkey')
+    }
+  },
+  5: {
+    p_rug:  { click() { rugClick('rug5', '#scene [data-spot="p_slab"]', EXPLORE.l5.rugClue); }, active: () => !F('rug5') },
+    p_slab: { click() { toast(EXPLORE.l5.rugClue); }, active: () => false },
+    p_book: { click() { openBook(EXPLORE.l5.book, 'book5'); }, active: () => !F('book5') }
+  }
+};
+
+/* =====================================================================
+ * 【十五、點擊場景、門、提示、轉場(覆寫第一版的函式)】
+ * ===================================================================== */
+function onSpot(id) {
+  if (modal) return;
+  const n = S.cur, g = $(`#scene [data-spot="${id}"]`), h = PROPS[n] && PROPS[n][id];
+  if (id === 'door' || id === 'gate') return doorClick(n);
+  const isItem = g && g.dataset.item && g.classList.contains('pickup');
+  if (SEL && h && h.use) { if (h.use(SEL, g)) return; toast(NO_USE); sfx('bad'); return; }
+  if (isItem) return giveItem(g.dataset.item, g);
+  if (SEL && h && !h.use && h.click && !(g && g.dataset.item)) { /* 選了道具但這個物件不吃道具:照一般點擊處理 */ }
+  if (h && h.click) return h.click(g);
+  if (id.startsWith('d_')) { sfx('click'); return toast(DATA.levels[n].tips[id] || { en: 'Nothing special here.', zh: '這裡沒什麼特別的。' }); }
+  if (n <= 4 && /^t\d$/.test(id)) {
+    ensureOrder(); const qi = S.order[n][+id.slice(1)];
+    if (S.solved[n].includes(qi)) return toast({ en: 'Done! You solved this one.', zh: '這個已經完成囉!' });
+    sfx('click'); return startTask(n, qi);
+  }
+  if (id === 'read') return openReading();
+  if (id === 'chest') return openLock();
+}
+function doorClick(n) {
+  if (S.keys[n - 1]) return n < 5 ? goNextLevel(n) : finishGame();
+  const T = tasksDone(n), has = S.inv.includes('gkey');
+  if (has && T) { removeItem('gkey'); sfx('key'); return awardKey(n); }
+  if ((SEL === 'gkey' || has) && !T) { toast({ en: 'The key fits! But the magic seal still glows. Finish all the tasks first.', zh: '鑰匙對得上!但魔法封印還在發光,先完成所有任務。' }); sfx('bad'); return; }
+  doorInfo(n);
+}
+function doorInfo(n) {
+  const solved = n === 5 ? S.solved[5].length : S.solved[n].length, total = qCount(n), T = tasksDone(n), K = S.inv.includes('gkey');
+  const rows = [
+    [n === 5 ? `Read the diary and answer ${total} questions` : `Solve ${total} tasks in this room`, n === 5 ? `閱讀日記並回答 ${total} 題` : `完成這個房間的 ${total} 個任務`, `${solved}/${total}`, T],
+    [n === 5 ? 'Open the chest to get the golden key' : 'Find the golden key (explore the room!)', n === 5 ? '打開寶箱,取得金鑰匙' : '探索房間,找出金鑰匙', K ? 'In bag 在背包' : '—', K]
+  ];
+  const body = `<ul class="howto">${rows.map(r => `<li style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>${r[0]}</b><br><span class="zh">${r[1]}</span></span><span class="en" style="color:${r[3] ? 'var(--ok)' : 'var(--gold)'}">${r[2]}</span></li>`).join('')}</ul><p class="center small" style="margin:10px 0 0">Then use the golden key on the door. 最後用金鑰匙打開這扇門。</p>`;
+  openModal(makeCard({ title: 'The door is locked by magic. 門被魔法鎖住了', sub: 'Here is how to unlock it. 解鎖條件如下:', body, actions: [btn('OK 好的', '', () => closeModal())], cls: 'narrow' }));
+}
+// 開門動畫:門板往內開 → 鏡頭拉近 → 白光 → 進入新房間(或結束畫面)
+function openDoorAnim(cb) {
+  const sc = $('#scene'), d = sc.querySelector('.door'); if (!d) return cb();
+  sfx('door'); d.classList.add('opening');
+  const b = d.getBoundingClientRect(), s = $('#stage').getBoundingClientRect();
+  setTimeout(() => { sc.style.transformOrigin = `${(b.x + b.width / 2 - s.x) / s.width * 100}% ${(b.y + b.height / 2 - s.y) / s.height * 100}%`; sc.classList.add('zoomin'); }, 950);
+  setTimeout(() => $('#flash').classList.add('on'), 1900);
+  setTimeout(() => { cb(); sc.classList.remove('zoomin'); sc.style.transformOrigin = ''; setTimeout(() => $('#flash').classList.remove('on'), 200); }, 2350);
+}
+function goNextLevel(n) { openDoorAnim(() => { S.inv = []; renderLevel(n + 1); showLevelIntro(n + 1); }); }   // 進入新房間時清空背包
+function finishGame() { openDoorAnim(() => showEnd()); }
+
+function renderLevel(n) {
+  S.cur = n; save(); SEL = null;
+  $('#scene').innerHTML = SCENES[n]();
+  $('#start').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('#hud').hidden = false;
+  const L = DATA.levels[n];
+  $('#ribbon').innerHTML = `<b>Level ${n} · ${esc(L.name)}</b><span>${esc(L.zh)}</span>`;
+  $('#goal').innerHTML = `<b>Goal:</b> ${esc(L.goal.en)} <span>${esc(L.goal.zh)}</span>`;
+  makeParticles('#particles'); decorate(); renderHud(); updateBadge();
+  const st = $('#stage'); st.classList.remove('entering'); void st.offsetWidth; st.classList.add('entering'); setTimeout(() => st.classList.remove('entering'), 1400);
+  window.scrollTo(0, 0);
+}
+function decorate() {
+  const n = S.cur, svg = $('#scene svg'); if (!svg) return;
+  svg.querySelectorAll('.mk').forEach(e => e.remove());
+  const mark = (g, html) => g.parentNode.insertAdjacentHTML('beforeend', `<g class="mk" pointer-events="none">${html}</g>`);
+  svg.querySelectorAll('.hot.task').forEach(g => {
+    const solved = isSpotSolved(n, g.dataset.spot); g.classList.toggle('done', solved);
+    const b = g.getBBox();
+    mark(g, solved ? `<circle cx="${b.x + b.width - 10}" cy="${b.y + 16}" r="24" fill="#5fe3a1" stroke="#fff" stroke-width="5"/><path d="M${b.x + b.width - 22} ${b.y + 16}l9 9 15-18" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : spark(b.x + b.width - 8, b.y + 10, 1.2, Math.random() * 2));
+  });
+  svg.querySelectorAll('.rug').forEach(g => g.classList.toggle('moved', F('rug' + n)));
+  svg.querySelectorAll('.drawer').forEach(g => { g.classList.toggle('open', F('drawer' + n)); g.classList.toggle('taken', got(g.dataset.item)); });
+  svg.querySelectorAll('.chestp').forEach(g => g.classList.toggle('open', F('chest' + n)));
+  svg.querySelectorAll('.floatbook').forEach(g => g.classList.toggle('empty', got('pageR')));
+  svg.querySelectorAll('.pickup').forEach(g => { const vis = (!g.dataset.need || F(g.dataset.need)) && !got(g.dataset.item); g.style.display = vis ? '' : 'none'; });
+  svg.querySelectorAll('.hot.prop').forEach(g => { const h = PROPS[n] && PROPS[n][g.dataset.spot]; if (D().help.sparkle && h && h.active && h.active() && g.style.display !== 'none') { const b = g.getBBox(); mark(g, spark(b.x + b.width - 6, b.y + 8, 1.3, Math.random() * 2)); } });
+  svg.querySelectorAll('.door').forEach(d => d.classList.toggle('unlocked', levelDone(n)));
+  if (n === 5) svg.querySelectorAll('.rune').forEach(t => { const v = S.digits[+t.dataset.i]; t.textContent = v == null ? '?' : v; });
+  renderBag();
+}
+
+/* ---- 提示:依照解謎順序,指出下一步該去哪裡 ---- */
+function firstTask(n) { if (n > 4) return null; for (let i = 0; i < qCount(n); i++) if (!S.solved[n].includes(S.order[n][i])) return 't' + i; return null; }
+function hintStep(n) {
+  const seq = {
+    1: [[!F('rug1'), 'p_rug', 'Something may be hiding under the rug!', '地毯下面也許藏著東西!'],
+        [!got('keyHead'), 'p_rug_item', 'Pick up the shiny thing.', '撿起閃閃發光的東西。'],
+        [!F('clock1'), 'p_clock', 'Look at the clock on the wall.', '看看牆上的時鐘。'],
+        [!F('drawer1'), 'p_drawer', 'The drawer has a number lock. What time do you get up?', '抽屜有數字鎖。你幾點起床?'],
+        [!got('keyShaft'), 'p_drawer', 'Take the thing inside the drawer.', '拿出抽屜裡的東西。'],
+        [!got('gkey'), null, 'Open your Bag. Tap one key piece, then tap the other.', '看看背包:先點一個鑰匙零件,再點另一個。']],
+    2: [[!F('book2'), 'p_book', 'Read the magic book on the stand.', '去讀台子上的魔法書。'],
+        [!got('pageL'), 'p_book', 'Tap the torn corner in the book.', '點書裡破掉的書角。'],
+        [!got('pageR'), 'p_float', 'Catch the flying book!', '抓住那本會飛的書!'],
+        [!got('fullPage'), null, 'Open your Bag. Join the two pages.', '看看背包:把兩半書頁組合起來。'],
+        [!F('chest2'), 'p_chest', 'Read the magic page. Then open the chest. Look at the order!', '讀魔法書頁,再打開寶箱,注意順序!']],
+    3: [[!F('rug3'), 'p_rug', 'Something may be hiding under the rug!', '地毯下面也許藏著東西!'],
+        [!got('silverKey'), 'p_rug_item', 'Pick up the shiny thing.', '撿起閃閃發光的東西。'],
+        [!F('drawer3'), 'p_drawer', 'Tap the silver key in your Bag, then tap the drawer.', '先點背包裡的銀鑰匙,再點抽屜。'],
+        [!got('gkey'), 'p_drawer', 'Take the golden key from the drawer.', '從抽屜拿出金鑰匙。']],
+    4: [[!F('drawer4'), 'p_drawer', 'Open the drawer on the desk.', '打開桌子的抽屜。'],
+        [!got('bottle'), 'p_drawer', 'Take the bottle.', '拿出瓶子。'],
+        [!F('circle4'), 'd_circle', 'Click the magic circle on the floor.', '點一下地上的魔法陣。'],
+        [!got('herb'), 'p_herb_item', 'Pick up the glowing herb.', '撿起發光的小草。'],
+        [!got('brew'), 'd_cauldron', 'Tap the bottle in your Bag, then tap the cauldron.', '先點背包裡的瓶子,再點大鍋。'],
+        [!got('elixir'), null, 'Open your Bag. Join the brew and the herb.', '看看背包:把魔藥和月光草組合起來。'],
+        [!got('gkey'), 'd_owl', 'Tap the elixir in your Bag, then tap the owl.', '先點背包裡的魔法藥水,再點貓頭鷹。']],
+    5: [[!tasksDone(5), 'read', 'Read the old diary on the left.', '去讀左邊的老日記。'],
+        [!S.lockSolved, 'chest', 'Open the chest with the 4-digit code.', '用 4 位數密碼打開寶箱。']]
+  }[n];
+  for (const [need, id, en, zh] of seq) if (need) return { id, tip: { en, zh } };
+  const t = firstTask(n); if (t) return { id: t, tip: { en: 'Do the tasks. Look for sparkling objects!', zh: '去完成任務,找閃閃發光的物件!' } };
+  return { id: n === 5 ? 'gate' : 'door', tip: S.inv.includes('gkey') ? { en: 'Use the golden key on the door!', zh: '用金鑰匙打開門吧!' } : { en: 'Try the door!', zh: '去試試門吧!' } };
+}
+function sceneHint() {
+  const h = hintStep(S.cur);
+  if (!h.id) { const bb = $('#bagbar'); bb.classList.add('flash'); setTimeout(() => bb.classList.remove('flash'), 2800); sfx('click'); return toast(h.tip); }
+  const g = $(`#scene [data-spot="${h.id}"]`); if (!g) return toast(h.tip);
+  if (!D().help.ring) return toast(h.tip);   // Hard:只給文字提示,不畫提示圈
+  const b = g.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  ring.setAttribute('class', 'ring'); ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', Math.max(50, Math.min(b.width, b.height) / 2 + 20));
+  g.parentNode.appendChild(ring); g.classList.add('pulse'); setTimeout(() => { ring.remove(); g.classList.remove('pulse'); }, 3000);
+  sfx('click'); toast(h.tip);
+}
+
+/* =====================================================================
+ * 【十六、視差(滑鼠或手指移動時,前景/中景/背景以不同速度移動)與啟動】
+ * ===================================================================== */
+const PAR = { tx: 0, ty: 0, x: 0, y: 0, t: 0 }, REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#stage').addEventListener('pointermove', e => { const r = e.currentTarget.getBoundingClientRect(); PAR.tx = ((e.clientX - r.left) / r.width - .5) * 2; PAR.ty = ((e.clientY - r.top) / r.height - .5) * 2; PAR.t = performance.now(); });
+function parLoop(now) {
+  requestAnimationFrame(parLoop);
+  const svg = $('#scene svg'); if (!svg || $('#game').hidden || document.hidden || REDUCE) return;
+  if (now - PAR.t > 2500) { PAR.tx = Math.sin(now / 2800) * .55; PAR.ty = Math.cos(now / 3600) * .25; }   // 沒操作時畫面微微晃動
+  PAR.x += (PAR.tx - PAR.x) * .07; PAR.y += (PAR.ty - PAR.y) * .07;
+  svg.style.setProperty('--px', PAR.x.toFixed(3)); svg.style.setProperty('--py', PAR.y.toFixed(3));
+}
+requestAnimationFrame(parLoop);
+$('#bLook').onclick = () => { if (SEL && !modal) openLook(SEL); };
+$('#bNotes').onclick = openNotes;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && SEL && !modal) { SEL = null; renderBag(); } });
+init();
+</script>
+</body>
+</html>
