@@ -47,6 +47,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 .tool{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:12px;padding:6px 10px;font-weight:600;font-size:.95rem}
 .tool[aria-pressed="false"]{opacity:.55}
+/* 回首頁按鈕:金色邊框,與魔法城堡的金鑰匙配色 */
+.tool.home{border-color:var(--gold);color:var(--gold);background:rgba(255,210,94,.14);font-family:var(--font-display);font-weight:600}
+.tool.home:hover{background:rgba(255,210,94,.28);color:#fff}
+.tool.home .ic{width:20px;height:20px}
+.homebar{display:flex;justify-content:flex-end}
+#hud:not([hidden]) + .homebar{display:none}
+/* 平板與手機:回首頁按鈕固定在 HUD 右上角(只留圖示),其他項目在左邊排列 */
+@media (max-width:1300px){
+  #hud{position:relative;padding-right:58px}
+  #btnHome{position:absolute;top:8px;right:10px;padding:8px}
+  #btnHome .lbl{display:none}
+}
 .tool:hover{background:rgba(255,255,255,.14)}
 
 /* ---------- 舞台(16:9) ---------- */
@@ -255,6 +267,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="keys" id="hudKeys" aria-label="Keys collected"></div>
     <div class="stat" title="Time 時間"><span id="icTime"></span><b id="hudTime">00:00</b></div>
     <div class="stat" title="Score 分數"><span id="icStar"></span><b id="hudScore">0</b><small>/100</small></div>
+    <button class="tool home" id="btnHome" type="button" title="Home 回首頁" aria-label="Home 回首頁"></button>
     <div class="tools">
       <button class="tool" id="btnMap" aria-label="Map 地圖"></button>
       <button class="tool" id="btnHint" aria-label="Hint 提示"></button>
@@ -262,6 +275,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button class="tool" id="btnSfx" aria-label="Sound effects 音效" aria-pressed="true"></button>
     </div>
   </header>
+  <div class="homebar"><button class="tool home" id="btnHome2" type="button" title="Home 回首頁" aria-label="Home 回首頁"></button></div>
 
   <main style="display:flex;flex-direction:column;flex:1;gap:10px">
     <section id="start" class="startwrap">
@@ -729,6 +743,7 @@ const IC = {
   sound: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   clock: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ffd25e" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   star:  '<svg class="ic" viewBox="0 0 24 24" fill="#ffd25e" stroke="#e9a21f" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  home:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>',
   close: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   lock:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   undo:  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
@@ -1637,8 +1652,28 @@ setInterval(() => { if (S.started && !S.finished && !document.hidden && !$('#gam
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopSpeak(); save(); } });
 addEventListener('beforeunload', save);
 
+/* ---- 回英語冒險島首頁:遊戲進行中先確認,避免學生誤觸 ---- */
+const HOME_URL = '../index.html';
+function goHome() {
+  if (modal) return;
+  const playing = S && S.started && !S.finished && !$('#game').hidden;
+  if (!playing) { location.href = HOME_URL; return; }
+  save();   // 先存檔,離開後可按 Continue 繼續
+  const card = makeCard({
+    title: 'Go back home? 要回首頁嗎?',
+    sub: 'Your game is saved. Next time, press Continue to keep playing. 進度已儲存,下次按 Continue 就能接著玩。',
+    actions: [
+      btn('Stay 繼續玩', '', () => closeModal()),
+      btn('Home 回首頁', 'ghost', () => { save(); location.href = HOME_URL; })
+    ]
+  });
+  $('.btn', card).dataset.focus = '1';   // 預設焦點放在「繼續玩」,誤按 Enter 也不會離開
+  openModal(card);
+}
+
 function init() {
   loadSet();
+  ['#btnHome', '#btnHome2'].forEach(id => { $(id).innerHTML = IC.home + '<span class="lbl">Home 回首頁</span>'; $(id).onclick = goHome; });
   $('#icTime').innerHTML = IC.clock; $('#icStar').innerHTML = IC.star;
   $('#btnMap').innerHTML = IC.map + '<span class="lbl">Map 地圖</span>';
   $('#btnHint').innerHTML = IC.bulb + '<span class="lbl">Hint 提示</span>';
