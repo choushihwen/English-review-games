@@ -1,0 +1,27 @@
+# 工作交接
+
+## 目前交接｜2026-12-18
+
+**下一項工作建議**：以學生身分完整試玩魔法城堡。先驗收，記錄問題，再決定修改範圍。
+
+- 儲存庫：choushihwen/English-review-games
+- 遊戲分支：[feature/magic-castle-night](https://github.com/choushihwen/English-review-games/tree/feature/magic-castle-night)
+- 驗收提交：[cc80d222e757287fadb669171c6208f46ecec294](https://github.com/choushihwen/English-review-games/commit/cc80d222e757287fadb669171c6208f46ecec294)
+- 文件分支：docs/ai-collaboration，基於 main 的 0d6a8d8。這份文件分支沒有夜景版變更。
+- 已知限制與測試範圍見 [進度](PROGRESS.md)。兩個分支尚未整合，切換前請保留本次任務所需的規範。
+
+### 建議試玩順序
+
+1. 用本機靜態伺服器開啟遊戲分支，從平台首頁進入六上 Unit 4。使用虛構班級、座號和暱稱。
+2. 選 Normal，查看玩法後開始。第一關答錯一次，檢查提示及計分，完成部分任務後重新整理並繼續。
+3. 逐關收集道具及線索，操作最後的密碼鎖。核對結算、重玩、回首頁。避免直接跳關。
+4. 抽查 Easy 與 Hard 的提示差異。回報可重現問題，標明裝置、難度、關卡與預期結果。
+
+## 下次交接範本
+
+- 日期、負責工具、任務範圍：
+- 基準與工作分支、完整提交編號、是否已推送：
+- 修改檔案與學生可見的變化：
+- 已測步驟、結果、未測項目：
+- 已知問題與重現方法：
+- 下一步、待老師決定事項：
