@@ -29,13 +29,9 @@ jobs:
         working-directory: skills/english-adventure-game
         run: |
           python scripts/check_shared.py
-          if [[ -f scripts/test_images.py ]]; then python -B scripts/test_images.py; fi
-          if [[ -f scripts/check_bank.py || -f assets/lesson.sample.json || -f scripts/test_bank.py ]]; then
-            python -B scripts/test_bank.py
-            python -B scripts/check_bank.py assets/lesson.sample.json assets/sample.json --strict
-          else
-            echo "V2.1 sample validated. V2.2 lesson checks not present in this checkout."
-          fi
+          python -B scripts/test_images.py
+          python -B scripts/test_bank.py
+          python -B scripts/check_bank.py assets/lesson.sample.json assets/sample.json --strict
       - name: Check game links, local assets and privacy patterns
         run: python .github/checks/site.py
       - name: Prepare browser
