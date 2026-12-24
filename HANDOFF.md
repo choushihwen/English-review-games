@@ -12,6 +12,7 @@
 - 共用程式的小改動：decorate 與 sceneHint 用 artBox 取得標記位置，renderLevel 切換 room1 樣式，magnify 與 sceneHint 會先把房間捲到目標。這些在第 2 至 5 關不起作用。
 - 素材需求、提示詞與換圖步驟：[ART-LEVEL1.md](magic-castle/ART-LEVEL1.md)。測試：magic-castle/tests/test_level1.py。
 - 已測（[測試報告](magic-castle/docs/level1-test-report.md)）：五種模擬尺寸加兩種手機尺寸以滑鼠或觸控座標完成第 1 關並進入第 2 關、重新整理後續玩、減少動態效果、17 張插畫載入、插畫載入失敗時退回原型、第 1 關 Easy 與 Hard 各兩種尺寸、五關的鑰匙背包圖示與卡片。未測：實體平板與手機、Safari、聽力、第 2 至 5 關重新通關。
+- 舊版瀏覽器修正：Chrome 141 會把房間內道具撐大，第 1、3、4 關受影響，已改兩行共用樣式並以 Chrome 141 與 159 重測第 1 關。main 若要修正，需另行處理。
 - 下一步：老師試玩，Codex 驗收本分支。共用素材庫由另一條開發線建立，會收錄鑰匙檔案。
 
 ## 先前交接｜2026-12-24（V2.3）
