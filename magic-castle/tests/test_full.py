@@ -87,7 +87,7 @@ def play(page, touch):
     def tap(spot):
         # 等放大鏡收起、物件動畫停止後再點
         page.wait_for_function("!document.querySelector('.lens,.cluebub')", timeout=9000)
-        page.evaluate('id => revealSpot(document.querySelector(`#scene [data-spot="${id}"]`))', spot)
+        page.evaluate('id => typeof revealSpot === "function" && revealSpot(document.querySelector(`#scene [data-spot="${id}"]`))', spot)
         page.wait_for_timeout(350)
         for _ in range(12):
             p = page.evaluate(POINT, spot)
