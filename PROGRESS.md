@@ -10,6 +10,8 @@
 
 ## 共用遊戲工具
 
+- V2.1 收錄 eb0f96b 的長標題、首頁導覽和交接修正。一般與長標題各五種模擬尺寸通過，尚未實機驗收。
+
 - [V2 共用母版](skills/english-adventure-game/SKILL.md) 與兩個工具的入口已於 6b89dfe 納入 main，新工作從 main 開始。尚未啟用 Actions 或更改部署設定。
 
 ## 已驗證的範圍
