@@ -34,6 +34,18 @@ class Engine(unittest.TestCase):
             _, steps = R.check(*load(name))
             self.assertEqual(steps[-1], ['exit', 'door'])
 
+    def test_published_rooms(self):
+        """根目錄的正式密室:資料可通關,而且 index.html 是用目前的資料、引擎與素材建置的。"""
+        rooms = [p.parent for p in R.ROOT.glob('*/game.json')]
+        self.assertTrue(rooms)
+        for room in rooms:
+            with self.subTest(room.name):
+                game, bank = [json.loads((room / f).read_text(encoding='utf8')) for f in ('game.json', 'bank.json')]
+                R.check(game, bank)
+                self.assertEqual(game['id'], room.name)
+                self.assertTrue((room / 'index.html').read_text(encoding='utf8') == R.page(game, bank),
+                                f'{room.name}/index.html 不是最新的,請刪除後用 build_room.py 重新建置')
+
     def test_puzzle(self):
         self.bad('沒有線索', lambda g, b: spot(g, 'drawer')['lock'].update(clue='rug'))
         self.bad('對不上', lambda g, b: spot(g, 'wallClock').update(hour=9))

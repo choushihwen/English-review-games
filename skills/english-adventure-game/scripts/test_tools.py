@@ -168,6 +168,7 @@ class Tools(unittest.TestCase):
         for paths, want in [(['HANDOFF.md', 'docs/plans/a.md'], {'docs'}), (['magic-castle/index.html'], {'room', 'castle'}),
                             (['magic-castle/assets/images/bedroom/rug.webp'], {'room'}), (['games.json'], {'template'}),
                             ([a + 'engine/core.js', a + 'assets/examples/moonlight-room/bank.json', a + 'scripts/test_room.py'], {'engine'}),
+                            (['timekeeper-room/bank.json', 'timekeeper-room/index.html'], {'engine'}),
                             ([a + 'assets/template.html'], {'template', 'games', 'engine'}), ([a + 'scripts/new_game.py'], {'games'}),
                             ([a + 'scripts/guard.py'], {'docs'}), (['unknown/app.js'], set(m.SCOPES)),
                             (['.github/checks/run.py'], set(m.SCOPES)), ([], {'docs'})]:

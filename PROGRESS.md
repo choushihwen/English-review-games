@@ -12,6 +12,7 @@
 | 快速闖關產生工具 | 已完成，待老師試玩與 Codex 驗收 | claude/project-thread-1kk9mf |
 | 舊版 Chrome 修正 | 已推送，待老師決定上線 | fix/chrome-level3-items，a6b61fa |
 | 共用密室引擎 | 第一版與單間示範完成，待 Codex 驗收 | feature/shared-room-engine，[說明](skills/english-adventure-game/engine/README.md) |
+| 逃離魔法時間密室 | 第一款獨立密室完成，自動驗收通過，待 Codex 驗收，未登記首頁 | feature/timekeeper-room，[說明](timekeeper-room/README.md) |
 
 ## 共用遊戲工具
 

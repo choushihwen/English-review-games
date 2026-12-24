@@ -1,0 +1,22 @@
+{
+  "words": {
+    "get up": {"zh": "起床", "picture": "activity-get-up"},
+    "go to school": {"zh": "上學", "picture": "activity-go-to-school"},
+    "have lunch": {"zh": "吃午餐", "picture": "activity-have-lunch"},
+    "go home": {"zh": "回家", "picture": "activity-go-home"},
+    "do my homework": {"zh": "寫功課", "picture": "activity-do-homework"},
+    "play basketball": {"zh": "打籃球", "picture": "activity-play-basketball"},
+    "take a shower": {"zh": "淋浴", "picture": "activity-take-a-shower"},
+    "go to bed": {"zh": "上床睡覺", "picture": "activity-go-to-bed"}
+  },
+  "tasks": [
+    {"type": "picture", "answer": "get up", "options": ["get up", "go to bed", "go to school", "take a shower"]},
+    {"type": "choice", "prompt": "What time do you go to school?", "zh": "你幾點上學?", "answer": "I go to school at eight.", "options": ["I go to school at eight.", "I go home at eight.", "I go to bed at eight.", "I get up at eight."], "hint": {"en": "Read the words after \"do you\".", "zh": "看看 do you 後面的動作,回答要說同一件事。"}},
+    {"type": "spell", "prompt": "I have ____ at twelve.", "answer": "lunch", "zh": "我十二點吃午餐。"},
+    {"type": "read", "passage": ["I am Leo.", "I go to school at eight.", "I have lunch at twelve.", "After school, I play basketball with Amy at four.", "I go home at five."], "passageZh": "我是 Leo。我八點上學,十二點吃午餐。放學後,我四點和 Amy 一起打籃球。我五點回家。", "prompt": "What does Leo do with Amy after school?", "zh": "Leo 放學後和 Amy 一起做什麼?", "answer": "play basketball", "options": ["play basketball", "go home", "have lunch", "go to school"], "ref": 3},
+    {"type": "choice", "prompt": "What time do you go home? I go home ____ five o'clock.", "zh": "你幾點回家?我五點回家。", "answer": "at", "options": ["at", "on", "in", "to"], "hint": {"en": "What word comes before the time?", "zh": "想一想,幾點鐘的前面要用哪個字?"}},
+    {"type": "order", "answer": "I do my homework at seven.", "zh": "我七點寫功課。", "extra": ["is", "are"]},
+    {"type": "listen", "say": "I take a shower at eight.", "zh": "我八點淋浴。", "answer": "take a shower", "options": ["take a shower", "go to bed", "get up", "do my homework"]},
+    {"type": "order", "answer": "What time do you go to bed?", "zh": "你幾點上床睡覺?", "extra": ["is", "are"]}
+  ]
+}

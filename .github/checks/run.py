@@ -21,7 +21,8 @@ A = SKILL + 'assets/'
 LEVEL1 = ('1920x1080', '1366x768', '1180x820', '820x1495', '390x899', '360x640', '844x390', 'easy', 'hard', 'keys', 'art')
 IMAGES = ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif')
 SCOPES = ('docs', 'room', 'castle', 'template', 'games', 'engine')
-ROOMS = ('moonlight-room', 'layout-room')
+# 用共用引擎建置的密室:名稱 → 資料夾。正式密室放在專案根目錄
+ROOMS = {'moonlight-room': A + 'examples/moonlight-room', 'layout-room': A + 'examples/layout-room', 'timekeeper-room': 'timekeeper-room'}
 ROOM_PARTS = ('1920x1080 1366x768', '1180x820 820x1180', '390x844 360x640', '844x390 hints', 'save noart')
 # 這些工具有自己的快速測試,改動時不必開瀏覽器
 OFFLINE = {S + n for n in ('asset_index.py', 'guard.py', 'prepare_art.py', 'handoff.py', 'check_bank.py', 'check_shared.py',
@@ -29,8 +30,8 @@ OFFLINE = {S + n for n in ('asset_index.py', 'guard.py', 'prepare_art.py', 'hand
 
 
 def quests(root=ROOT):
-    """用共用範本產生的遊戲:資料夾內同時有題庫與頁面。"""
-    return sorted(p.parent.name for p in root.glob('*/bank.json') if (p.parent / 'index.html').is_file())
+    """用共用範本產生的遊戲:資料夾內同時有題庫與頁面。有 game.json 的是密室,另外測試。"""
+    return sorted(p.parent.name for p in root.glob('*/bank.json') if (p.parent / 'index.html').is_file() and not (p.parent / 'game.json').is_file())
 
 
 def scopes_of(paths):
@@ -50,7 +51,7 @@ def scopes_of(paths):
             out |= {'room'} if p.endswith(IMAGES) else {'room', 'castle'}
         elif p in ('index.html', 'games.json', '.github/checks/browser.py') or p.startswith('assets/images/'):
             out.add('template')
-        elif p.startswith((SKILL + 'engine/', *(f'{A}examples/{r}/' for r in ROOMS))) or p in (S + 'build_room.py', S + 'test_room.py'):
+        elif p.startswith((SKILL + 'engine/', *(f'{folder}/' for folder in ROOMS.values()))) or p in (S + 'build_room.py', S + 'test_room.py'):
             out.add('engine')
         elif p == A + 'template.html':
             out |= {'template', 'games', 'engine'}     # 引擎的外觀與開始畫面取自共用範本
@@ -81,7 +82,7 @@ def jobs(scopes, base, chrome):
     if 'room' in scopes:
         browser |= {f'第一關 {part}': ['magic-castle/tests/test_level1.py', '--only', part, *extra] for part in LEVEL1}
     if 'engine' in scopes:
-        browser |= {f'密室 {r} {part}': [S + 'test_room.py', f'{A}examples/{r}', '--only', *part.split(), *extra] for r in ROOMS for part in ROOM_PARTS}
+        browser |= {f'密室 {r} {part}': [S + 'test_room.py', folder, '--only', *part.split(), *extra] for r, folder in ROOMS.items() for part in ROOM_PARTS}
     if 'games' in scopes:
         browser |= {f'遊戲 {g}': [S + 'test_game.py', f'{g}/index.html', *extra] for g in quests()}
     return quick, browser

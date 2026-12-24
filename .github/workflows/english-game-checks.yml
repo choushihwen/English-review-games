@@ -45,12 +45,13 @@ jobs:
         run: python -u .github/checks/browser.py
       - name: Play all five Magic Castle rooms in three difficulties
         run: python -u magic-castle/tests/test_full.py
-      - name: Play the shared engine sample rooms
+      - name: Play the shared engine rooms
         working-directory: skills/english-adventure-game
         run: |
           python -Bu scripts/test_room.py assets/examples/moonlight-room & first=$!
           python -Bu scripts/test_room.py assets/examples/layout-room & second=$!
-          wait $first; wait $second
+          python -Bu scripts/test_room.py ../../timekeeper-room & third=$!
+          wait $first; wait $second; wait $third
       - name: Review summary
         if: always()
         run: |

@@ -1,0 +1,48 @@
+{
+  "id": "timekeeper-room",
+  "title": {"lead": "Escape from the", "en": "Timekeeper's Room", "zh": "逃離魔法時間密室"},
+  "room": {"en": "The Timekeeper's Room", "zh": "時間守護者的房間"},
+  "goal": {"en": "Finish 8 tasks, fix the torn page, find the golden key and open the door.", "zh": "完成 8 個任務,拼好破掉的書頁,找到金鑰匙,打開門。"},
+  "story": [
+    {"en": "Oh no! The clocks in the Timekeeper's room stopped.", "zh": "糟糕!時間守護者房間裡的時鐘都停了。"},
+    {"en": "The day is mixed up. The day page is in two pieces, and the golden key is, too.", "zh": "一天的作息全亂了。作息書頁破成兩半,金鑰匙也分成兩半。"},
+    {"en": "Finish 8 tasks to fix the day. Then find the key and help Little Fox go home!", "zh": "完成 8 個任務,把一天的作息修好,再找到鑰匙,幫小狐狸回家!"}
+  ],
+  "background": "bedroom-background",
+  "items": {
+    "pageLeft": {"name": {"en": "Left page", "zh": "左半頁"}, "look": {"en": "It is half of the day page. Where is the other half?", "zh": "這是半張作息書頁。另一半在哪裡呢?"}, "art": "item-page-l"},
+    "pageRight": {"name": {"en": "Right page", "zh": "右半頁"}, "look": {"en": "It is half of the day page. Where is the other half?", "zh": "這是半張作息書頁。另一半在哪裡呢?"}, "art": "item-page-r"},
+    "dayPage": {"name": {"en": "Day page", "zh": "作息書頁"}, "look": {"en": "The page is fixed! The lunch box needs it.", "zh": "書頁修好了!便當盒需要它。"}, "art": "item-full-page"},
+    "keyHead": {"name": {"en": "Key top", "zh": "鑰匙頭"}, "look": {"en": "It is half of a golden key.", "zh": "這是半把金鑰匙。"}, "art": "art-key-head", "tilt": -45},
+    "keyShaft": {"name": {"en": "Key bottom", "zh": "鑰匙桿"}, "look": {"en": "It is the other half of a golden key.", "zh": "這是金鑰匙的另一半。"}, "art": "art-key-shaft", "tilt": -45},
+    "goldenKey": {"name": {"en": "Golden key", "zh": "金鑰匙"}, "look": {"en": "It can open the door.", "zh": "它可以打開門。"}, "art": "art-golden-key", "tilt": -45}
+  },
+  "combine": [
+    {"of": ["pageLeft", "pageRight"], "gives": "dayPage", "say": {"en": "You fixed the day page!", "zh": "你把作息書頁拼好了!"}},
+    {"of": ["keyHead", "keyShaft"], "gives": "goldenKey", "say": {"en": "You made the golden key!", "zh": "你組合出金鑰匙了!"}}
+  ],
+  "scene": [
+    {"id": "window", "type": "task", "name": {"en": "Window", "zh": "窗戶"}, "hit": [640, 60, 230, 268]},
+    {"art": "bedroom-curtain-left", "box": [560, 52, 122, 412], "move": "sway"},
+    {"art": "bedroom-curtain-right", "box": [830, 52, 122, 414], "move": "sway"},
+    {"rod": [548, 47, 416]},
+    {"id": "painting", "type": "task", "name": {"en": "Painting", "zh": "掛畫"}, "hit": [1000, 52, 190, 132]},
+    {"art": "bedroom-sconce", "box": [59, 224, 62, 130], "at": [[90.7, 228], [985.7, 219]], "flame": true},
+    {"id": "wallClock", "type": "clock", "name": {"en": "Wall clock", "zh": "掛鐘"}, "art": "bedroom-wall-clock", "box": [173, 138, 154, 175], "hit": [150, 138, 200, 215], "face": [249.6, 235.5, 60], "hour": 7, "hint": {"en": "Look at the clock on the wall. It stopped!", "zh": "看看牆上的時鐘,它停住了!"}},
+    {"id": "towel", "type": "task", "name": {"en": "Towel", "zh": "毛巾"}, "art": "bedroom-towel", "box": [392, 198, 151, 190], "hit": [370, 190, 200, 212]},
+    {"id": "bed", "type": "look", "name": {"en": "Bed", "zh": "床"}, "hit": [95, 470, 220, 200], "say": {"en": "It is not time to go to bed. Fix the clocks first!", "zh": "還不能上床睡覺,先把時間修好!"}},
+    {"id": "teddy", "type": "task", "name": {"en": "Teddy bear", "zh": "泰迪熊"}, "hit": [325, 425, 160, 175]},
+    {"id": "rugPage", "type": "pickup", "name": {"en": "Piece of paper", "zh": "一張紙片"}, "item": "pageRight", "under": "rug", "box": [774, 762, 92, 92], "hit": [720, 716, 200, 180]},
+    {"id": "rug", "type": "cover", "name": {"en": "Rug", "zh": "地毯"}, "art": "bedroom-rug", "box": [470, 726, 540, 161], "hit": [470, 716, 540, 180], "slide": -330, "clue": {"en": "Look! Half of the day page!", "zh": "看!半張作息書頁!"}, "hint": {"en": "Something may be under the rug!", "zh": "地毯下面也許藏著東西!"}},
+    {"id": "drawer", "type": "box", "open": "drawer", "name": {"en": "Drawer", "zh": "抽屜"}, "art": "bedroom-drawer-front", "box": [635, 553, 151, 68], "hit": [610, 530, 200, 184], "gives": "keyHead", "lock": {"code": "849", "clue": "notebook", "ask": {"en": "What time do you go to school, go home and go to bed?", "zh": "幾點上學、回家、上床睡覺?依序轉出三個數字。"}, "sentence": "I go to school at {0}. I go home at {1}. I go to bed at {2}.", "hint": {"en": "Read the Timekeeper's notebook. Turn the numbers in order.", "zh": "讀時間守護者的筆記本,再依序轉動數字。"}}, "clue": {"en": "Here is the top of the golden key!", "zh": "金鑰匙的上半部在這裡!"}},
+    {"id": "alarmClock", "type": "task", "name": {"en": "Alarm clock", "zh": "鬧鐘"}, "art": "bedroom-alarm-clock", "box": [649, 366, 121, 165], "hit": [610, 330, 200, 199], "face": [709.2, 463.2, 50], "hour": 7, "shadow": [709, 530, 46]},
+    {"id": "lunchBox", "type": "box", "name": {"en": "Lunch box", "zh": "便當盒"}, "art": "bedroom-lunch-box", "box": [1020, 229, 142, 128], "hit": [1016, 188, 180, 199], "shadow": [1091, 355, 70], "gives": "keyShaft", "lock": {"item": "dayPage", "say": {"en": "The magic lunch box is locked. It needs the day page.", "zh": "魔法便當盒鎖住了,需要完整的作息書頁。"}}, "clue": {"en": "Here is the bottom of the golden key!", "zh": "金鑰匙的下半部在這裡!"}},
+    {"id": "books", "type": "task", "name": {"en": "Story books", "zh": "故事書"}, "hit": [1200, 215, 180, 172]},
+    {"id": "notebook", "type": "book", "name": {"en": "Timekeeper's notebook", "zh": "時間守護者的筆記本"}, "art": "bedroom-notebook", "box": [1018, 440, 126, 123], "hit": [980, 390, 205, 199], "shadow": [1080, 561, 62], "pages": [{"en": "I go to school at 8.", "zh": "我八點上學。"}, {"en": "I go home at 4.", "zh": "我四點回家。"}, {"en": "I go to bed at 9.", "zh": "我九點上床睡覺。"}], "hint": {"en": "Read the Timekeeper's notebook.", "zh": "讀一讀時間守護者的筆記本。"}},
+    {"art": "bedroom-candle", "box": [1188, 482, 52, 81], "at": [[1215.4, 485]], "flame": true},
+    {"id": "plant", "type": "task", "name": {"en": "Plant", "zh": "盆栽"}, "hit": [1234, 400, 152, 180]},
+    {"id": "door", "type": "exit", "name": {"en": "Door", "zh": "門"}, "needs": "goldenKey", "art": "bedroom-door-panel", "box": [1420, 284, 138, 388], "hit": [1388, 232, 206, 440], "frame": {"art": "bedroom-door-frame", "box": [1396, 232, 186, 440]}, "lock": {"art": "bedroom-padlock", "box": [1455, 440, 68, 98]}},
+    {"id": "slippers", "type": "task", "name": {"en": "Slippers", "zh": "拖鞋"}, "art": "bedroom-slippers", "box": [305, 793, 140, 82], "hit": [285, 762, 180, 130], "shadow": [375, 871, 68]},
+    {"id": "schoolBag", "type": "box", "name": {"en": "School bag", "zh": "書包"}, "art": "bedroom-school-bag", "box": [1039, 706, 153, 182], "hit": [1015, 690, 200, 199], "shadow": [1116, 882, 84, 12], "gives": "pageLeft", "lock": {"code": "7", "clue": "wallClock", "ask": {"en": "The clocks stopped at get-up time. What time do you get up?", "zh": "時鐘停在起床的時間。你幾點起床?"}, "sentence": "I get up at {0}.", "hint": {"en": "Look at the clock on the wall. Turn the number.", "zh": "看牆上的時鐘,再轉動數字。"}}, "clue": {"en": "Look! Half of the day page!", "zh": "看!半張作息書頁!"}}
+  ]
+}
