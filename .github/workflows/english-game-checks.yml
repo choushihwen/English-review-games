@@ -32,6 +32,8 @@ jobs:
           python -B scripts/test_images.py
           python -B scripts/test_bank.py
           python -B scripts/check_bank.py assets/lesson.sample.json assets/sample.json --strict
+          python -B scripts/test_tools.py
+          python -B scripts/asset_index.py
       - name: Check game links, local assets and privacy patterns
         run: python .github/checks/site.py
       - name: Prepare browser
@@ -40,6 +42,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Test two titles at five sizes and navigate home
         run: python -u .github/checks/browser.py
+      - name: Play all five Magic Castle rooms in three difficulties
+        run: python -u magic-castle/tests/test_full.py
       - name: Review summary
         if: always()
         run: |

@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 S = 'skills/english-adventure-game/scripts/'
 A = 'skills/english-adventure-game/assets/'
+LEVEL1 = ('1920x1080', '1366x768', '1180x820', '820x1495', '390x899', '360x640', '844x390', 'easy', 'hard', 'keys', 'art')
 IMAGES = ('.png', '.jpg', '.jpeg', '.webp', '.svg')
 
 
@@ -39,7 +40,7 @@ def jobs(scope, base, chrome):
     quick = {'共用入口': [S + 'check_shared.py'], '連結與個資': ['.github/checks/site.py'], '素材索引': [S + 'asset_index.py']}
     bank = {'圖片題庫': [S + 'test_images.py'], '題庫工具': [S + 'test_bank.py'],
             '教材範例': [S + 'check_bank.py', A + 'lesson.sample.json', A + 'sample.json', '--strict']}
-    room = {'第一關各尺寸': ['magic-castle/tests/test_level1.py', *extra]}
+    room = {f'第一關 {part}': ['magic-castle/tests/test_level1.py', '--only', part, *extra] for part in LEVEL1}
     full = {'五關通關(三種難度)': ['magic-castle/tests/test_full.py', *extra]}
     template = {'共用範本與首頁': ['.github/checks/browser.py']}
     guard = {'題庫計分未變': [S + 'guard.py', '--base', base]}
@@ -79,7 +80,7 @@ def main():
 
     with ThreadPoolExecutor(4) as pool:
         failed = [x for x in pool.map(go, quick.items()) if x]
-    with ThreadPoolExecutor(2) as pool:      # 瀏覽器測試較吃資源,最多同時兩組
+    with ThreadPoolExecutor(3) as pool:      # 瀏覽器測試較吃資源,最多同時三組
         failed += [x for x in pool.map(go, browser.items()) if x]
     print('未通過:' + '、'.join(failed) if failed else f'全部通過({scope})。實機、Safari、聽力與題意仍須人工確認。')
     return 1 if failed else 0

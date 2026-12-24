@@ -376,6 +376,63 @@
    "original": "專案檔案庫 art-originals/bedroom/candle.png"
   },
   {
+   "id": "art-golden-key",
+   "title": "月星雕紋金鑰匙",
+   "kind": "prop",
+   "tags": ["鑰匙", "過關", "背包道具"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/items/golden-key.webp",
+     "role": "web",
+     "size": [226, 600],
+     "bytes": 39536,
+     "sha256": "765907f9be1c003ae9cf06d962c3f37b4a4aaf5342e5224802814080f468cf9d",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 去光暈、裁切轉檔",
+   "original": "專案檔案庫 art-originals/golden-key.png",
+   "note": "完整鑰匙，五關共用"
+  },
+  {
+   "id": "art-key-head",
+   "title": "月星鑰匙頭",
+   "kind": "prop",
+   "tags": ["鑰匙", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/items/key-head.webp",
+     "role": "web",
+     "size": [226, 305],
+     "bytes": 28946,
+     "sha256": "e0607c5dd7a61623eb1784b2a150c7ac27c1d24ef980e42e6749ecd2917d5645",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 去光暈、裁切轉檔",
+   "original": "專案檔案庫 art-originals/golden-key.png",
+   "note": "與完整鑰匙同一張原圖，切點 y=780，只用在第 1 關"
+  },
+  {
+   "id": "art-key-shaft",
+   "title": "月星鑰匙桿",
+   "kind": "prop",
+   "tags": ["鑰匙", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/items/key-shaft.webp",
+     "role": "web",
+     "size": [105, 295],
+     "bytes": 10572,
+     "sha256": "41f0ea860021b1fce863305d39ec0a4adfcb4749dd44ba6291753128c3014c75",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 去光暈、裁切轉檔",
+   "original": "專案檔案庫 art-originals/golden-key.png",
+   "note": "與完整鑰匙同一張原圖，切點 y=780，只用在第 1 關"
+  },
+  {
    "id": "activity-get-up",
    "title": "起床",
    "kind": "activity",
@@ -606,7 +663,8 @@
      "used_by": []
     }
    ],
-   "source": "由 magic-castle/index.html 的 ITEM_ART.keyHead 匯出，程式繪製"
+   "source": "由 magic-castle/index.html 的 ITEM_ART.keyHead 匯出，程式繪製",
+   "note": "舊版程式圖示。遊戲改用月星金鑰匙插畫，這張只在插畫載入失敗時備用"
   },
   {
    "id": "item-key-shaft",
@@ -623,7 +681,8 @@
      "used_by": []
     }
    ],
-   "source": "由 magic-castle/index.html 的 ITEM_ART.keyShaft 匯出，程式繪製"
+   "source": "由 magic-castle/index.html 的 ITEM_ART.keyShaft 匯出，程式繪製",
+   "note": "舊版程式圖示。遊戲改用月星金鑰匙插畫，這張只在插畫載入失敗時備用"
   },
   {
    "id": "item-gkey",
@@ -640,7 +699,8 @@
      "used_by": []
     }
    ],
-   "source": "由 magic-castle/index.html 的 ITEM_ART.gkey 匯出，程式繪製"
+   "source": "由 magic-castle/index.html 的 ITEM_ART.gkey 匯出，程式繪製",
+   "note": "舊版程式圖示。遊戲改用月星金鑰匙插畫，這張只在插畫載入失敗時備用"
   },
   {
    "id": "item-silver-key",
