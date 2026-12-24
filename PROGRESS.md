@@ -7,7 +7,7 @@
 | 平台首頁 | 正式站基準 | main，最新提交以遠端為準 |
 | 魔法城堡夜景 | 已推送，尚未合併 | feature/magic-castle-night，cc80d22 |
 | 共同規範 | 已納入 main | b236fcd |
-| 魔法城堡第 1 關美術 | 版面原型待驗收，等待正式插畫 | feature/magic-bedroom-v1 |
+| 魔法城堡第 1 關美術 | 背景與 11 張插畫已整合，待老師試玩與 Codex 驗收 | feature/magic-bedroom-v1 |
 
 ## 共用遊戲工具
 

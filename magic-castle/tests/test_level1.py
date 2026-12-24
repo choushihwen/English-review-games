@@ -5,9 +5,7 @@
 需要 Playwright。只使用虛構暱稱,不連外部網站。
 """
 import argparse
-import struct
 import threading
-import zlib
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -41,19 +39,12 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
-def png(w, h, rgba):
-    def chunk(tag, data):
-        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
-    raw = (b'\0' + bytes(rgba) * w) * h
-    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
-
-
 def start(page, url):
     page.goto(url)
     page.fill('#inNick', 'Test Fox')
     page.click('#nameForm button[type=submit]')
     page.evaluate('closeModal(true); renderLevel(1)')
-    page.wait_for_timeout(1500)   # 等進場動畫結束
+    page.wait_for_timeout(1500)   # 等進場動畫與插畫載入
 
 
 def play(page, size, shots):
@@ -191,20 +182,32 @@ def main():
             page.context.close()
             print('PASS reduced motion', flush=True)
 
-            # 正式插畫接口:以純色測試圖代替,確認會換圖、點擊區不變;缺圖時保留原型
+            # 正式插畫:每張都載入成功,且原型圖已隱藏
             page = new((1366, 768))
-            html = (ROOT / 'magic-castle/index.html').read_text(encoding='utf8')
-            fill = html.replace('bg:         { img: null', "bg: { img: 'bg.webp'").replace("t1:         { img: null", "t1: { img: 'school-bag.png'").replace("t2:         { img: null", "t2: { img: 'missing.png'")
-            page.route('**/magic-castle/index.html', lambda r: r.fulfill(body=fill, content_type='text/html; charset=utf-8'))
-            page.route('**/bedroom/*', lambda r: r.fulfill(status=404) if 'missing' in r.request.url else r.fulfill(body=png(64, 36, (40, 60, 120, 255) if 'bg' in r.request.url else (230, 120, 40, 255)), content_type='image/png'))
             start(page, url)
-            state = page.evaluate("""() => { const v = s => getComputedStyle(document.querySelector(s)).display;
-              return [v('.r1bg .r1proto'), v('.r1bg .r1img'), v('[data-spot=t1] .r1proto'), v('[data-spot=t2] .r1proto'), v('[data-spot=t2] .r1img'), v('[data-spot=d_teddy] .r1inbg')] }""")
-            assert state == ['none', 'inline', 'none', 'inline', 'none', 'none'], state
+            names = page.evaluate("Object.values(ROOM1).flatMap(o => [o.img, o.frame, o.lock]).filter(Boolean)")
+            assert len(names) == 12, names
+            loaded = page.evaluate("[...document.querySelectorAll('#scene .r1img')].map(n => [n.dataset.src, n.parentNode.classList.contains('ok') && getComputedStyle(n).display !== 'none' && getComputedStyle(n.parentNode.querySelector('.r1proto')).display === 'none'])")
+            assert sorted(n for n, ok in loaded if ok) == sorted(names), loaded
+            # 點擊回饋的光圈要落在被點的物件上
+            for i in ['d_window', 'd_teddy', 't1', 'door']:
+                ok = page.evaluate("""id => { const h = document.querySelector(`#scene [data-spot="${id}"] .r1hit`), b = h.getBoundingClientRect();
+                  h.dispatchEvent(new MouseEvent('click', { bubbles: true })); const r = document.querySelector('.r1ripple');
+                  const x = +r.getAttribute('cx'), y = +r.getAttribute('cy'), a = ROOM1[id].hit; r.remove(); closeModal(true);
+                  return x > a[0] && x < a[0] + a[2] && y > a[1] && y < a[1] + a[3]; }""", i)
+                assert ok, f'{i} 光圈位置錯誤'
+            page.context.close()
+            print('PASS art loaded', len(names), flush=True)
+
+            # 插畫全部載入失敗:退回原型,仍可點擊
+            page = new((1366, 768))
+            page.route('**/bedroom/*', lambda r: r.abort())
+            start(page, url)
+            assert page.evaluate("!document.querySelector('.r1slot.ok') && getComputedStyle(document.querySelector('.r1bg .r1proto')).display !== 'none'")
             for i in TASKS + DECOYS:
                 assert not page.evaluate(PROBE, i)['miss'], i
             page.context.close()
-            print('PASS art slots', flush=True)
+            print('PASS fallback', flush=True)
         browser.close()
     server.shutdown()
 
