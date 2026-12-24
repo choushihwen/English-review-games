@@ -89,7 +89,11 @@ def check(root):
             if f['role'] != 'copy' and f.get('sha256') in prints:
                 issues.append(f"{path} 與 {prints[f['sha256']]} 完全相同,請重用或標為 copy")
             prints.setdefault(f.get('sha256'), path)
-    issues += [f'{p} 尚未登記' for p in sorted(found - set(seen))]
+    for p in sorted(found - set(seen)):
+        # 遊戲資料夾裡、題庫旁邊的圖卡複本不必登記;內容必須和素材庫完全相同
+        if (root / p).parent.joinpath('bank.json').is_file() and measure(root / p)['sha256'] in prints:
+            continue
+        issues.append(f'{p} 尚未登記')
     return data, issues
 
 

@@ -1,4 +1,6 @@
-# 新遊戲快速產生工具規劃（提案，待老師同意）
+# 新遊戲快速產生工具規劃
+
+**狀態（2026-12-24）**：老師同意先做 quiz 類型，已完成，工具為 `skills/english-adventure-game/scripts/new_game.py`。room 與 castle 類型等共用引擎。
 
 ## 目標
 
@@ -6,7 +8,7 @@
 
 ## 現在已經能做的
 
-`build.py` 可以把題庫變成選擇與拼寫遊戲（單檔 HTML），`check_bank.py` 核對教材與題庫。缺少的是：從教材產生題庫草稿、自動配圖、建立資料夾與首頁登記，以及密室玩法。
+`build.py` 可以把題庫變成選擇與拼寫遊戲（單檔 HTML），`check_bank.py` 核對教材與題庫。`new_game.py` 再加上自動配圖、建立資料夾與首頁登記內容。尚缺密室玩法。
 
 ## 使用流程
 
@@ -16,9 +18,9 @@
 4. 老師試玩並逐題確認，再修改題庫、重新產生。
 5. 老師同意後才登記到 `games.json` 並合併。
 
-指令草案：
+指令（在 `skills/english-adventure-game/` 執行，目前只有 quiz 類型）：
 
-    python3 scripts/new_game.py lesson.json bank.json --id daily-routines --type quiz
+    python3 scripts/new_game.py lesson.json bank.json --id daily-routines
 
 | 步驟 | 工具做的事 | 使用的現有工具 |
 |---|---|---|

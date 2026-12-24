@@ -1,0 +1,87 @@
+{
+  "lead": "Daily Routines",
+  "title": "Fox's Busy Day",
+  "zh": "小狐狸忙碌的一天",
+  "questions": [
+    {
+      "prompt": "Good morning! The sun is up. It is time to ____.",
+      "hint": "早上了，太陽出來了，該離開床了。",
+      "options": [
+        "get up",
+        "go to bed",
+        "go home"
+      ],
+      "answer": "get up"
+    },
+    {
+      "prompt": "It is seven thirty in the morning. I take my school bag and ____.",
+      "hint": "早上七點半，我背起書包出門。",
+      "options": [
+        "go to school",
+        "go home",
+        "go to bed"
+      ],
+      "answer": "go to school"
+    },
+    {
+      "prompt": "It is twelve o'clock. I am hungry. I ____.",
+      "hint": "中午十二點，我肚子餓了。",
+      "options": [
+        "have lunch",
+        "take a shower",
+        "go to bed"
+      ],
+      "answer": "have lunch"
+    },
+    {
+      "prompt": "School is over. I say goodbye to my teacher and ____.",
+      "hint": "放學了，我和老師說再見。",
+      "options": [
+        "go home",
+        "get up",
+        "go to school"
+      ],
+      "answer": "go home"
+    },
+    {
+      "prompt": "I sit at my desk with a pencil. I ____.",
+      "hint": "我坐在書桌前，拿著鉛筆寫作業。",
+      "options": [
+        "do my homework",
+        "play basketball",
+        "take a shower"
+      ],
+      "answer": "do my homework"
+    },
+    {
+      "prompt": "We have a ball. I ____ with my friends.",
+      "hint": "我們有一顆球，我和朋友一起運動。",
+      "options": [
+        "play basketball",
+        "do my homework",
+        "go to bed"
+      ],
+      "answer": "play basketball"
+    },
+    {
+      "prompt": "I am hot and dirty after the game. I ____.",
+      "hint": "比賽後我又熱又髒，要把身體洗乾淨。",
+      "options": [
+        "take a shower",
+        "have lunch",
+        "go to school"
+      ],
+      "answer": "take a shower"
+    },
+    {
+      "prompt": "It is nine at night. Good night! It is time to ____.",
+      "hint": "晚上九點，說完晚安要睡覺了。",
+      "options": [
+        "go to bed",
+        "get up",
+        "have lunch"
+      ],
+      "answer": "go to bed"
+    }
+  ]
+}

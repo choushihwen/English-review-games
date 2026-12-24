@@ -1,0 +1,22 @@
+{
+  "grade": 6,
+  "semester": 1,
+  "book": "Here We Go 7",
+  "unit": "Unit 4",
+  "topic": "Daily Routines",
+  "vocabulary": [
+    "get up",
+    "go to school",
+    "have lunch",
+    "go home",
+    "do my homework",
+    "play basketball",
+    "take a shower",
+    "go to bed"
+  ],
+  "patterns": [
+    "I ____ at seven.",
+    "It is time to ____."
+  ],
+  "question_count": 8
+}

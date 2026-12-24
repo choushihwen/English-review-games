@@ -456,7 +456,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.getup 匯出，程式繪製",
-   "english": "get up",
+   "english": ["get up"],
    "alt": "早晨太陽升起，小朋友在床上伸懶腰"
   },
   {
@@ -483,7 +483,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.gotoschool 匯出，程式繪製",
-   "english": "go to school",
+   "english": ["go to school"],
    "alt": "小朋友背著書包走向插著旗子的房子"
   },
   {
@@ -510,7 +510,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.havelunch 匯出，程式繪製",
-   "english": "have lunch",
+   "english": ["have lunch"],
    "alt": "盤子上有飯糰和水果，旁邊有一杯飲料"
   },
   {
@@ -537,7 +537,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.gohome 匯出，程式繪製",
-   "english": "go home",
+   "english": ["go home"],
    "alt": "小朋友背著書包，箭頭指向有煙囪的房子"
   },
   {
@@ -564,7 +564,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.dohomework 匯出，程式繪製",
-   "english": "do homework",
+   "english": ["do my homework", "do homework", "do his homework", "do her homework"],
    "alt": "小朋友坐在桌燈旁拿鉛筆寫字"
   },
   {
@@ -591,7 +591,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.playbasketball 匯出，程式繪製",
-   "english": "play basketball",
+   "english": ["play basketball"],
    "alt": "小朋友跳起來把橘色的球投向籃框"
   },
   {
@@ -618,7 +618,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.takeshower 匯出，程式繪製",
-   "english": "take a shower",
+   "english": ["take a shower", "takes a shower"],
    "alt": "小朋友頭上有泡泡，水從蓮蓬頭灑下來"
   },
   {
@@ -645,7 +645,7 @@
     }
    ],
    "source": "由 magic-castle/index.html 的 ACT.gobed 匯出，程式繪製",
-   "english": "go to bed",
+   "english": ["go to bed"],
    "alt": "月亮出來了，小朋友蓋著被子閉上眼睛"
   },
   {

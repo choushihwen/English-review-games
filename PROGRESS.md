@@ -9,7 +9,9 @@
 | 共同規範 | 已納入 main | b236fcd |
 | 魔法城堡第 1 關美術 | 17 張插畫、手機版面與五關共用金鑰匙已整合，待老師試玩與 Codex 驗收 | feature/magic-bedroom-v1 |
 | 共用素材庫與自動化工具 | 已完成，待 Codex 驗收，合併順序在第 1 關之後 | claude/project-thread-1kk9mf |
-| 共用引擎、新遊戲產生工具 | 規劃完成，待老師決定 | [docs/plans](docs/plans/shared-engine.md) |
+| 快速闖關產生工具 | 已完成，待老師試玩與 Codex 驗收 | claude/project-thread-1kk9mf |
+| 舊版 Chrome 修正 | 已推送，待老師決定上線 | fix/chrome-level3-items，a6b61fa |
+| 共用密室引擎 | 規劃完成，暫緩開發 | [docs/plans](docs/plans/shared-engine.md) |
 
 ## 共用遊戲工具
 

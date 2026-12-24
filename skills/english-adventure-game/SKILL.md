@@ -24,7 +24,7 @@ Easy 可選配同資料夾的靜態圖片與中文替代文字，參閱 referenc
 ## 新遊戲
 
 1. 讀 references/design.md。複製 assets/sample.json 到工作區新檔，保留原始範例。指定活動時依活動設計，不強迫套成選擇題。
-2. 選擇與拼寫遊戲使用 scripts/build.py，先檢查再輸出。從技能目錄執行，題庫與輸出使用絕對路徑。assets/template.html 是版型來源，使用產生的單檔 HTML 試玩。
+2. 選擇與拼寫遊戲使用 scripts/new_game.py 建立草稿資料夾，會檢查題庫、配上素材庫圖卡，不登記首頁。範例教材在 assets/examples/。只要單檔試玩時用 scripts/build.py。從技能目錄執行，題庫與輸出使用絕對路徑。assets/template.html 是版型來源，使用產生的單檔 HTML 試玩。
 3. 冒險解謎需求另設場景、可點物件、道具、過關條件及卡關提示。版型只提供開場與基礎題型。擴充時保留介面契約並增加對應測試。
 4. 依 references/workflow.md 驗收。交付試玩檔與可編輯題庫，簡述玩法、限制與下一步。
 
