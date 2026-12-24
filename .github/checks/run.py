@@ -4,7 +4,7 @@ python .github/checks/run.py --base origin/main                自動判斷
 python .github/checks/run.py --base origin/main --scope full   發布前完整檢查
 python .github/checks/run.py --base origin/main --list         只列出會執行的項目
 範圍可手動指定,多個以空格分開:docs 文件、room 第一關畫面、castle 五關通關、
-template 共用範本與首頁、games 用範本產生的遊戲、full 全部
+template 共用範本與首頁、games 用範本產生的遊戲、engine 共用密室引擎、full 全部
 """
 import argparse
 import os
@@ -20,10 +20,12 @@ S = SKILL + 'scripts/'
 A = SKILL + 'assets/'
 LEVEL1 = ('1920x1080', '1366x768', '1180x820', '820x1495', '390x899', '360x640', '844x390', 'easy', 'hard', 'keys', 'art')
 IMAGES = ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif')
-SCOPES = ('docs', 'room', 'castle', 'template', 'games')
+SCOPES = ('docs', 'room', 'castle', 'template', 'games', 'engine')
+ROOMS = ('moonlight-room', 'layout-room')
+ROOM_PARTS = ('1920x1080 1366x768', '1180x820 820x1180', '390x844 360x640', '844x390 hints', 'save noart')
 # 這些工具有自己的快速測試,改動時不必開瀏覽器
 OFFLINE = {S + n for n in ('asset_index.py', 'guard.py', 'prepare_art.py', 'handoff.py', 'check_bank.py', 'check_shared.py',
-                           'test_bank.py', 'test_images.py', 'test_tools.py')} | {'.github/checks/site.py'}
+                           'test_bank.py', 'test_images.py', 'test_tools.py', 'test_engine.py')} | {'.github/checks/site.py'}
 
 
 def quests(root=ROOT):
@@ -48,6 +50,10 @@ def scopes_of(paths):
             out |= {'room'} if p.endswith(IMAGES) else {'room', 'castle'}
         elif p in ('index.html', 'games.json', '.github/checks/browser.py') or p.startswith('assets/images/'):
             out.add('template')
+        elif p.startswith((SKILL + 'engine/', *(f'{A}examples/{r}/' for r in ROOMS))) or p in (S + 'build_room.py', S + 'test_room.py'):
+            out.add('engine')
+        elif p == A + 'template.html':
+            out |= {'template', 'games', 'engine'}     # 引擎的外觀與開始畫面取自共用範本
         elif p.startswith(A) or p in (S + 'build.py', S + 'test_game.py'):
             out |= {'template', 'games'}
         elif p == S + 'new_game.py' or (ROOT / top / 'bank.json').is_file():
@@ -63,6 +69,7 @@ def jobs(scopes, base, chrome):
              '受保護內容未變': [S + 'guard.py', '--base', base]}
     if scopes != {'docs'}:
         quick |= {'圖片題庫': [S + 'test_images.py'], '題庫工具': [S + 'test_bank.py'], '素材、保護與產生工具': [S + 'test_tools.py'],
+                  '密室資料檢查': [S + 'test_engine.py'],
                   '教材範例': [S + 'check_bank.py', A + 'lesson.sample.json', A + 'sample.json', '--strict']}
         quick |= {f'題庫 {g}': [S + 'check_bank.py', f'{g}/lesson.json', f'{g}/bank.json']
                   for g in quests() if (ROOT / g / 'lesson.json').is_file()}
@@ -73,6 +80,8 @@ def jobs(scopes, base, chrome):
         browser['共用範本與首頁'] = ['.github/checks/browser.py']
     if 'room' in scopes:
         browser |= {f'第一關 {part}': ['magic-castle/tests/test_level1.py', '--only', part, *extra] for part in LEVEL1}
+    if 'engine' in scopes:
+        browser |= {f'密室 {r} {part}': [S + 'test_room.py', f'{A}examples/{r}', '--only', *part.split(), *extra] for r in ROOMS for part in ROOM_PARTS}
     if 'games' in scopes:
         browser |= {f'遊戲 {g}': [S + 'test_game.py', f'{g}/index.html', *extra] for g in quests()}
     return quick, browser

@@ -82,7 +82,9 @@ for p in root.rglob('*'):
             if not ref.startswith(('data:','#','%23','var(','$')):
                 local(p,ref)
     if p.name=='bank.json' or p.name.endswith('.bank.json'):
-        subprocess.run([sys.executable,skill/'scripts/build.py',p],check=True)
+        # 同資料夾有 game.json 的是共用引擎的密室,題庫格式不同
+        room=p.name=='bank.json' and (p.parent/'game.json').is_file()
+        subprocess.run([sys.executable,skill/'scripts'/('build_room.py' if room else 'build.py'),p.parent if room else p],check=True)
 if issues:
     sys.exit('\n'.join(issues))
 print('PASS registry, local HTML links, CSS assets and privacy patterns')

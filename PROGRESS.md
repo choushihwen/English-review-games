@@ -11,7 +11,7 @@
 | 共用素材庫與自動化工具 | 已完成，待 Codex 驗收，合併順序在第 1 關之後 | claude/project-thread-1kk9mf |
 | 快速闖關產生工具 | 已完成，待老師試玩與 Codex 驗收 | claude/project-thread-1kk9mf |
 | 舊版 Chrome 修正 | 已推送，待老師決定上線 | fix/chrome-level3-items，a6b61fa |
-| 共用密室引擎 | 規劃完成，暫緩開發 | [docs/plans](docs/plans/shared-engine.md) |
+| 共用密室引擎 | 第一版與單間示範完成，待 Codex 驗收 | feature/shared-room-engine，[說明](skills/english-adventure-game/engine/README.md) |
 
 ## 共用遊戲工具
 

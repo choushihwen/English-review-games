@@ -1,0 +1,125 @@
+/* 共用引擎的房間、背包與手機版樣式,取自魔法城堡第一關。按鈕、卡片、題目等基本樣式沿用 assets/template.html。
+ * 場景內的圖片一律用 <image>,不用巢狀 <svg>:舊版 Chrome 會把巢狀 <svg> 撐滿整個舞台。 */
+main{display:flex;flex-direction:column;flex:1;gap:10px}
+.tool,.xbtn,.card .btn,#end .btn{min-height:44px;min-width:44px;justify-content:center}.xbtn{width:44px}.dial button{min-height:44px}
+.optzh{font-size:.7em;font-weight:500}.opt .zh{color:#5a4a8a}.leaving{pointer-events:none}
+#hudName .dtag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:700;margin-left:6px;color:#1a1040}
+#hudName .easy{background:#5fe3a1}#hudName .normal{background:#ffd25e}#hudName .hard{background:#ff7d99}
+.slot.lock{background:#e6dcff;color:#4a2f8a;border-style:solid}
+.card .sub{margin-right:48px}.card h2+.cbody{margin-top:14px}.ord .btn{padding:.45em 1em;font-size:1rem}
+#toast{width:max-content}
+@media (min-width:621px){.opts:has(.pic-opt){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.need{display:flex;justify-content:space-between;gap:10px;align-items:center}.need .en{color:var(--gold)}.need .yes{color:var(--ok)}.need .ic{width:1.2em}
+
+/* ---------- 房間 ---------- */
+#scene>svg{--px:0;--py:0}
+.roomlayer{transform-origin:800px 450px;transform:translate(calc(var(--px) * -12px),calc(var(--py) * -6px)) scale(1.02)}
+.hot .area{fill:transparent;pointer-events:all}
+.hot .art,.hot .art *,.halo,.spotlight{pointer-events:none}
+.hot.prop:hover,.hot.prop:focus-visible{filter:brightness(1.18) drop-shadow(0 0 14px rgba(255,214,94,.95))}
+.plate{fill:#fff;font-family:var(--font-display);font-weight:700;text-anchor:middle}
+.spotlight{opacity:0;transition:opacity .2s}
+.hot:hover .spotlight,.hot:focus-visible .spotlight{opacity:.38}
+.halo{animation:halo 3.6s ease-in-out infinite}
+.hot.done .halo,.hot.taken .halo{display:none}
+.hot.done{opacity:.86}
+.hot .art{transform-box:fill-box;transform-origin:50% 85%}
+.hot.tapped .art{animation:tap .42s ease-out}
+.ripple{fill:none;stroke:#ffe9a0;stroke-width:6;transform-box:fill-box;transform-origin:center;pointer-events:none;animation:ripple .6s ease-out forwards}
+/* 地毯滑開、抽屜拉出、容器內的道具 */
+.hot.cover{transition:transform .95s cubic-bezier(.4,.1,.2,1),filter .15s;transform-box:fill-box;transform-origin:center}
+.hot.cover.moved{transform:translate(var(--mx,-330px),22px) rotate(-4deg)}
+.panel{transform-box:fill-box;transform-origin:50% 0;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+.open .panel{transform:translateY(var(--dy,40px)) scale(1.05)}
+.inside{opacity:0;transition:opacity .35s .35s}
+.open .inside{opacity:1}
+.taken .inside{display:none}
+/* 門往內開 */
+.dpanel{transform-box:fill-box;transform-origin:left center;transition:transform 1.2s cubic-bezier(.5,0,.3,1)}
+.dlight{opacity:0;transition:opacity .9s}
+.door.opening .dpanel{transform:scaleX(.07) skewY(7deg)}
+.door.opening .dlight{opacity:1}
+#scene.zoomin{transition:transform 1.3s cubic-bezier(.6,0,.9,.5),opacity 1.3s;transform:scale(3.4);opacity:.85}
+#stage.entering #scene{animation:roomIn 1.3s cubic-bezier(.2,.7,.2,1)}
+@keyframes roomIn{from{transform:scale(1.7);filter:brightness(2.4) blur(6px);opacity:.3}to{transform:scale(1);filter:none;opacity:1}}
+#flash{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle,#fffbe0,#ffe07e 50%,#ffb347)}
+#flash.on{opacity:1}
+#stage.has-sel,#stage.has-sel .hot{cursor:crosshair}
+#stage.has-sel .hot.prop,#stage.has-sel .hot.door{animation:selglow 1.2s ease-in-out infinite}
+@keyframes selglow{50%{filter:drop-shadow(0 0 12px #5fe3ff)}}
+/* 只動 transform 與 opacity,平板與手機比較省電 */
+.flicker{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 1.3s ease-in-out infinite alternate}
+.glow{animation:glow 2.7s ease-in-out infinite alternate}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+.mote{fill:#f4f1ff;opacity:0;animation:mote 9s linear infinite}
+@keyframes halo{0%,100%{opacity:.28}50%{opacity:.62}}
+@keyframes flicker{0%{transform:scale(1,.94) skewX(-3deg)}45%{transform:scale(.94,1.08) skewX(2deg)}100%{transform:scale(1.03,.98) skewX(4deg)}}
+@keyframes glow{from{opacity:.72}to{opacity:1}}
+@keyframes sway{from{transform:skewX(-1.2deg)}to{transform:skewX(1.4deg) scaleX(1.02)}}
+@keyframes mote{0%{opacity:0;transform:translate(0,30px)}25%,70%{opacity:.75}100%{opacity:0;transform:translate(26px,-90px)}}
+@keyframes tap{35%{transform:scale(1.09)}70%{transform:scale(.97)}}
+@keyframes ripple{from{transform:scale(.35);opacity:1}to{transform:scale(1.15);opacity:0}}
+
+/* 背包列 */
+#bagbar{width:min(100%,max(300px,calc((100dvh - 235px) * 16 / 9)));margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:16px;background:rgba(22,26,77,.92);border:1px solid var(--line)}
+#bagbar.flash{animation:glowpulse .8s 3}
+.bagl{display:flex;align-items:center;gap:6px;font-family:var(--font-display);color:var(--gold);font-weight:600}
+#bagslots{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.slotb{width:62px;height:62px;border-radius:14px;border:2px dashed var(--line);background:rgba(0,0,0,.25);display:grid;place-items:center;position:relative;padding:2px;color:var(--ink)}
+.slotb.has{border-style:solid;border-color:rgba(255,210,94,.5);background:rgba(255,255,255,.08)}
+.slotb.sel{border-color:#5fe3ff;box-shadow:0 0 16px #5fe3ff;background:rgba(95,227,255,.2)}
+.slotb svg{width:42px;height:42px;margin-bottom:8px}
+.slotb span{position:absolute;bottom:0;left:0;right:0;font-size:.6rem;line-height:1.3;text-align:center;background:rgba(10,14,46,.85);border-radius:0 0 12px 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
+.bagbtns{display:flex;gap:6px}
+.fly{position:fixed;left:0;top:0;z-index:90;pointer-events:none;filter:drop-shadow(0 0 10px #ffd25e)}
+
+/* 放大鏡 */
+.lens{position:absolute;z-index:8;pointer-events:none;animation:lensin 3.9s ease-in-out forwards}
+.lens .lc{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;border:6px solid #ffd25e;background:#0a0e2e;box-shadow:0 0 0 4px rgba(10,14,46,.65),0 0 44px rgba(255,214,94,.85)}
+.lens .lc svg{width:100%;height:100%;display:block}
+.lens .gl{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.6),rgba(255,255,255,0) 42%)}
+.lens .hd{position:absolute;left:50%;top:50%;width:18px;height:88%;margin-left:-9px;border-radius:10px;background:linear-gradient(90deg,#b97708,#ffd25e,#b97708);transform-origin:50% 0;transform:rotate(-42deg)}
+@keyframes lensin{0%{transform:scale(.25) rotate(-30deg) translate(-60px,-40px);opacity:0}16%{transform:scale(1.18) rotate(6deg);opacity:1}28%{transform:scale(1) translate(0,0)}52%{transform:translate(18px,-8px)}72%{transform:translate(-8px,6px)}88%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
+.cluebub{position:absolute;z-index:9;transform:translate(-50%,-100%);width:max-content;max-width:min(86%,430px);background:#fff6dc;color:#3a2a14;border:3px solid #e9a21f;border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:bubin .35s .9s both,bubout .4s 3.4s forwards;cursor:pointer}
+.cluebub .en{font-size:clamp(1rem,2.4vw,1.35rem);color:#3a2a14}
+.cluebub .zh{color:#6a5330;font-size:.9rem}
+@keyframes bubin{from{opacity:0;margin-top:14px}to{opacity:1;margin-top:0}}
+@keyframes bubout{to{opacity:0}}
+
+/* 時鐘、書、筆記、道具 */
+.clockbig{display:grid;place-items:center;margin:6px 0}
+.clockbig svg{width:min(240px,60vw);filter:drop-shadow(0 0 18px rgba(255,214,94,.6))}
+.bookwrap{display:grid;gap:10px;justify-items:center}
+.bk{width:min(100%,640px);min-height:250px;border-radius:14px;border:4px solid #b8814f;padding:20px 24px;color:#3a2a14;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.5);background:linear-gradient(90deg,#f1dfae 0,#fff6dc 8%,#fff6dc 47%,#d9bd7a 50%,#fff6dc 53%,#fff6dc 92%,#f1dfae 100%);perspective:1200px;overflow:hidden}
+.pgin{animation:pageflip .55s ease-out;transform-origin:left center;display:grid;gap:10px;place-items:center;text-align:center;min-height:200px;align-content:center}
+.pgin .en{color:#3a2a14;font-size:clamp(1.15rem,3vw,1.7rem)}
+.pgin .zh{color:#7a5f36}
+@keyframes pageflip{from{transform:rotateY(-88deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+.pagectl{display:flex;align-items:center;gap:14px}
+.notelist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.notelist li{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08)}
+.lookbig{display:grid;place-items:center}
+.lookbig svg{filter:drop-shadow(0 0 14px #ffd25e)}
+#bagHelp{flex-basis:100%}
+#end .btnrow{justify-content:center}
+#end p{margin:0}
+#endArt svg{filter:drop-shadow(0 0 22px #ffd25e)}
+@media (max-width:620px){#bagslots{order:3;flex:1 1 100%}.bagl{margin-right:auto}.cluebub{max-width:92%}.slotb{width:52px;height:52px}.slotb svg{width:32px;height:32px}.bagbtns .tool .lbl{display:none}}
+
+/* 手機版:房間放大,左右滑動看完整間房;進度標籤移到舞台下方,不遮住場景 */
+#roomnav{display:none}
+@media (max-width:620px) and (orientation:portrait){
+  #stage{width:100%;aspect-ratio:auto;height:clamp(316px,calc(100dvh - 530px),380px);min-height:56.25vw}
+  #scene{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  #scene::-webkit-scrollbar{display:none}
+  #scene>svg{width:auto;height:100%;aspect-ratio:16/9;max-width:none}
+  #roomnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #roomnav .tool{min-height:44px;min-width:96px;justify-content:center}
+  #roomnav .tool:disabled{opacity:.35;cursor:default}
+  #roomnav .tool.nudge{animation:glowpulse 1.4s 4}
+  #roomnav .badge{position:static;font-size:1rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #stage{width:min(100%,calc((100dvh - 20px) * 16 / 9))}
+}
+@media (prefers-reduced-motion:reduce){.mote,.ripple{display:none}.halo{opacity:.45}.lens,.cluebub{animation-delay:0s!important}}

@@ -1,0 +1,24 @@
+{
+  "id": "layout-room",
+  "title": { "lead": "Try out the", "en": "Layout Room", "zh": "版面試作房間" },
+  "room": { "en": "The Layout Room", "zh": "版面試作房間" },
+  "goal": { "en": "Finish 3 tasks and open the door.", "zh": "完成 3 個任務,打開門。" },
+  "story": [{ "en": "This room has no pictures yet. You can still play!", "zh": "這個房間還沒有插畫,但已經可以玩了!" }],
+  "items": {
+    "note": { "name": { "en": "Paper key", "zh": "紙鑰匙" }, "look": { "en": "It can open the door.", "zh": "它可以打開門。" } },
+    "tape": { "name": { "en": "Tape", "zh": "膠帶" }, "look": { "en": "It can fix paper.", "zh": "它可以黏紙。" } },
+    "half": { "name": { "en": "Torn key", "zh": "破掉的鑰匙" }, "look": { "en": "It needs some tape.", "zh": "它需要膠帶。" } }
+  },
+  "combine": [{ "of": ["tape", "half"], "gives": "note", "say": { "en": "You fixed the key!", "zh": "你把鑰匙修好了!" } }],
+  "scene": [
+    { "id": "board", "type": "task", "name": { "en": "Board", "zh": "白板" }, "box": [420, 120, 300, 180], "hit": [420, 120, 300, 180] },
+    { "id": "shelf", "type": "task", "name": { "en": "Shelf", "zh": "書架" }, "box": [800, 120, 240, 180], "hit": [800, 120, 240, 180] },
+    { "id": "map", "type": "task", "name": { "en": "Map", "zh": "地圖" }, "box": [100, 120, 240, 180], "hit": [100, 120, 240, 180] },
+    { "id": "diary", "type": "book", "name": { "en": "Diary", "zh": "日記" }, "box": [120, 480, 200, 160], "hit": [120, 480, 200, 160],
+      "pages": [{ "en": "I have 4 cats.", "zh": "我有四隻貓。" }, { "en": "I have 2 dogs.", "zh": "我有兩隻狗。" }], "hint": { "en": "Read the diary.", "zh": "讀一讀日記。" } },
+    { "id": "desk", "type": "box", "open": "drawer", "name": { "en": "Desk", "zh": "書桌" }, "box": [420, 480, 260, 90], "hit": [420, 460, 260, 220], "gives": "half",
+      "lock": { "code": "42", "clue": "diary", "ask": { "en": "How many cats? How many dogs?", "zh": "幾隻貓?幾隻狗?" }, "sentence": "I have {0} cats and {1} dogs.", "hint": { "en": "Cats first, then dogs.", "zh": "先看貓,再看狗。" } } },
+    { "id": "bin", "type": "box", "name": { "en": "Box", "zh": "箱子" }, "box": [800, 480, 200, 160], "hit": [800, 480, 200, 160], "gives": "tape" },
+    { "id": "door", "type": "exit", "name": { "en": "Door", "zh": "門" }, "needs": "note", "box": [1300, 260, 180, 420], "hit": [1280, 240, 220, 450] }
+  ]
+}

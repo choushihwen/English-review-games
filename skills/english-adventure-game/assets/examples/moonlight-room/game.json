@@ -1,0 +1,48 @@
+{
+  "id": "moonlight-room",
+  "title": { "lead": "Escape from the", "en": "Moonlight Room", "zh": "月光房間大逃脫" },
+  "room": { "en": "The Moonlight Room", "zh": "月光房間" },
+  "goal": { "en": "Finish 6 tasks, find the golden key and open the door.", "zh": "完成 6 個任務,找到金鑰匙,打開門。" },
+  "story": [
+    { "en": "Little Fox wakes up in a quiet room.", "zh": "小狐狸在一個安靜的房間裡醒來。" },
+    { "en": "The door is locked, and the key is in two pieces.", "zh": "門鎖住了,鑰匙也分成兩半。" },
+    { "en": "Can you help Little Fox get out?", "zh": "你能幫小狐狸離開這裡嗎?" }
+  ],
+  "background": "bedroom-background",
+  "items": {
+    "keyHead": { "name": { "en": "Key top", "zh": "鑰匙頭" }, "look": { "en": "It is half of a golden key.", "zh": "這是半把金鑰匙。" }, "art": "art-key-head", "tilt": -45 },
+    "keyShaft": { "name": { "en": "Key bottom", "zh": "鑰匙桿" }, "look": { "en": "It is the other half of a golden key.", "zh": "這是金鑰匙的另一半。" }, "art": "art-key-shaft", "tilt": -45 },
+    "goldenKey": { "name": { "en": "Golden key", "zh": "金鑰匙" }, "look": { "en": "It can open the door.", "zh": "它可以打開門。" }, "art": "art-golden-key", "tilt": -45 },
+    "silverKey": { "name": { "en": "Silver key", "zh": "銀鑰匙" }, "look": { "en": "It is small. What box can it open?", "zh": "它很小,可以打開哪個盒子呢?" }, "art": "item-silver-key" }
+  },
+  "combine": [
+    { "of": ["keyHead", "keyShaft"], "gives": "goldenKey", "say": { "en": "You made the golden key!", "zh": "你組合出金鑰匙了!" } }
+  ],
+  "scene": [
+    { "id": "window", "type": "look", "name": { "en": "Window", "zh": "窗戶" }, "hit": [640, 60, 230, 268], "say": { "en": "The moon is bright tonight.", "zh": "今晚的月亮好亮。" } },
+    { "art": "bedroom-curtain-left", "box": [560, 52, 122, 412], "move": "sway" },
+    { "art": "bedroom-curtain-right", "box": [830, 52, 122, 414], "move": "sway" },
+    { "rod": [548, 47, 416] },
+    { "id": "painting", "type": "look", "name": { "en": "Painting", "zh": "掛畫" }, "hit": [1000, 52, 190, 132], "say": { "en": "What a beautiful picture!", "zh": "好漂亮的畫!" } },
+    { "art": "bedroom-sconce", "box": [59, 224, 62, 130], "at": [[90.7, 228], [985.7, 219]], "flame": true },
+    { "id": "wallClock", "type": "clock", "name": { "en": "Wall clock", "zh": "掛鐘" }, "art": "bedroom-wall-clock", "box": [173, 138, 154, 175], "hit": [150, 138, 200, 215], "face": [249.6, 235.5, 60], "hour": 8, "hint": { "en": "Look at the clock on the wall.", "zh": "看看牆上的時鐘。" } },
+    { "id": "towel", "type": "task", "name": { "en": "Towel", "zh": "毛巾" }, "art": "bedroom-towel", "box": [392, 198, 151, 190], "hit": [370, 190, 200, 212] },
+    { "id": "teddy", "type": "look", "name": { "en": "Teddy bear", "zh": "泰迪熊" }, "hit": [325, 425, 160, 175], "say": { "en": "The teddy bear says, \"Look at the clock!\"", "zh": "泰迪熊說:「看看時鐘!」" } },
+    { "id": "rugKey", "type": "pickup", "name": { "en": "Shiny thing", "zh": "閃亮的東西" }, "item": "keyHead", "under": "rug", "box": [774, 762, 92, 92], "hit": [720, 716, 200, 180] },
+    { "id": "rug", "type": "cover", "name": { "en": "Rug", "zh": "地毯" }, "art": "bedroom-rug", "box": [470, 726, 540, 161], "hit": [470, 716, 540, 180], "slide": -330, "clue": { "en": "Look! Half of a key!", "zh": "看!半把鑰匙!" }, "hint": { "en": "Something may be under the rug!", "zh": "地毯下面也許藏著東西!" } },
+    { "id": "drawer", "type": "box", "open": "drawer", "name": { "en": "Drawer", "zh": "抽屜" }, "art": "bedroom-drawer-front", "box": [635, 553, 151, 68], "hit": [610, 530, 200, 184], "gives": "silverKey",
+      "lock": { "code": "8", "clue": "wallClock", "ask": { "en": "What time is it on the wall clock?", "zh": "牆上的時鐘是幾點?" }, "sentence": "It is {0} o'clock.", "hint": { "en": "Look at the clock on the wall. Turn the number.", "zh": "看牆上的時鐘,再轉動數字。" } },
+      "clue": { "en": "A silver key! What can it open?", "zh": "一把銀鑰匙!它可以打開什麼呢?" } },
+    { "id": "alarmClock", "type": "task", "name": { "en": "Alarm clock", "zh": "鬧鐘" }, "art": "bedroom-alarm-clock", "box": [649, 366, 121, 165], "hit": [610, 330, 200, 199], "face": [709.2, 463.2, 50], "hour": 8, "shadow": [709, 530, 46] },
+    { "id": "lunchBox", "type": "box", "name": { "en": "Lunch box", "zh": "便當盒" }, "art": "bedroom-lunch-box", "box": [1020, 229, 142, 128], "hit": [1016, 188, 180, 199], "shadow": [1091, 355, 70], "gives": "keyShaft",
+      "lock": { "item": "silverKey", "say": { "en": "The lunch box is locked. It needs a small key.", "zh": "便當盒鎖住了,需要一把小鑰匙。" } },
+      "clue": { "en": "Here is the other half of the key!", "zh": "鑰匙的另一半在這裡!" } },
+    { "id": "books", "type": "task", "name": { "en": "Story books", "zh": "故事書" }, "hit": [1200, 215, 180, 172] },
+    { "id": "notebook", "type": "task", "name": { "en": "Notebook", "zh": "筆記本" }, "art": "bedroom-notebook", "box": [1018, 440, 126, 123], "hit": [980, 390, 205, 199], "shadow": [1080, 561, 62] },
+    { "art": "bedroom-candle", "box": [1188, 482, 52, 81], "at": [[1215.4, 485]], "flame": true },
+    { "id": "plant", "type": "look", "name": { "en": "Plant", "zh": "盆栽" }, "hit": [1234, 400, 152, 180], "say": { "en": "This plant is green and healthy.", "zh": "這盆植物又綠又健康。" } },
+    { "id": "door", "type": "exit", "name": { "en": "Door", "zh": "門" }, "needs": "goldenKey", "art": "bedroom-door-panel", "box": [1420, 284, 138, 388], "hit": [1388, 232, 206, 440], "frame": { "art": "bedroom-door-frame", "box": [1396, 232, 186, 440] }, "lock": { "art": "bedroom-padlock", "box": [1455, 440, 68, 98] } },
+    { "id": "slippers", "type": "task", "name": { "en": "Slippers", "zh": "拖鞋" }, "art": "bedroom-slippers", "box": [305, 793, 140, 82], "hit": [285, 762, 180, 130], "shadow": [375, 871, 68] },
+    { "id": "schoolBag", "type": "task", "name": { "en": "School bag", "zh": "書包" }, "art": "bedroom-school-bag", "box": [1039, 706, 153, 182], "hit": [1015, 690, 200, 199], "shadow": [1116, 882, 84, 12] }
+  ]
+}

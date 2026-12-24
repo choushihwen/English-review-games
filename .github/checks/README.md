@@ -17,6 +17,8 @@
     python .github/checks/browser.py
     python skills/english-adventure-game/scripts/asset_index.py
     python magic-castle/tests/test_full.py
+    python skills/english-adventure-game/scripts/test_engine.py
+    python skills/english-adventure-game/scripts/test_room.py skills/english-adventure-game/assets/examples/moonlight-room
 
 - 掃描 games.json 的 ready 入口、已加入的 HTML 靜態相對路徑及 CSS 圖片；不抓外部網站，不解析 JavaScript 動態選用圖。魔法城堡內嵌題庫由 test_full.py 核對答案、密碼與提示的對應，並實際玩完五關三種難度。題意仍需人工判讀。
 - 額外題庫命名 bank.json 或 *.bank.json，放在圖片所在目錄。共用範例由 check_shared.py 處理。V2.2 工具存在時另驗證教材範例與單元測試。

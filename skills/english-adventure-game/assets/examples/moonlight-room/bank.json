@@ -1,0 +1,20 @@
+{
+  "words": {
+    "get up": { "zh": "起床", "picture": "activity-get-up" },
+    "go to school": { "zh": "上學", "picture": "activity-go-to-school" },
+    "have lunch": { "zh": "吃午餐", "picture": "activity-have-lunch" },
+    "go home": { "zh": "回家", "picture": "activity-go-home" },
+    "do my homework": { "zh": "寫功課", "picture": "activity-do-homework" },
+    "play basketball": { "zh": "打籃球", "picture": "activity-play-basketball" },
+    "take a shower": { "zh": "淋浴", "picture": "activity-take-a-shower" },
+    "go to bed": { "zh": "上床睡覺", "picture": "activity-go-to-bed" }
+  },
+  "tasks": [
+    { "type": "picture", "answer": "get up", "options": ["get up", "go to bed", "take a shower", "go home"] },
+    { "type": "spell", "prompt": "I have ____ at twelve o'clock.", "answer": "lunch", "zh": "我在十二點吃午餐。" },
+    { "type": "listen", "say": "I take a shower at night.", "zh": "我在晚上淋浴。", "answer": "take a shower", "options": ["take a shower", "go to bed", "get up", "do my homework"] },
+    { "type": "order", "answer": "What time do you go to bed?", "zh": "你幾點上床睡覺?", "extra": ["is", "are"] },
+    { "type": "choice", "prompt": "Amy ____ her homework after dinner.", "zh": "Amy 在晚餐後寫功課。", "answer": "does", "options": ["does", "do", "doing", "is"], "hint": { "en": "Amy is one girl.", "zh": "主詞 Amy 是一個人,動詞要跟著改變。" } },
+    { "type": "read", "passage": ["Leo gets up at seven.", "He goes to school at eight.", "After school, he plays basketball with Amy.", "He goes home at five."], "passageZh": "Leo 七點起床,八點上學。放學後,他和 Amy 一起打籃球,五點回家。", "prompt": "What does Leo do after school?", "zh": "Leo 放學後做什麼?", "answer": "He plays basketball.", "options": ["He plays basketball.", "He gets up.", "He has lunch.", "He goes to bed."], "ref": 2 }
+  ]
+}

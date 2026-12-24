@@ -15,7 +15,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,7 @@ jobs:
           python -B scripts/test_bank.py
           python -B scripts/check_bank.py assets/lesson.sample.json assets/sample.json --strict
           python -B scripts/test_tools.py
+          python -B scripts/test_engine.py
           python -B scripts/asset_index.py
       - name: Check game links, local assets and privacy patterns
         run: python .github/checks/site.py
@@ -44,6 +45,12 @@ jobs:
         run: python -u .github/checks/browser.py
       - name: Play all five Magic Castle rooms in three difficulties
         run: python -u magic-castle/tests/test_full.py
+      - name: Play the shared engine sample rooms
+        working-directory: skills/english-adventure-game
+        run: |
+          python -Bu scripts/test_room.py assets/examples/moonlight-room & first=$!
+          python -Bu scripts/test_room.py assets/examples/layout-room & second=$!
+          wait $first; wait $second
       - name: Review summary
         if: always()
         run: |

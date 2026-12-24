@@ -1,0 +1,7 @@
+{
+  "tasks": [
+    { "type": "choice", "prompt": "There ____ two dogs in the park.", "zh": "公園裡有兩隻狗。", "answer": "are", "options": ["are", "is", "am", "be"] },
+    { "type": "order", "answer": "My sister has a cat.", "zh": "我的姊姊有一隻貓。" },
+    { "type": "spell", "prompt": "I can see with my ____.", "answer": "eyes", "zh": "我用眼睛看。" }
+  ]
+}

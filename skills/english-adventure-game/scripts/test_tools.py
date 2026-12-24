@@ -167,7 +167,8 @@ class Tools(unittest.TestCase):
         a = 'skills/english-adventure-game/'
         for paths, want in [(['HANDOFF.md', 'docs/plans/a.md'], {'docs'}), (['magic-castle/index.html'], {'room', 'castle'}),
                             (['magic-castle/assets/images/bedroom/rug.webp'], {'room'}), (['games.json'], {'template'}),
-                            ([a + 'assets/template.html'], {'template', 'games'}), ([a + 'scripts/new_game.py'], {'games'}),
+                            ([a + 'engine/core.js', a + 'assets/examples/moonlight-room/bank.json', a + 'scripts/test_room.py'], {'engine'}),
+                            ([a + 'assets/template.html'], {'template', 'games', 'engine'}), ([a + 'scripts/new_game.py'], {'games'}),
                             ([a + 'scripts/guard.py'], {'docs'}), (['unknown/app.js'], set(m.SCOPES)),
                             (['.github/checks/run.py'], set(m.SCOPES)), ([], {'docs'})]:
             with self.subTest(paths):

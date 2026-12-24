@@ -1,0 +1,35 @@
+<header id="hud" hidden>
+  <div class="hud-l"><b>__ROOM__</b><span id="hudName"></span></div>
+  <div class="stat" title="Time 時間"><span id="icTime"></span><b id="hudTime">00:00</b></div>
+  <div class="stat" title="Score 分數"><span id="icStar"></span><b id="hudScore">0</b><small>/100</small></div>
+  <button class="tool home" id="btnHome" type="button" aria-label="Home 開始畫面"></button>
+  <div class="tools">
+    <button class="tool" id="btnHint" type="button" aria-label="Hint 提示"></button>
+    <button class="tool" id="btnMusic" type="button" aria-label="Music 音樂" aria-pressed="true"></button>
+    <button class="tool" id="btnSfx" type="button" aria-label="Sound effects 音效" aria-pressed="true"></button>
+  </div>
+</header>
+__HOMEBAR__
+<main>
+__START__
+<section id="game" hidden>
+  <div id="stage">
+    <div id="scene"></div><div id="particles"></div><div class="ribbon" id="ribbon"></div><div class="badge" id="progBadge"></div>
+    <div id="toast" role="status" hidden></div><div id="flash"></div>
+  </div>
+  <div id="roomnav" role="group" aria-label="Look around 左右看看房間">
+    <button type="button" class="tool" id="roomL">‹ Left 左</button><button type="button" class="tool" id="roomR">Right 右 ›</button>
+  </div>
+  <div id="bagbar">
+    <div class="bagl">Bag 背包</div><div id="bagslots"></div>
+    <div class="bagbtns"><button type="button" class="tool" id="bLook">Look 查看</button><button type="button" class="tool" id="bNotes">Notes 線索</button></div>
+    <div class="small" id="bagHelp"></div>
+  </div>
+  <p class="goal" id="goal"></p>
+</section>
+<section id="end" hidden>
+  <div id="endArt"></div><h2 class="escaped">You Escaped!</h2><p class="zh">恭喜你成功逃脫!</p>
+  <div class="stats" id="endStats"></div><div class="review" id="endReview"></div>
+  <div class="btnrow"><button type="button" class="btn gold" id="btnCert">Certificate 證書</button><button type="button" class="btn" id="btnAgain">Play Again 重新挑戰</button></div>
+</section>
+</main>
