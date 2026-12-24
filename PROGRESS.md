@@ -8,6 +8,8 @@
 | 魔法城堡夜景 | 已推送，尚未合併 | feature/magic-castle-night，cc80d22 |
 | 共同規範 | 已納入 main | b236fcd |
 | 魔法城堡第 1 關美術 | 17 張插畫、手機版面與五關共用金鑰匙已整合，待老師試玩與 Codex 驗收 | feature/magic-bedroom-v1 |
+| 共用素材庫與自動化工具 | 已完成，待 Codex 驗收，合併順序在第 1 關之後 | claude/project-thread-1kk9mf |
+| 共用引擎、新遊戲產生工具 | 規劃完成，待老師決定 | [docs/plans](docs/plans/shared-engine.md) |
 
 ## 共用遊戲工具
 

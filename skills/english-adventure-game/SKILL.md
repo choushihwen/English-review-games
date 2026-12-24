@@ -19,6 +19,8 @@ description: 製作、改版、驗收及交接國小英語網頁遊戲。當老�
 
 Easy 可選配同資料夾的靜態圖片與中文替代文字，參閱 references/design.md。含圖建置先安裝 Pillow。先執行 scripts/test_images.py、scripts/test_bank.py，再依 .github/checks/README.md（專案根目錄）測試共用範本。須另測既有密室與實機。
 
+做新圖前先查共用素材庫 assets/library/README.md（專案根目錄），用 scripts/asset_index.py --find 搜尋。老師的原圖以 scripts/prepare_art.py 轉檔。修改魔法城堡時，用 scripts/guard.py 確認題庫、計分與存檔未變，再執行 .github/checks/run.py（專案根目錄）。
+
 ## 新遊戲
 
 1. 讀 references/design.md。複製 assets/sample.json 到工作區新檔，保留原始範例。指定活動時依活動設計，不強迫套成選擇題。

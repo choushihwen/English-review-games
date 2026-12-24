@@ -1,5 +1,7 @@
 # 工作交接
 
+共用素材庫、自動化工具與引擎規劃的交接另見 [2026-12-24 共用工具](docs/handoff/2026-12-24-shared-tools.md)。
+
 ## 目前交接｜2026-12-24（第 1 關月光魔法臥室，正式插畫）
 
 - 工具與範圍：Claude Code，只處理魔法城堡第 1 關。分支 feature/magic-bedroom-v1，起點 preview/magic-castle-v23 的 6c75cc5。未合併、未部署。
