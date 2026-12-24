@@ -1,0 +1,782 @@
+{
+ "version": 1,
+ "note": "用 scripts/asset_index.py 檢查與更新。size、bytes、sha256、used_by 由工具填寫，其餘人工填寫。role：web 給學生下載，original 為原圖或備援，copy 為刻意保留的複本。",
+ "kinds": {
+  "scene": "場景背景",
+  "prop": "場景物件（去背）",
+  "activity": "單字圖卡",
+  "item": "背包道具圖示"
+ },
+ "assets": [
+  {
+   "id": "scene-island-day",
+   "title": "冒險島白天全景",
+   "kind": "scene",
+   "tags": ["首頁", "白天", "小狐狸", "城堡", "小木屋"],
+   "files": [
+    {
+     "path": "assets/images/adventure-bg.webp",
+     "role": "web",
+     "size": [1672, 941],
+     "bytes": 506198,
+     "sha256": "d81218a12bc38da007dfae3d0ab419cabac4d5d0a2a979518f28b5782ef75c87",
+     "used_by": ["index.html"]
+    },
+    {
+     "path": "assets/images/adventure-bg.png",
+     "role": "original",
+     "size": [1672, 941],
+     "bytes": 3411507,
+     "sha256": "8c4c360ff15784e7fd0ac6115dd06cba80898107b4e3e32dded565809684dac2",
+     "used_by": ["index.html"]
+    }
+   ],
+   "source": "老師提供的插畫",
+   "note": "小狐狸畫在背景裡，不能單獨取用"
+  },
+  {
+   "id": "scene-castle-night",
+   "title": "魔法城堡夜景",
+   "kind": "scene",
+   "tags": ["夜晚", "小狐狸", "提燈", "城堡", "開始畫面"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/magic-castle-night.webp",
+     "role": "web",
+     "size": [1672, 941],
+     "bytes": 352270,
+     "sha256": "758c49a0887f3c09fca32d92824bb4dc1a8a5218824a25b91070f6a43fd09ddb",
+     "used_by": ["magic-castle/index.html"]
+    },
+    {
+     "path": "magic-castle/assets/images/magic-castle-night.png",
+     "role": "original",
+     "size": [1672, 941],
+     "bytes": 3052662,
+     "sha256": "1fc94d0564f9a1d05db49d422bd4a9f86ea8c479707160b74d92f795ec847fbd",
+     "used_by": ["magic-castle/index.html"]
+    },
+    {
+     "path": "skills/english-adventure-game/assets/magic-castle-night.webp",
+     "role": "copy",
+     "size": [1672, 941],
+     "bytes": 352270,
+     "sha256": "758c49a0887f3c09fca32d92824bb4dc1a8a5218824a25b91070f6a43fd09ddb",
+     "used_by": ["skills/english-adventure-game/assets/template.html", "skills/english-adventure-game/scripts/build.py"]
+    }
+   ],
+   "source": "老師提供的插畫",
+   "note": "小狐狸畫在背景裡，不能單獨取用。copy 供共用範本獨立建置"
+  },
+  {
+   "id": "bedroom-background",
+   "title": "月光魔法臥室背景",
+   "kind": "scene",
+   "tags": ["臥室", "夜晚", "室內"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/background.webp",
+     "role": "web",
+     "size": [1672, 941],
+     "bytes": 329596,
+     "sha256": "8b4e09ba4b7763c26dc0daea0dec210b87c884d84098fb1aaf3bead9a6521ea8",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/bedroom-background.png",
+   "note": "位置規格見 magic-castle/ART-LEVEL1.md"
+  },
+  {
+   "id": "bedroom-alarm-clock",
+   "title": "鬧鐘（空白鐘面）",
+   "kind": "prop",
+   "tags": ["臥室", "時間", "時鐘"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/alarm-clock.webp",
+     "role": "web",
+     "size": [339, 461],
+     "bytes": 49768,
+     "sha256": "e1c2f774c93d24a11f9395b601cf872136904791cf2c5a150e7dd01d377c1dc9",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/alarm-clock.png"
+  },
+  {
+   "id": "bedroom-wall-clock",
+   "title": "牆上時鐘（空白鐘面）",
+   "kind": "prop",
+   "tags": ["時間", "時鐘"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/wall-clock.webp",
+     "role": "web",
+     "size": [431, 502],
+     "bytes": 48318,
+     "sha256": "35f9f891c9cd7dda1a0f49d57285622ebae88cefe1f9f1ec052f98be6395afde",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/wall-clock.png"
+  },
+  {
+   "id": "bedroom-school-bag",
+   "title": "書包",
+   "kind": "prop",
+   "tags": ["上學", "學校"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/school-bag.webp",
+     "role": "web",
+     "size": [428, 510],
+     "bytes": 79968,
+     "sha256": "658d2a154b9d3c4ef6de13e95e066c4cbe8c0490dc8604f1e176333e1556f0c2",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/school-bag.png"
+  },
+  {
+   "id": "bedroom-lunch-box",
+   "title": "便當盒",
+   "kind": "prop",
+   "tags": ["午餐", "食物"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/lunch-box.webp",
+     "role": "web",
+     "size": [398, 358],
+     "bytes": 48302,
+     "sha256": "603d62f0626775b6d2eb8e03b1b67b9a014f49b5ac8abfa42c323a9bfca111ce",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/lunch-box.png"
+  },
+  {
+   "id": "bedroom-towel",
+   "title": "毛巾",
+   "kind": "prop",
+   "tags": ["洗澡", "浴室"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/towel.webp",
+     "role": "web",
+     "size": [423, 531],
+     "bytes": 72924,
+     "sha256": "d368652f40fb97bae060354da68a0547eb4b35f215f0206c1f16278bfb305867",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/towel.png"
+  },
+  {
+   "id": "bedroom-notebook",
+   "title": "筆記本與鉛筆",
+   "kind": "prop",
+   "tags": ["功課", "學校"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/notebook.webp",
+     "role": "web",
+     "size": [353, 345],
+     "bytes": 55054,
+     "sha256": "2652c2ec423387be1861f75a1642b5c32be564d1bf9ad60e2b3744ae4ce9d180",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/notebook.png"
+  },
+  {
+   "id": "bedroom-slippers",
+   "title": "粉紅拖鞋",
+   "kind": "prop",
+   "tags": ["臥室", "衣物"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/slippers.webp",
+     "role": "web",
+     "size": [392, 229],
+     "bytes": 37974,
+     "sha256": "7576c28a00f68c81f377de0b1b0999a48aa16b571e4f15c7bea0f9a281176633",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/slippers.png"
+  },
+  {
+   "id": "bedroom-rug",
+   "title": "星月地毯",
+   "kind": "prop",
+   "tags": ["地板", "可藏道具"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/rug.webp",
+     "role": "web",
+     "size": [1188, 354],
+     "bytes": 179280,
+     "sha256": "71a6bd8fae4ab11d5ae14791290c09c9fc3f8d0c722a3a0b4fcfc0230b92ba9a",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/rug.png"
+  },
+  {
+   "id": "bedroom-drawer-front",
+   "title": "抽屜面板",
+   "kind": "prop",
+   "tags": ["家具", "可開啟"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/drawer-front.webp",
+     "role": "web",
+     "size": [453, 204],
+     "bytes": 31800,
+     "sha256": "0fc27ec8bfc36f180a35850ed1f06010c3b1f31b217c6e5d843f5681580d7055",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/drawer-front.png"
+  },
+  {
+   "id": "bedroom-door-panel",
+   "title": "拱形木門板",
+   "kind": "prop",
+   "tags": ["門", "可開啟"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/door-panel.webp",
+     "role": "web",
+     "size": [386, 1083],
+     "bytes": 154860,
+     "sha256": "d48eab58a45fdc26348fd186389cf918d59151de5724cfdf5895dbcbc6ff6ff3",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/door-panel.png"
+  },
+  {
+   "id": "bedroom-door-frame",
+   "title": "金色門框",
+   "kind": "prop",
+   "tags": ["門"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/door-frame.webp",
+     "role": "web",
+     "size": [521, 1089],
+     "bytes": 104342,
+     "sha256": "3f61ae8e0eaa5554c76fa619997d3f283ea2c2fb9ce8be339e37f79be5efaf2f",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/door-frame.png"
+  },
+  {
+   "id": "bedroom-padlock",
+   "title": "金色鎖頭",
+   "kind": "prop",
+   "tags": ["門", "鎖"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/padlock.webp",
+     "role": "web",
+     "size": [190, 273],
+     "bytes": 23044,
+     "sha256": "e6e738b871786cca73e9f75b33a53a6e74460888b578231809e039e6e146603c",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/padlock.png"
+  },
+  {
+   "id": "bedroom-curtain-left",
+   "title": "左窗簾",
+   "kind": "prop",
+   "tags": ["窗", "布置"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/curtain-left.webp",
+     "role": "web",
+     "size": [342, 1155],
+     "bytes": 124654,
+     "sha256": "ef4465eba97c281b700baabc44b808b52f81caa28497e7b260e556fe2693b9cc",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/curtain-left.png"
+  },
+  {
+   "id": "bedroom-curtain-right",
+   "title": "右窗簾",
+   "kind": "prop",
+   "tags": ["窗", "布置"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/curtain-right.webp",
+     "role": "web",
+     "size": [342, 1165],
+     "bytes": 127704,
+     "sha256": "ae7093be9949c6ee174f1ffbc78413fb648921377825f903126532666be9540d",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/curtain-right.png"
+  },
+  {
+   "id": "bedroom-sconce",
+   "title": "壁掛燭台（無火焰）",
+   "kind": "prop",
+   "tags": ["燈", "布置"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/sconce.webp",
+     "role": "web",
+     "size": [174, 366],
+     "bytes": 22290,
+     "sha256": "430364aa2b231ebb16e67a3e9574b5926ab776d4c499196848dab29ce295d264",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/sconce.png"
+  },
+  {
+   "id": "bedroom-candle",
+   "title": "桌上蠟燭（無火焰）",
+   "kind": "prop",
+   "tags": ["燈", "布置"],
+   "files": [
+    {
+     "path": "magic-castle/assets/images/bedroom/candle.webp",
+     "role": "web",
+     "size": [146, 228],
+     "bytes": 14998,
+     "sha256": "75edcdf5c5e10d6b31410ea87fe50943a3dd0dd08d7efe8a1c83f85f6e9ac091",
+     "used_by": ["magic-castle/index.html"]
+    }
+   ],
+   "source": "老師提供的插畫（ChatGPT 製作），Claude 裁切轉檔",
+   "original": "專案檔案庫 art-originals/bedroom/candle.png"
+  },
+  {
+   "id": "activity-get-up",
+   "title": "起床",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/get-up.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 2425,
+     "sha256": "20d57c89cd9bdfe6c4817266f92a8887e5342897f18df493e37b93836f461e7d",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/get-up.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 11270,
+     "sha256": "0289fe2aa1cfc063e9c8238f12e9eedbf60770533d786c1709053341640618b0",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.getup 匯出，程式繪製",
+   "english": "get up",
+   "alt": "早晨太陽升起，小朋友在床上伸懶腰"
+  },
+  {
+   "id": "activity-go-to-school",
+   "title": "上學",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/go-to-school.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 1533,
+     "sha256": "69b761496f9be64a701a24b1339cb57c984b850c1b1a46a0ba1b1fb8e212728f",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/go-to-school.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 9580,
+     "sha256": "5e78ac53664232792d64598a96841eaf3560254c505f977b0bc83ab356f586df",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.gotoschool 匯出，程式繪製",
+   "english": "go to school",
+   "alt": "小朋友背著書包走向插著旗子的房子"
+  },
+  {
+   "id": "activity-have-lunch",
+   "title": "吃午餐",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/have-lunch.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 1030,
+     "sha256": "12182b61fea726e55b39e6429b9a7e21ca516bdac57cb1e8a884ae61c24a25a7",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/have-lunch.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 8808,
+     "sha256": "d7196b9f96bb22047a771f26f0a7c4fbdb6ef33ef4805d9d9e0f658c9e4eba14",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.havelunch 匯出，程式繪製",
+   "english": "have lunch",
+   "alt": "盤子上有飯糰和水果，旁邊有一杯飲料"
+  },
+  {
+   "id": "activity-go-home",
+   "title": "回家",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/go-home.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 1626,
+     "sha256": "648df06625bf4b08c7ade1866683604270cbf826a743f89583f358f5af1f8f36",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/go-home.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 8930,
+     "sha256": "720b038e5a61cca2a5a693ba6d4477a3df5364950310156957da6b330e78c7fa",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.gohome 匯出，程式繪製",
+   "english": "go home",
+   "alt": "小朋友背著書包，箭頭指向有煙囪的房子"
+  },
+  {
+   "id": "activity-do-homework",
+   "title": "寫功課",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/do-homework.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 1603,
+     "sha256": "2c91154aaf1dd3ba33bb5bd21b82e97b4db90ece5b51ddb80764c827ae380ba2",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/do-homework.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 9822,
+     "sha256": "276baee7d25897a6022c80d78c11ce3e71a1aa6afa7e9e60e031bf5ce3e9557b",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.dohomework 匯出，程式繪製",
+   "english": "do homework",
+   "alt": "小朋友坐在桌燈旁拿鉛筆寫字"
+  },
+  {
+   "id": "activity-play-basketball",
+   "title": "打籃球",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/play-basketball.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 1742,
+     "sha256": "29bd1c5fc95430262524206b094cf9e853c84e42851abbe334fac1ee66f971e7",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/play-basketball.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 11608,
+     "sha256": "90dab1ad288c64253221b6d8ad51296e2be256feeec10879880909538f594387",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.playbasketball 匯出，程式繪製",
+   "english": "play basketball",
+   "alt": "小朋友跳起來把橘色的球投向籃框"
+  },
+  {
+   "id": "activity-take-a-shower",
+   "title": "洗澡",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/take-a-shower.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 2246,
+     "sha256": "22130d38bb02a90b8fbde45e5646a4a4f29a5c1148cfd371281fa91a18071d14",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/take-a-shower.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 12430,
+     "sha256": "dd6ba6539af12b0c6797a9acdd33e0d2b25124e66bcba4d89643fd28053ab43e",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.takeshower 匯出，程式繪製",
+   "english": "take a shower",
+   "alt": "小朋友頭上有泡泡，水從蓮蓬頭灑下來"
+  },
+  {
+   "id": "activity-go-to-bed",
+   "title": "上床睡覺",
+   "kind": "activity",
+   "tags": ["日常作息", "動作", "六上 Unit 4"],
+   "files": [
+    {
+     "path": "assets/library/activities/go-to-bed.svg",
+     "role": "web",
+     "size": [200, 200],
+     "bytes": 1254,
+     "sha256": "46e15ab00962fd2be62d1129c9e84f5dbc48d0b0519a1a1edf67b8ec6647d645",
+     "used_by": []
+    },
+    {
+     "path": "assets/library/activities/go-to-bed.webp",
+     "role": "web",
+     "size": [512, 512],
+     "bytes": 8782,
+     "sha256": "5db910112fb2b82e9fc974ca0c0c355fd6add61e81e2ef093472c8c4a4bb2a56",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ACT.gobed 匯出，程式繪製",
+   "english": "go to bed",
+   "alt": "月亮出來了，小朋友蓋著被子閉上眼睛"
+  },
+  {
+   "id": "item-key-head",
+   "title": "鑰匙頭",
+   "kind": "item",
+   "tags": ["鑰匙", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/key-head.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 400,
+     "sha256": "acdae3de082d8b31e896d61c5a4030855af6f1842f9fff5f2bf74bdb7c62df3f",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.keyHead 匯出，程式繪製"
+  },
+  {
+   "id": "item-key-shaft",
+   "title": "鑰匙桿",
+   "kind": "item",
+   "tags": ["鑰匙", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/key-shaft.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 356,
+     "sha256": "70df23cf46edf4928c94ca04b653918605b87e18df91cb7ace05ff07763c0559",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.keyShaft 匯出，程式繪製"
+  },
+  {
+   "id": "item-gkey",
+   "title": "金鑰匙",
+   "kind": "item",
+   "tags": ["鑰匙", "過關", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/gkey.svg",
+     "role": "web",
+     "size": [120, 120],
+     "bytes": 599,
+     "sha256": "d2e705bd040a0a8e58295bb184b5258f25cabbb0e7252ff16af5374084fca342",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.gkey 匯出，程式繪製"
+  },
+  {
+   "id": "item-silver-key",
+   "title": "銀鑰匙",
+   "kind": "item",
+   "tags": ["鑰匙", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/silver-key.svg",
+     "role": "web",
+     "size": [120, 120],
+     "bytes": 599,
+     "sha256": "fca675f9aa10b49458525119e1e0544faec5b3cc94ac187fab9769afc0e19b5d",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.silverKey 匯出，程式繪製"
+  },
+  {
+   "id": "item-page-l",
+   "title": "左半頁",
+   "kind": "item",
+   "tags": ["書頁", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/page-l.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 248,
+     "sha256": "1e780ad2a78f51cae4ba11d571b29588437f29644f84f959586454bab508f6e9",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.pageL 匯出，程式繪製"
+  },
+  {
+   "id": "item-page-r",
+   "title": "右半頁",
+   "kind": "item",
+   "tags": ["書頁", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/page-r.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 247,
+     "sha256": "82024fdfebdde55bbba34562460db48461476eb6085313e2c5decf42bf2b4d7a",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.pageR 匯出，程式繪製"
+  },
+  {
+   "id": "item-full-page",
+   "title": "魔法書頁",
+   "kind": "item",
+   "tags": ["書頁", "線索", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/full-page.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 324,
+     "sha256": "aaf7bc9027cd34d8accb22c96e0f1ac66c563fa03026868d48f0c96171113888",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.fullPage 匯出，程式繪製"
+  },
+  {
+   "id": "item-bottle",
+   "title": "空瓶子",
+   "kind": "item",
+   "tags": ["瓶子", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/bottle.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 360,
+     "sha256": "b23a8258e8c6dabf43486e4c97e371f24881a57c495a048c11449a067f603cde",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.bottle 匯出，程式繪製"
+  },
+  {
+   "id": "item-brew",
+   "title": "綠色魔藥",
+   "kind": "item",
+   "tags": ["瓶子", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/brew.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 431,
+     "sha256": "02b5b54d0b503c45055b086c653d18dbe580b95c134cf15d3724a16696564329",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.brew 匯出，程式繪製"
+  },
+  {
+   "id": "item-elixir",
+   "title": "魔法藥水",
+   "kind": "item",
+   "tags": ["瓶子", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/elixir.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 520,
+     "sha256": "6f330638a61809d83964f72fd41647ea513c31f9132de7f85206c23b7c0d3589",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.elixir 匯出，程式繪製"
+  },
+  {
+   "id": "item-herb",
+   "title": "月光草",
+   "kind": "item",
+   "tags": ["植物", "組合", "背包道具"],
+   "files": [
+    {
+     "path": "assets/library/items/herb.svg",
+     "role": "web",
+     "size": [64, 64],
+     "bytes": 352,
+     "sha256": "a61d1040620d79870f814e61e3995d2f6ed2fd3c7f6cb56d9a1c2dca1ed640e9",
+     "used_by": []
+    }
+   ],
+   "source": "由 magic-castle/index.html 的 ITEM_ART.herb 匯出，程式繪製"
+  }
+ ]
+}
