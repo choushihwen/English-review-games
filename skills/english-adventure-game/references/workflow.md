@@ -9,7 +9,7 @@
     python3 scripts/test_game.py demo.html
     python3 scripts/handoff.py /path/to/repo --base main --tested "填入實測範圍" --pending "待驗收內容" --next "下一步"
 
-有本機瀏覽器時測試可加 --chrome /path/to/chromium。只對可信的本範本輸出執行。測試會依題庫輸入答案，無法自動保證語意正確。缺少工具時列明未測範圍。
+有本機瀏覽器時測試可加 --chrome /path/to/chromium。只對可信的本範本輸出執行。缺少 Playwright 時，先在專案外建立虛擬環境並執行 pip install playwright。測試會檢查標題與按鈕是否被切掉、回首頁連結是否存在。測試會依題庫輸入答案，無法自動保證語意正確。缺少工具時列明未測範圍。
 
 ## 專案流程
 

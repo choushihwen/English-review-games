@@ -4,13 +4,13 @@
 
 | 項目 | 狀態 | 依據 |
 |---|---|---|
-| 平台首頁 | 正式站基準 | main，b236fcd |
+| 平台首頁 | 正式站基準 | main，最新提交以遠端為準 |
 | 魔法城堡夜景 | 已推送，尚未合併 | feature/magic-castle-night，cc80d22 |
 | 共同規範 | 已納入 main | b236fcd |
 
 ## 共用遊戲工具
 
-- [V2 共用母版](skills/english-adventure-game/SKILL.md) 與兩個工具的入口在 feature/shared-game-skill-v2。尚未啟用 Actions 或更改部署設定。
+- [V2 共用母版](skills/english-adventure-game/SKILL.md) 與兩個工具的入口已於 6b89dfe 納入 main，新工作從 main 開始。尚未啟用 Actions 或更改部署設定。
 
 ## 已驗證的範圍
 

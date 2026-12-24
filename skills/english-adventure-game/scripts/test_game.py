@@ -16,6 +16,14 @@ with sync_playwright() as pw:
         p.goto(args.html.resolve().as_uri())
         qs=json.loads(p.locator('#bank').text_content())['questions']
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth && document.querySelector("#castleImg").naturalWidth>0')
+        cut=p.evaluate('''()=>{const s=document.querySelector('#start').getBoundingClientRect();
+          return ['.title','.t2','.titlezh','#btnStart','#btnHome2'].filter(q=>{const e=document.querySelector(q);if(!e)return true;const r=e.getBoundingClientRect();
+            return !r.width||q[0]==='.'&&e.scrollWidth>e.clientWidth+1||r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1})}''')
+        assert not cut,f'{w}x{h} 文字或按鈕被切掉：{cut}'
+        hit=p.evaluate('''()=>{const a=document.querySelector('#btnHome2').getBoundingClientRect(),b=document.querySelector('.title').getBoundingClientRect();
+          return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}''')
+        assert not hit,f'{w}x{h} 回首頁按鈕蓋住標題'
+        assert p.get_attribute('#btnHome2','href')=='../index.html'
         p.click('.dopt[data-d='+mode+']')
         p.click('#btnStart')
         for i,q in enumerate(qs):

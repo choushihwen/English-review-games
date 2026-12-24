@@ -375,9 +375,17 @@ button{font:inherit;color:inherit;cursor:pointer}
   .dopt .dd{display:none}
   .dopt{padding:.7em .2em .65em}
 }
+/* 長標題:先自然換行(最多兩行),仍放不下時由 fitTitle() 縮小 */
+/* 關閉標題的轉場,否則「減少動態效果」模式會讓 fitTitle() 量到舊尺寸 */
+.title,.title *,.titlezh,.titlezh *{transition:none!important}
+.title .t2{white-space:normal;text-wrap:balance;line-height:1.12}
+/* 標題變兩行時,畫面隨內容增高,不切掉下方按鈕 */
+#start{min-height:min-content}
+a#btnHome2{text-decoration:none}
 @media (prefers-reduced-motion:reduce){.startp,#startFx{display:none}.form,#start .btn.gold{animation:none}}
 </style>
-</head><body><div id="app">  <main style="display:flex;flex-direction:column;flex:1;gap:10px">
+</head><body><div id="app">  <div class="homebar" id="homebar"><a class="tool home" id="btnHome2" href="../index.html"><span class="lbl">Home 回英語冒險島</span></a></div>
+  <main style="display:flex;flex-direction:column;flex:1;gap:10px">
     <section id="start" class="startwrap">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
         <linearGradient id="mcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".55" stop-color="#e8b53e"/><stop offset="1" stop-color="#a8721a"/></linearGradient>
@@ -429,7 +437,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #quiz input{background:white;color:#222}#quiz button:hover{background:#085841}#quiz #back{background:#772533}#quiz button:focus-visible,#start button:focus-visible,.dopt:focus-within{outline:4px solid #009fae}
 #start .dopt:has(:checked){outline:3px solid #ffe488;opacity:1;filter:none}
 </style>
-<div id="count"></div><h2 id="question"></h2><p id="help"></p><form id="choices"></form><p id="msg" role="status"></p><button id="back">Home 回遊戲首頁</button>
+<div id="count"></div><h2 id="question"></h2><p id="help"></p><form id="choices"></form><p id="msg" role="status"></p><button id="back">Back 回開始畫面</button>
 </section></main></div>
 <script type="application/json" id="bank">__BANK__</script>
 <script>
@@ -437,11 +445,22 @@ const $=s=>document.querySelector(s),data=JSON.parse($('#bank').textContent);
 document.documentElement.style.setProperty("--fox-bg",'url("'+$("#castleImg").src+'")');document.title=data.title;$('.t1').textContent=data.lead;$('.t2').textContent=data.title;$('.titlezh span').textContent=data.zh;
 const home=$('#start'),quiz=$('#quiz'),form=$('#choices'),msg=$('#msg');
 let i,score,miss,mode;
+/* 英文標題超過兩行、中文標題超過一行時逐步縮小,避免文字被切掉 */
+function fitTitle(){
+ const t=$('.title'),z=$('.t2');if(!t.clientWidth)return;
+ for(let f=1;f>=.4;f-=.05){t.style.setProperty('--fit',f.toFixed(2));
+ if(t.scrollWidth<=t.clientWidth&&z.scrollWidth<=z.clientWidth&&z.offsetHeight<=parseFloat(getComputedStyle(z).lineHeight)*2.2)break}
+ const c=$('.titlezh');c.style.fontSize='';
+ for(let s=parseFloat(getComputedStyle(c).fontSize);c.scrollWidth>c.clientWidth&&s>10;)c.style.fontSize=--s+'px';
+}
+fitTitle();addEventListener('resize',fitTitle);
+/* 上線後遊戲位於平台的子資料夾,回到上一層首頁;直接開啟檔案試玩時沒有首頁可回 */
+$('#btnHome2').onclick=e=>{if(location.protocol==='file:'){e.preventDefault();alert('試玩檔沒有連到平台。放上網站後，這個按鈕會回到英語冒險島首頁。')}};
 function mark(){document.querySelectorAll('.dopt').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked))}
 $('#diffBox').onchange=mark;mark();
 $('#btnHow').onclick=()=>alert('Read and answer. 讀題作答，答錯可重試。Easy 有中文提示，Normal 選答案，Hard 自己打字。計算首次答對題數。');
-$('#back').onclick=()=>{home.hidden=false;quiz.hidden=true;$('#nameForm').reset();mark();scrollTo(0,0)};
-$('#nameForm').onsubmit=e=>{e.preventDefault();mode=$('input[name=diff]:checked').value;i=score=0;home.hidden=true;quiz.hidden=false;show()};
+$('#back').onclick=()=>{home.hidden=false;quiz.hidden=true;$('#homebar').hidden=false;fitTitle();$('#nameForm').reset();mark();scrollTo(0,0)};
+$('#nameForm').onsubmit=e=>{e.preventDefault();mode=$('input[name=diff]:checked').value;i=score=0;home.hidden=true;quiz.hidden=false;$('#homebar').hidden=true;show()};
 function button(t,fn){let b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;form.append(b)}
 function show(){
  scrollTo(0,0);form.replaceChildren();form.onsubmit=e=>e.preventDefault();msg.textContent='';miss=false;
