@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Escape from the Magic Castle 逃離魔法城堡:國小五、六年級英語密室逃脫遊戲">
 <title>Escape from the Magic Castle</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* 版面概念:16:9 房間舞台置中,上方為窄版 HUD,任務以浮動卡片開啟,結束畫面為獨立慶祝頁 */
 :root{
@@ -170,18 +170,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .path{height:6px;margin:14px 12px;border-radius:6px;background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(255,255,255,.15) var(--p,0%))}
 
 /* ---------- 開始 / 結束畫面 ---------- */
-.startwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center;flex:1}
-.castle{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/3.2;border:2px solid rgba(255,210,94,.5);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.castle svg{width:100%;height:100%;display:block}
-.hero{display:flex;flex-direction:column;gap:14px;min-width:0}
-.title{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(2.1rem,5.4vw,3.6rem);line-height:1.05;background:linear-gradient(#fff3b0,#ffc83d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
-.titlezh{margin:0;font-size:1.3rem;color:var(--lilac);font-weight:700}
-.form{display:grid;gap:10px;padding:16px;border-radius:20px;background:rgba(22,26,77,.8);border:1px solid var(--line)}
-.form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
-.form input{font:inherit;font-size:1.15rem;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:#0e1240;color:var(--ink);width:100%;min-width:0}
-.form input:focus{border-color:var(--gold);outline:none}
-.form .err{min-height:1.3em;color:var(--bad);font-weight:600;font-size:.95rem}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px}
 .small{font-size:.85rem;color:var(--muted)}
 #end{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0 30px}
@@ -243,7 +231,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes lightin{0%{opacity:0}40%{opacity:.5}60%{opacity:1}85%{opacity:1}100%{opacity:0}}
 
 @media (max-width:820px){
-  .startwrap{grid-template-columns:minmax(0,1fr)}
   .read{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:620px){
@@ -259,6 +246,138 @@ button{font:inherit;color:inherit;cursor:pointer}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   #particles{display:none}
 }
+/* =================== 開始畫面:夜晚魔法城堡(日系手繪奇幻風) =================== */
+/* 版面概念:夜景插畫鋪滿舞台,左側約 55% 留給狐狸、燈籠與城堡,右側約 45% 放標題與冒險者登記卡;
+   直式裝置改成上方插畫、下方標題與資料卡。夜景圖放在 assets/images/,直式專用圖放入同資料夾後會自動啟用。 */
+#start{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .1 0 0 0 .5 -.08'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --parch:#f3e4bd;--parch-2:#e8cf96;--brown:#4a3520;--brown-2:#6b5233;--goldln:linear-gradient(135deg,#fbe9a0,#c8932b 28%,#f4d57a 50%,#9a6a1c 76%,#e9c36a);
+  position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;flex:1;aspect-ratio:16/9;width:100%;
+  display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);align-items:center;gap:0;background:#0a0e2e}
+/* 開始畫面滿版:讓外層容器不再限制寬度(不支援 :has 的舊瀏覽器仍可正常使用,只是不滿版) */
+#app:has(#start:not([hidden])){max-width:none;padding-inline:0;padding-block:0;gap:0;position:relative}
+#app:has(#start:not([hidden])) main{gap:0!important}
+#app:has(#start:not([hidden])) .homebar{position:absolute;top:max(12px,1.4cqw,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:6}
+.castle{position:absolute;inset:0;z-index:0;border:0;border-radius:0;aspect-ratio:auto;overflow:hidden;box-shadow:none}
+#castleArt,#castleArt picture{display:block;width:100%;height:100%}
+.castle .art{display:block;width:100%;height:100%;object-fit:cover;object-position:0% 50%;user-select:none;-webkit-user-drag:none}
+.castle::after{content:"";position:absolute;inset:auto 0 0 0;height:7%;pointer-events:none;background:linear-gradient(180deg,rgba(10,14,46,0),#0a0e2e)}
+.castle .scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 70% at 78% 46%,rgba(14,12,58,.38),rgba(14,12,58,0) 72%)}
+.startp{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.startp i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff8d0 0,#ffd25e 45%,rgba(255,210,94,0) 72%);box-shadow:0 0 8px rgba(255,210,94,.8);opacity:0;animation:floaty var(--d) linear var(--dl) infinite}
+#startFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bgfill,.bgcustom{display:none}
+.hero{position:relative;z-index:2;grid-column:2;display:flex;flex-direction:column;align-items:stretch;gap:clamp(8px,1.2cqw,18px);min-width:0;font-size:clamp(13px,1.12cqw,20px);
+  padding:clamp(52px,6.2cqw,110px) clamp(16px,3.6cqw,70px) clamp(20px,2.6cqw,48px) clamp(8px,1.6cqw,30px)}
+
+/* ---- 標題 ---- */
+.title{margin:0;text-align:center;font-family:'Cinzel Decorative','Cinzel','Palatino Linotype','Book Antiqua',Georgia,serif;font-weight:900;line-height:1.02;white-space:nowrap;
+  font-size:calc(clamp(24px,3.5cqw,76px)*var(--fit,1));filter:drop-shadow(0 .05em 0 #1b1046) drop-shadow(0 .1em .26em rgba(8,6,40,.7)) drop-shadow(0 0 .5em rgba(255,214,110,.25))}
+.title .t1{display:block;font-size:.5em;letter-spacing:.2em;color:#fff1cc;margin-bottom:.14em}
+.title .t2{display:block;background:linear-gradient(#fff7d6 5%,#f6cf55 55%,#d99a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.titlezh{margin:0;display:flex;align-items:center;justify-content:center;gap:.6em;font-family:'Noto Serif TC','Source Han Serif TC','Songti TC','PMingLiU','Noto Serif CJK TC',serif;font-weight:900;font-size:clamp(17px,2.15cqw,44px);letter-spacing:.14em;color:#fff1cc;white-space:nowrap;
+  text-shadow:0 .08em 0 #1b1046,0 .12em .3em rgba(8,6,40,.8),0 0 .6em rgba(255,214,110,.35)}
+.titlezh small{font-size:.5em;font-weight:700;letter-spacing:.2em;color:#e6d9ff}
+.titlezh::before,.titlezh::after{content:"";flex:1;max-width:3.2em;height:.14em;background:linear-gradient(90deg,rgba(244,213,122,0),#f4d57a 70%);border-radius:2px;box-shadow:0 .05em .12em rgba(8,6,40,.6)}
+.titlezh::after{transform:scaleX(-1)}
+
+/* ---- 冒險者登記卡(羊皮紙) ---- */
+.form{position:relative;display:grid;gap:.7em;padding:1.5em 1.7em 1.3em;border-radius:.4em;color:var(--brown);border:.28em solid transparent;
+  background:var(--grain) padding-box,radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%) padding-box,linear-gradient(180deg,#f7ecd0,var(--parch) 60%,var(--parch-2)) padding-box,var(--goldln) border-box;
+  box-shadow:0 .4em 0 #5b3d14,0 1.2em 2.4em rgba(5,4,30,.6),inset 0 0 0 .13em #8a5a1c,inset 0 0 0 .46em rgba(246,232,196,.9),inset 0 0 0 .58em #c9a04a,inset 0 0 2.6em rgba(150,100,40,.35);
+  animation:cardIn 1.1s .25s cubic-bezier(.2,.7,.2,1) both}
+.form .cn{position:absolute;width:2.1em;height:2.1em;color:#a8721a;pointer-events:none;overflow:visible}
+.form .cn.tl{left:.8em;top:.8em}.form .cn.tr{right:.8em;top:.8em;transform:scaleX(-1)}.form .cn.bl{left:.8em;bottom:.8em;transform:scaleY(-1)}.form .cn.br{right:.8em;bottom:.8em;transform:scale(-1,-1)}
+.cardhead{display:flex;align-items:center;justify-content:center;gap:.7em;margin:-.1em 0 .1em;text-align:center;line-height:1.1}
+.cardhead svg{width:2.3em;height:2.3em;flex:none;filter:drop-shadow(0 .12em .15em rgba(60,35,10,.4))}
+.cardhead b{display:block;font-family:'Cinzel','Cinzel Decorative',Georgia,serif;font-weight:800;font-size:1.22em;letter-spacing:.08em;color:#3b2a12}
+.cardhead small{display:block;font-family:'Noto Serif TC',serif;font-weight:700;font-size:.9em;letter-spacing:.2em;color:var(--brown-2)}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+.form label:not(.dopt){display:grid;gap:.3em;font-size:.92em;font-weight:600;color:var(--brown);font-family:'Noto Serif TC','Fredoka',serif;letter-spacing:.03em}
+.form input[type=text],.form input:not([type]){font:inherit;font-family:var(--font-body);font-weight:500;font-size:max(16px,1.1em);padding:.5em .75em;border-radius:.3em;border:.11em solid #b98a35;background:#fffaf0;color:#2b1e0e;width:100%;min-width:0;box-shadow:inset 0 .1em .3em rgba(120,80,20,.22),0 0 0 .1em rgba(255,236,170,.7);transition:box-shadow .2s,border-color .2s}
+.form input::placeholder{color:#a69673}
+.form input:focus{border-color:#8a5a1c;outline:none;box-shadow:inset 0 .1em .3em rgba(120,80,20,.2),0 0 0 .16em #f4d57a,0 0 .9em .2em rgba(255,214,110,.6)}
+.form .err{min-height:1.2em;color:#a3122b;font-weight:700;font-size:.9em;line-height:1.3}
+.form .small{color:var(--brown-2);font-size:.8em;text-align:center}
+.form .btnrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8em}
+.form #contRow{grid-template-columns:1fr}
+
+/* ---- 難度:三顆寶石 ---- */
+.diff{border:0;margin:.1em 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em;min-width:0}
+.diff legend{padding:0 0 .35em;font-family:'Noto Serif TC','Fredoka',serif;font-weight:700;font-size:.95em;color:var(--brown)}
+.dopt{--c1:#2fc58a;--c2:#0d7a52;--c3:#064a33;--lip:#033324;position:relative;display:flex;flex-direction:column;gap:.15em;align-items:center;justify-content:center;text-align:center;padding:.65em .3em .6em;min-width:0;cursor:pointer;color:#fff;
+  border:.15em solid transparent;border-radius:.45em;
+  background:linear-gradient(120deg,rgba(255,255,255,.26) 0 22%,rgba(255,255,255,0) 22% 100%) padding-box,linear-gradient(180deg,rgba(255,255,255,.16) 0 46%,rgba(0,0,0,.14) 46% 100%) padding-box,radial-gradient(120% 150% at 30% 0,var(--c1),var(--c2) 55%,var(--c3)) padding-box,var(--goldln) border-box;
+  box-shadow:0 .22em 0 var(--lip),0 .5em .9em rgba(5,4,30,.4),inset 0 0 0 .1em rgba(255,236,170,.55);filter:saturate(.72) brightness(.82);
+  transition:transform .16s,filter .2s,box-shadow .25s}
+.dopt[data-d=normal]{--c1:#5a82f0;--c2:#2b4fc0;--c3:#16307a;--lip:#0c1a4a}
+.dopt[data-d=hard]{--c1:#f0485e;--c2:#b0142c;--c3:#62091b;--lip:#400410}
+.dopt:hover{transform:translateY(-.18em);filter:saturate(.95) brightness(.97)}
+.dopt:active{transform:translateY(.12em);box-shadow:0 .04em 0 var(--lip),0 .2em .4em rgba(5,4,30,.4),inset 0 0 0 .1em rgba(255,236,170,.55)}
+.dopt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.dopt .dn{font-family:'Cinzel','Fredoka',serif;font-weight:800;font-size:1.12em;line-height:1.1;letter-spacing:.04em;text-shadow:0 .1em 0 rgba(0,0,0,.45)}
+.dopt .dn small{display:block;font-family:'Noto Serif TC',serif;font-size:.78em;font-weight:700;letter-spacing:.15em;opacity:.95}
+.dopt .dd{font-size:.7em;line-height:1.3;opacity:.92;text-shadow:0 .08em 0 rgba(0,0,0,.4)}
+.dopt.on{filter:none;transform:translateY(-.1em);box-shadow:0 .22em 0 var(--lip),0 0 0 .14em #ffe9a0,0 0 1.2em .3em rgba(255,214,110,.75),inset 0 0 0 .1em rgba(255,244,200,.95)}
+.dopt.on::after{content:"";position:absolute;right:-.5em;top:-.6em;width:1.5em;height:1.5em;border-radius:50%;box-shadow:0 .1em .25em rgba(0,0,0,.5);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.500 12.500l4.200 4.200 8.800-9.400' fill='none' stroke='%23173f2b' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat,linear-gradient(135deg,#fff2b0,#e8b53e 60%,#b9780f);border:.1em solid #fff7d8}
+.dopt:focus-within{outline:3px solid #fff;outline-offset:3px}
+
+/* ---- 按鈕 ---- */
+#start .btn{border-radius:.45em;font-weight:700;letter-spacing:.04em;line-height:1.15;min-height:3em;padding:.6em 1em;text-align:center;text-wrap:balance;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s,filter .18s,box-shadow .25s}
+#start .btn.gold{position:relative;font-family:'Cinzel','Noto Serif TC',serif;font-weight:800;font-size:1.22em;color:#fff4dc;border:.16em solid transparent;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 0 40%,rgba(255,255,255,.14) 40% 48%,rgba(255,255,255,0) 48% 100%) padding-box,linear-gradient(180deg,rgba(255,255,255,.17) 0 46%,rgba(0,0,0,.15) 46% 100%) padding-box,radial-gradient(120% 170% at 50% 15%,#c3262d 0,#8e1420 55%,#570a13 100%) padding-box,var(--goldln) border-box;
+  box-shadow:0 .24em 0 #3b0710,0 .6em 1em rgba(60,5,10,.5),0 0 .6em rgba(255,190,90,.25),inset 0 0 0 .1em #4a0a12,inset 0 0 0 .19em rgba(255,226,140,.8);text-shadow:0 .1em 0 rgba(70,5,10,.75);
+  animation:breatheBtn 3.8s ease-in-out infinite}
+#start .btn.gold::before,#start .btn.gold::after{content:"";position:absolute;top:50%;width:.8em;height:.8em;translate:-50% -50%;rotate:45deg;border:.1em solid #6d160f;background:linear-gradient(135deg,#fff0a8,#d9a22d 55%,#9a6a1c);box-shadow:0 .06em .12em rgba(0,0,0,.4)}
+#start .btn.gold::before{left:0}#start .btn.gold::after{left:100%}
+#start .btn.gold:hover{transform:translateY(-.14em);filter:brightness(1.1);animation-play-state:paused;box-shadow:0 .34em 0 #3b0710,0 .8em 1.2em rgba(60,5,10,.5),0 0 1.4em .1em rgba(255,190,90,.65),inset 0 0 0 .1em #4a0a12,inset 0 0 0 .19em rgba(255,236,160,.95)}
+#start .btn.gold:active{transform:translateY(.18em) scale(.985);animation:none;box-shadow:0 .04em 0 #3b0710,0 .2em .4em rgba(60,5,10,.5),0 0 .8em rgba(255,190,90,.4),inset 0 0 0 .1em #4a0a12,inset 0 0 0 .19em rgba(255,226,140,.8)}
+#start .btn.ghost,#start #btnContinue{position:relative;font-family:'Noto Serif TC','Fredoka',serif;font-size:1em;color:#3b2a12;border:.14em solid transparent;
+  background:var(--grain) padding-box,linear-gradient(180deg,#fff7de,#f1dca8 60%,#e3c987) padding-box,linear-gradient(135deg,#e6c06a,#8a5a1c 40%,#f1d48f 66%,#8a5a1c) border-box;
+  box-shadow:0 .22em 0 #8a5f27,0 .5em .9em rgba(40,25,8,.35),inset 0 0 0 .08em rgba(255,247,222,.9)}
+#start .btn.ghost:hover,#start #btnContinue:hover{transform:translateY(-.14em);filter:brightness(1.05);box-shadow:0 .32em 0 #8a5f27,0 .7em 1.1em rgba(40,25,8,.35),0 0 1.1em rgba(255,224,130,.55),inset 0 0 0 .08em rgba(255,247,222,.9)}
+#start .btn.ghost:active,#start #btnContinue:active{transform:translateY(.16em) scale(.985);box-shadow:0 .04em 0 #8a5f27,0 .15em .3em rgba(40,25,8,.35),inset 0 0 0 .08em rgba(255,247,222,.9)}
+#start #btnContinue{color:#fff4dc;background:var(--grain) padding-box,radial-gradient(120% 170% at 50% 15%,#6a49c4,#43298c 60%,#2a1a66) padding-box,var(--goldln) border-box;box-shadow:0 .22em 0 #1c1050,0 .5em .9em rgba(10,6,50,.45),inset 0 0 0 .1em #241466,inset 0 0 0 .19em rgba(255,226,140,.7);text-shadow:0 .1em 0 rgba(10,6,50,.7)}
+/* 回首頁:與平台首頁一致的金色復古按鈕 */
+#btnHome2{display:inline-flex;align-items:center;gap:.5em;height:auto;padding:.5em 1em;font-family:'Noto Serif TC','Fredoka',serif;font-weight:700;font-size:clamp(14px,1.15cqw,19px);letter-spacing:.08em;color:#4a3520;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  border:.15em solid transparent;border-radius:.45em;background:var(--grain,none) padding-box,linear-gradient(180deg,#fff7de,#f1dca8 60%,#e3c987) padding-box,linear-gradient(135deg,#e6c06a,#8a5a1c 40%,#f1d48f 66%,#8a5a1c) border-box;
+  box-shadow:0 .24em 0 #8a5f27,0 .6em 1em rgba(20,10,40,.45),inset 0 0 0 .08em rgba(255,247,222,.9);transition:transform .16s,filter .16s,box-shadow .2s}
+#btnHome2 .lbl{display:inline!important}
+#btnHome2 .ic{width:1.3em;height:1.3em;color:#4a3520}
+#btnHome2:hover{transform:translateY(-.14em) scale(1.03);filter:brightness(1.05);background:var(--grain,none) padding-box,linear-gradient(180deg,#fff7de,#f1dca8 60%,#e3c987) padding-box,linear-gradient(135deg,#e6c06a,#8a5a1c 40%,#f1d48f 66%,#8a5a1c) border-box;color:#4a3520;box-shadow:0 .34em 0 #8a5f27,0 .8em 1.2em rgba(20,10,40,.45),0 0 1.2em rgba(255,224,130,.6),inset 0 0 0 .08em rgba(255,247,222,.9)}
+#btnHome2:active{transform:translateY(.16em) scale(.985);box-shadow:0 .04em 0 #8a5f27,0 .15em .3em rgba(20,10,40,.4)}
+@keyframes cardIn{from{opacity:0;transform:translateY(1.4em) scale(.985)}to{opacity:1;transform:none}}
+@keyframes breatheBtn{0%,100%{box-shadow:0 .24em 0 #3b0710,0 .6em 1em rgba(60,5,10,.5),0 0 .5em rgba(255,190,90,.2),inset 0 0 0 .1em #4a0a12,inset 0 0 0 .19em rgba(255,226,140,.8)}50%{box-shadow:0 .24em 0 #3b0710,0 .6em 1em rgba(60,5,10,.5),0 0 1.5em .15em rgba(255,190,90,.6),inset 0 0 0 .1em #4a0a12,inset 0 0 0 .19em rgba(255,236,160,.95)}}
+
+/* =================== 直式裝置:上方插畫、下方標題與資料卡 =================== */
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+  #start{display:flex;flex-direction:column;align-items:stretch;aspect-ratio:auto;overflow:hidden;background:#0a0e2e}
+  .bgfill{display:block;position:absolute;inset:-5%;z-index:0;background:url("./assets/images/magic-castle-night.webp") 30% 50%/cover no-repeat;filter:blur(18px) saturate(1.05) brightness(.8);transform:translateZ(0)}
+  .bgcustom{position:absolute;inset:0;z-index:0;background:var(--bgm,none) center top/cover no-repeat}
+  #start.has-custom .bgcustom{display:block}
+  #start.has-custom .bgfill,#start.has-custom .castle{display:none}
+  #start.has-custom.is-phone{aspect-ratio:9/16}
+  #start.has-custom:not(.is-phone){aspect-ratio:3/4}
+  #start.has-custom .hero{margin-top:auto}
+  .castle{position:relative;inset:auto;order:0;z-index:1;width:100%;aspect-ratio:4/3;flex:none;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%)}
+  .castle::after{display:none}
+  .castle .art{object-position:0% 50%}
+  .hero{order:1;grid-column:auto;width:100%;max-width:600px;margin:-5cqw auto 0;font-size:clamp(14px,3.4cqw,20px);gap:clamp(10px,3cqw,18px);padding:0 max(16px,env(safe-area-inset-left,0px)) clamp(24px,6cqw,44px) max(16px,env(safe-area-inset-right,0px))}
+  .title{font-size:calc(clamp(28px,8.6cqw,60px)*var(--fit,1))}
+  .titlezh{font-size:clamp(20px,6cqw,38px)}
+  .form{padding:1.4em 1.2em 1.1em}
+  .form .cn{width:1.8em;height:1.8em}
+  #btnHome2{font-size:clamp(14px,3.6cqw,18px)}
+  #app:has(#start:not([hidden])) .homebar{top:max(10px,env(safe-area-inset-top,0px))}
+}
+@media (max-width:520px){
+  .form .row{grid-template-columns:1fr 1fr}
+  .form .btnrow{grid-template-columns:1fr}
+  .dopt .dd{display:none}
+  .dopt{padding:.7em .2em .65em}
+}
+@media (prefers-reduced-motion:reduce){.startp,#startFx{display:none}.form,#start .btn.gold{animation:none}}
 </style>
 <!--BODY-->
 <div id="app">
@@ -279,11 +398,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <main style="display:flex;flex-direction:column;flex:1;gap:10px">
     <section id="start" class="startwrap">
-      <div class="castle" id="castleBox"><div id="castleArt"></div><div id="startParticles" class="startp"></div></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <linearGradient id="mcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".55" stop-color="#e8b53e"/><stop offset="1" stop-color="#a8721a"/></linearGradient>
+        <g id="mcCorner" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 23V11C2 6 6 2 11 2h12" stroke-width="1.7"/><path d="M6 23V13c0-4 3-7 7-7h10" stroke-width=".9" opacity=".7"/><path d="M10.500 10.500c0-2.600 3.400-2.600 3.400 0s-3.600 3.200-4.600.600" stroke-width="1.300"/><circle cx="2.600" cy="2.600" r="1.500" fill="currentColor" stroke="none"/></g>
+      </defs></svg>
+      <div class="bgfill" aria-hidden="true"></div>
+      <div class="bgcustom" aria-hidden="true"></div>
+      <div class="castle" id="castleBox">
+        <div id="castleArt"><picture><source srcset="./assets/images/magic-castle-night.webp" type="image/webp"><img class="art" id="castleImg" src="./assets/images/magic-castle-night.png" width="1672" height="941" alt="" decoding="async" fetchpriority="high"></picture></div>
+        <div class="scrim" aria-hidden="true"></div>
+        <div id="startParticles" class="startp"></div>
+      </div>
+      <canvas id="startFx" aria-hidden="true"></canvas>
       <div class="hero">
-        <h1 class="title">Escape from the Magic Castle</h1>
-        <p class="titlezh">逃離魔法城堡 · 英語密室逃脫</p>
+        <h1 class="title"><span class="t1">Escape from the</span> <span class="t2">Magic Castle</span></h1>
+        <p class="titlezh"><span>逃離魔法城堡</span> <small>英語密室逃脫</small></p>
         <form class="form" id="nameForm" autocomplete="off">
+          <svg class="cn tl" viewBox="0 0 24 24" aria-hidden="true"><use href="#mcCorner"/></svg><svg class="cn tr" viewBox="0 0 24 24" aria-hidden="true"><use href="#mcCorner"/></svg><svg class="cn bl" viewBox="0 0 24 24" aria-hidden="true"><use href="#mcCorner"/></svg><svg class="cn br" viewBox="0 0 24 24" aria-hidden="true"><use href="#mcCorner"/></svg>
+          <div class="cardhead">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.500" fill="url(#mcGold)" stroke="#6d4a10" stroke-width="1.200"/><circle cx="32" cy="32" r="25.500" fill="#1b1550" stroke="#fff0a8" stroke-width="1.200"/><path d="M32 11l1.100 3.200h3.300l-2.700 2 1 3.200-2.700-1.900-2.700 1.900 1-3.200-2.700-2h3.300z" fill="#ffe27a"/><g fill="#ffe9a8"><path d="M16 46V31l3-2.500V24l2 1.600L23 24v4.500l3 2.500v3h3.500V28l2.500-2 2.500 2v6H38v-3l3-2.500V24l2 1.600L45 24v4.500l3 2.500v15z"/><path d="M29.500 46v-6.500a2.500 2.500 0 0 1 5 0V46z" fill="#1b1550"/></g></svg>
+            <div><b>Adventurer Card</b><small>冒險者登記卡</small></div>
+          </div>
           <div class="row">
             <label for="inCls">Class 班級<input id="inCls" maxlength="8" placeholder="5-2" inputmode="text"></label>
             <label for="inSeat">Seat No. 座號<input id="inSeat" maxlength="3" placeholder="12" inputmode="numeric"></label>
@@ -315,6 +450,10 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="badge" id="progBadge"></div>
         <div id="toast" hidden></div>
         <div id="flash"></div>
+      </div>
+      <div id="roomnav" role="group" aria-label="Look around the room 左右看看房間">
+        <button type="button" class="tool" id="roomL" aria-label="Look left 往左看">‹ Left 左</button>
+        <button type="button" class="tool" id="roomR" aria-label="Look right 往右看">Right 右 ›</button>
       </div>
       <div id="bagbar">
         <div class="bagl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4z"/></svg>Bag 背包</div>
@@ -439,23 +578,58 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:620px){#bagslots{order:3;flex:1 1 100%}.bagl{margin-right:auto}.cluebub{max-width:92%}.slotb{width:52px;height:52px}.slotb svg{width:32px;height:32px}.bagbtns .tool .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){.lens,.cluebub{animation-duration:.01ms!important}}
 
+/* ===== 第 1 關:月光魔法臥室(所有規則都限定在 .r1 內,不影響其他關卡) ===== */
+.r1room{transform:translate(calc(var(--px) * -12px),calc(var(--py) * -6px)) scale(1.02)}
+.r1 .r1hit{fill:transparent;pointer-events:all}
+.r1 .hot .r1art,.r1 .hot>circle,.r1 .hot>ellipse{pointer-events:none}
+/* 正式插畫載入成功後,隱藏同一格的原型圖 */
+.r1 .r1slot.ok>.r1proto,.r1 .r1slot:not(.ok)>.r1img{display:none}
+.r1.bgok .r1inbg,.r1.bgok .r1protobeam{display:none}   /* 插畫裡已經畫好月光 */
+.r1 .r1spot{opacity:0;transition:opacity .2s}
+.r1 .hot:hover .r1spot,.r1 .hot:focus-visible .r1spot{opacity:.38}
+/* 只動 transform / opacity,平板與手機比較省電 */
+.r1 .r1halo{animation:r1halo 3.6s ease-in-out infinite}
+.r1 .hot.done .r1halo{display:none}
+.r1 .hot.done{opacity:.86}
+.r1 .r1flame{transform-box:fill-box;transform-origin:50% 100%;animation:r1flame 1.3s ease-in-out infinite alternate}
+.r1 .r1glow{animation:r1glow 2.7s ease-in-out infinite alternate}
+.r1 .r1curtain{transform-box:fill-box;transform-origin:50% 0;animation:r1sway 7s ease-in-out infinite alternate}
+.r1 .r1curtain.b{animation-duration:8.2s;animation-direction:alternate-reverse}
+.r1 .r1beam{animation:r1beam 6s ease-in-out infinite alternate}
+.r1 .r1mote{fill:#f4f1ff;opacity:0;animation:r1mote 9s linear infinite}
+.r1 .hot .r1art{transform-box:fill-box;transform-origin:50% 85%}
+.r1 .hot.tapped .r1art{animation:r1tap .42s ease-out}
+.r1 .r1ripple{fill:none;stroke:#ffe9a0;stroke-width:6;transform-box:fill-box;transform-origin:center;pointer-events:none;animation:r1ripple .6s ease-out forwards}
+@keyframes r1halo{0%,100%{opacity:.28}50%{opacity:.62}}
+@keyframes r1flame{0%{transform:scale(1,.94) skewX(-3deg)}45%{transform:scale(.94,1.08) skewX(2deg)}100%{transform:scale(1.03,.98) skewX(4deg)}}
+@keyframes r1glow{from{opacity:.72}to{opacity:1}}
+@keyframes r1sway{from{transform:skewX(-1.2deg)}to{transform:skewX(1.4deg) scaleX(1.02)}}
+@keyframes r1beam{from{opacity:.65}to{opacity:1}}
+@keyframes r1mote{0%{opacity:0;transform:translate(0,30px)}25%,70%{opacity:.75}100%{opacity:0;transform:translate(26px,-90px)}}
+@keyframes r1tap{35%{transform:scale(1.09)}70%{transform:scale(.97)}}
+@keyframes r1ripple{from{transform:scale(.35);opacity:1}to{transform:scale(1.15);opacity:0}}
+/* 第 1 關手機版:房間放大,左右滑動看完整間房;進度標籤移到舞台下方,不遮住掛畫 */
+#roomnav{display:none}
+@media (max-width:620px) and (orientation:portrait){
+  #game.room1 #stage{width:100%;aspect-ratio:auto;height:clamp(316px,calc(100dvh - 530px),380px);min-height:56.25vw}
+  #game.room1 #scene{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  #game.room1 #scene::-webkit-scrollbar{display:none}
+  #game.room1 #scene>svg{width:auto;height:100%;aspect-ratio:16/9;max-width:none}
+  #game.room1 #roomnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #game.room1 #roomnav .tool{min-height:44px;min-width:96px;justify-content:center}
+  #game.room1 #roomnav .tool:disabled{opacity:.35;cursor:default}
+  #game.room1 #roomnav .tool.nudge{animation:glowpulse 1.4s 4}
+  #game.room1 #roomnav .badge{position:static;font-size:1rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #game.room1 #stage{width:min(100%,calc((100dvh - 20px) * 16 / 9))}
+}
+@media (prefers-reduced-motion:reduce){.r1 .r1mote,.r1 .r1ripple{display:none}.r1 .r1halo{opacity:.45}}
+
 /* ---- 難度選擇器 ---- */
-.diff{border:0;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-width:0}
-.diff legend{padding:0 0 4px;font-weight:700;font-size:.95rem;color:var(--gold)}
-.dopt{position:relative;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;padding:9px 6px 8px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);cursor:pointer;min-width:0;transition:transform .12s,border-color .12s,background .12s}
-.dopt:hover{transform:translateY(-2px)}
-.dopt input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.dopt .dn{font-family:var(--font-display);font-weight:700;font-size:1.15rem;line-height:1.1}
-.dopt .dn small{display:block;font-size:.78rem;font-weight:500;opacity:.8}
-.dopt .dd{font-size:.72rem;opacity:.85;line-height:1.3}
-.dopt[data-d=easy].on{border-color:#5fe3a1;background:rgba(95,227,161,.2)}
-.dopt[data-d=normal].on{border-color:#ffd25e;background:rgba(255,210,94,.2)}
-.dopt[data-d=hard].on{border-color:#ff7d99;background:rgba(255,125,153,.22)}
-.dopt:focus-within{outline:3px solid #fff;outline-offset:2px}
 .slot.lock{opacity:.75;background:#e6dcff;border-style:solid}
 .dtag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:700;margin-left:6px;color:#1a1040}
 .dtag.easy{background:#5fe3a1}.dtag.normal{background:#ffd25e}.dtag.hard{background:#ff7d99}
-@media(max-width:520px){.dopt .dd{display:none}.dopt{padding:8px 4px}}
 </style>
 <script>
 'use strict';
@@ -491,7 +665,7 @@ const DATA = {
 
   // ③ 每個房間的資料:名稱、故事、目標、干擾物件的英文提示
   levels: {
-    1: { name: 'The Mysterious Bedroom', zh: '神祕臥室',
+    1: { name: 'The Enchanted Bedroom', zh: '月光魔法臥室',
          story: { en: 'The castle clock rings. Something is hiding in this bedroom!', zh: '城堡的鐘響了。這間臥室裡藏著東西!' },
          goal:  { en: 'Find 5 hidden objects. Explore the room and make the golden key!', zh: '找出 5 個隱藏物件,探索房間並做出金鑰匙!' },
          tips: {
@@ -843,35 +1017,132 @@ const wrapScene = (inner) => {
   return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Room scene">${DEFS}<g id="sceneRoot"><g class="layer bg">${bg}</g><g class="layer mid">${mid}<g id="fxLayer"></g></g><g class="layer fg" pointer-events="none">${fg}</g></g><rect width="1600" height="900" fill="url(#gVig)" pointer-events="none"/></svg>`;
 };
 
-/* ---------- 第 1 關:神祕臥室 ---------- */
+/* ---------- 第 1 關:月光魔法臥室 ----------
+ * 分層順序(後面的蓋在前面上):背景圖 → 窗簾 → 物件 → 月光與微粒。
+ * 背景與物件放在同一個 <g class="layer r1room">,一起縮放、一起視差移動,所以點擊區不會跟圖片錯開。
+ * 座標一律用 1600×900 的舞台單位:
+ *   box = 圖片放置範圍 [x, y, 寬, 高]    hit = 點擊範圍 [x, y, 寬, 高](彼此不重疊)
+ *   face = 鐘面圓心與半徑 [x, y, r],指針與刻度由程式畫在插畫的空白鐘面上
+ *   img = 圖檔名稱(放在 assets/images/bedroom/)。null 表示還沒有正式插畫,先顯示程式畫的版面原型。
+ * 補上其他插畫時,只要填 img,並視需要微調 box / hit,不必改下面的程式。素材規格見 ART-LEVEL1.md。 */
+const ROOM1_DIR = 'assets/images/bedroom/';
+const ROOM1 = {
+  bg:         { img: 'background.webp', box: [0, 0, 1600, 900] },
+  curtainL:   { img: 'curtain-left.webp', box: [560, 52, 122, 412] },
+  curtainR:   { img: 'curtain-right.webp', box: [830, 52, 122, 414] },
+  sconce:     { img: 'sconce.webp', box: [59, 224, 62, 130], at: [[90.7, 228], [985.7, 219]] },   // at = 燭芯位置
+  candle:     { img: 'candle.webp', box: [1188, 482, 52, 81], at: [[1215.4, 485]] },
+  p_clock:    { img: 'wall-clock.webp', box: [173, 138, 154, 175], face: [249.6, 235.5, 60], hit: [150, 138, 200, 215] },
+  t3:         { img: 'towel.webp', box: [392, 198, 151, 190], hit: [370, 190, 200, 212] },
+  d_window:   { hit: [640, 60, 230, 268] },
+  d_painting: { hit: [1000, 52, 190, 132] },
+  d_teddy:    { hit: [325, 425, 160, 175] },
+  t0:         { img: 'alarm-clock.webp', box: [649, 366, 121, 165], face: [709.2, 463.2, 50], hit: [610, 330, 200, 199] },
+  p_drawer:   { img: 'drawer-front.webp', box: [635, 553, 151, 68], hit: [610, 530, 200, 184] },
+  t2:         { img: 'lunch-box.webp', box: [1020, 229, 142, 128], hit: [1016, 188, 180, 199] },
+  d_books:    { hit: [1200, 215, 180, 172] },
+  t4:         { img: 'notebook.webp', box: [1018, 440, 126, 123], hit: [980, 390, 205, 199] },
+  d_plant:    { hit: [1234, 400, 152, 180] },
+  door:       { img: 'door-panel.webp', box: [1420, 284, 138, 388], frame: 'door-frame.webp', frameBox: [1396, 232, 186, 440], lock: 'padlock.webp', lockBox: [1455, 440, 68, 98], hit: [1388, 232, 206, 440] },
+  p_rug_item: { box: [774, 762, 92, 92], hit: [720, 716, 200, 180] },
+  p_rug:      { img: 'rug.webp', box: [470, 726, 540, 161], hit: [470, 716, 540, 180] },
+  d_slippers: { img: 'slippers.webp', box: [305, 793, 140, 82],  hit: [285, 762, 180, 130] },
+  t1:         { img: 'school-bag.webp', box: [1039, 706, 153, 182], hit: [1015, 690, 200, 199] }
+};
+const room1Ready = {};   // 已載入成功的圖檔,重新進入房間時直接使用
+const r1img = (f, [x, y, w, h], fit = 'xMidYMid meet') => f ? `<image class="r1img" data-src="${f}" ${room1Ready[f] ? `href="${ROOM1_DIR + f}"` : ''} x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit}"/>` : '';
+// 有正式插畫就用插畫,尚未提供或載入失敗則保留原型圖
+const r1art = (f, box, proto, fit) => `<g class="r1slot${f && room1Ready[f] ? ' ok' : ''}"><g class="r1proto">${proto}</g>${r1img(f, box, fit)}</g>`;
+const r1hit = (id) => { const [x, y, w, h] = ROOM1[id].hit; return `<rect class="r1hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="24"/>`; };
+// 畫在背景裡的物件:用透明框標示範圍,滑過或用鍵盤選到時亮起柔光
+const r1area = (id) => { const [x, y, w, h] = ROOM1[id].hit; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`; };
+const r1spot = (id) => { const [x, y, w, h] = ROOM1[id].hit; return `<ellipse class="r1spot" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .62}" ry="${h * .62}" fill="url(#gGlow)"/>`; };
+const r1hot = (cls, id, label, art, under = '', attrs = '') => `<g class="hot ${cls}" data-spot="${id}" ${attrs} tabindex="0" role="button" aria-label="${label}">${r1hit(id)}${under}<g class="r1art">${art}</g></g>`;
+// 只取刻度與指針:去掉 clockFace 開頭的兩個底圓,疊在鐘面上
+const r1hands = (x, y, r, h) => clockFace(x, y, r, h).replace(/^(<circle[^>]*\/>){2}/, '');
+function applyRoom1Art() {
+  document.querySelectorAll('#scene .r1img:not([href])').forEach(n => {
+    const f = n.dataset.src, im = new Image();
+    im.onload = () => { room1Ready[f] = true; n.setAttribute('href', ROOM1_DIR + f); n.parentNode.classList.add('ok'); if (f === ROOM1.bg.img) n.closest('.r1').classList.add('bgok'); };
+    im.src = ROOM1_DIR + f;
+  });
+}
+// 首頁載入完後先在背景抓好第 1 關插畫,進房間時不會先閃過原型
+addEventListener('load', () => setTimeout(() => Object.values(ROOM1).flatMap(o => [o.img, o.frame, o.lock]).filter(Boolean).forEach(f => { const im = new Image(); im.onload = () => { room1Ready[f] = true; }; im.src = ROOM1_DIR + f; }), 400));
+const r1flame = ([x, y], i) => `<g pointer-events="none"><circle cx="${x}" cy="${y - 14}" r="120" fill="url(#r1Warm)" class="r1glow" style="animation-delay:-${i * .9}s"/><g class="r1flame" style="animation-delay:-${i * .37}s"><path d="M${x} ${y - 34}C${x + 13} ${y - 16} ${x + 10} ${y - 2} ${x} ${y}C${x - 10} ${y - 2} ${x - 13} ${y - 16} ${x} ${y - 34}Z" fill="#ffab3d"/><path d="M${x} ${y - 22}C${x + 6} ${y - 12} ${x + 5} ${y - 4} ${x} ${y - 2}C${x - 5} ${y - 4} ${x - 6} ${y - 12} ${x} ${y - 22}Z" fill="#fff6c4"/></g></g>`;
+const R1DEFS = `<defs>
+<linearGradient id="r1Wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a4c"/><stop offset="1" stop-color="#343483"/></linearGradient>
+<linearGradient id="r1Floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4330"/><stop offset="1" stop-color="#2c1a2b"/></linearGradient>
+<linearGradient id="r1Wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86d3f"/><stop offset="1" stop-color="#643a28"/></linearGradient>
+<linearGradient id="r1WoodD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b4a30"/><stop offset="1" stop-color="#432523"/></linearGradient>
+<linearGradient id="r1Velvet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#42267c"/><stop offset=".3" stop-color="#7a4fbd"/><stop offset=".5" stop-color="#4a2b88"/><stop offset=".75" stop-color="#7d54c0"/><stop offset="1" stop-color="#3a2170"/></linearGradient>
+<linearGradient id="r1Duvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5563c4"/><stop offset="1" stop-color="#232a72"/></linearGradient>
+<linearGradient id="r1Beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity="0"/><stop offset=".35" stop-color="#cfe0ff" stop-opacity=".09"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="r1Rod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset=".5" stop-color="#d1932f"/><stop offset="1" stop-color="#7c4a18"/></linearGradient>
+<radialGradient id="r1Warm"><stop offset="0" stop-color="#ffc56a" stop-opacity=".62"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+<pattern id="r1Damask" width="120" height="140" patternUnits="userSpaceOnUse"><path d="M60 22C78 44 84 58 60 84C36 58 42 44 60 22ZM60 84V112M60 98C74 88 84 94 82 106M60 98C46 88 36 94 38 106" fill="none" stroke="#8f8fe0" stroke-width="3" opacity=".2"/></pattern>
+</defs>`;
+// 版面原型的背景:家具位置就是正式背景插畫要對齊的位置
+function room1Backdrop() {
+  const star = (x, y, s) => `<path d="M${x} ${y - s}L${x + s * .28} ${y - s * .32}L${x + s} ${y - s * .3}L${x + s * .42} ${y + s * .14}L${x + s * .62} ${y + s * .84}L${x} ${y + s * .42}L${x - s * .62} ${y + s * .84}L${x - s * .42} ${y + s * .14}L${x - s} ${y - s * .3}L${x - s * .28} ${y - s * .32}Z" fill="url(#gGold)"/>`;
+  const garland = [[130, 40, 13], [420, 58, 11], [530, 30, 13], [985, 34, 11], [1230, 60, 13], [1330, 34, 10]].map(([x, y, s]) => `<path d="M${x} 0V${y - s}" stroke="#c99b45" stroke-width="2"/>${star(x, y, s)}`).join('');
+  const planks = [70, 330, 560, 800, 1040, 1270, 1530].map(x => `<path d="M${x} 660L${800 + (x - 800) * 1.45} 900" stroke="#24131f" stroke-opacity=".5" stroke-width="3"/>`).join('');
+  return `<rect width="1600" height="900" fill="url(#r1Wall)"/><rect width="1600" height="600" fill="url(#r1Damask)"/>
+  <rect y="596" width="1600" height="64" fill="url(#r1WoodD)"/><rect y="590" width="1600" height="8" fill="#c99b45"/><rect y="652" width="1600" height="10" fill="#3a2020"/>
+  <rect y="660" width="1600" height="240" fill="url(#r1Floor)"/>${planks}<path d="M0 726H1600M0 806H1600" stroke="#24131f" stroke-opacity=".38" stroke-width="3"/>${garland}
+  <path d="${arch(612, 52, 286, 330)}" fill="url(#r1Wood)"/><path d="${arch(624, 64, 262, 318)}" fill="none" stroke="#e8bf62" stroke-width="5"/><path d="${arch(634, 74, 242, 298)}" fill="url(#gSky)"/>
+  <circle cx="780" cy="184" r="104" fill="url(#gGlow)" opacity=".55"/><circle cx="780" cy="184" r="52" fill="url(#gMoon)"/><circle cx="764" cy="170" r="9" fill="#f0d68c" opacity=".6"/><circle cx="796" cy="200" r="13" fill="#f0d68c" opacity=".5"/>
+  <path d="M640 372V330Q690 296 730 330T820 318T870 336V372Z" fill="#1c1d5e"/><path d="M668 330V292l12-20 12 20v38zM700 330V276l10-18 10 18v54z" fill="#2b2a78"/>
+  <path d="M755 74V372M634 262H876" stroke="#c08a3e" stroke-width="8"/><rect x="600" y="374" width="310" height="18" rx="6" fill="url(#r1Wood)"/>
+  <path d="M46 712V430Q46 380 84 372Q122 380 122 430V712Z" fill="url(#r1Wood)" stroke="#d8a94f" stroke-width="4"/>${star(84, 432, 20)}
+  <rect x="100" y="600" width="450" height="88" rx="10" fill="url(#r1Wood)"/><rect x="112" y="688" width="26" height="30" rx="6" fill="#4f2d22"/>
+  <path d="M120 612V560Q126 536 170 538H520Q552 542 552 580V640Q500 664 440 646T300 650T120 640Z" fill="url(#r1Duvet)"/><path d="M120 632Q210 662 300 642T440 638T552 632" fill="none" stroke="#e8bf62" stroke-width="6"/>
+  ${star(262, 590, 13)}${star(330, 616, 9)}${star(500, 588, 13)}<path d="M126 552Q120 500 178 498T268 512Q282 552 240 560T126 552Z" fill="#f4efff"/><path d="M146 530q40-18 96 0" stroke="#cfc6ee" stroke-width="5" fill="none"/>
+  <path d="M540 718V560Q540 526 562 522Q584 526 584 560V718Z" fill="url(#r1Wood)" stroke="#d8a94f" stroke-width="4"/>
+  <ellipse cx="710" cy="708" rx="112" ry="12" fill="#000" opacity=".28"/><rect x="620" y="538" width="180" height="160" rx="8" fill="url(#r1WoodD)"/><rect x="606" y="524" width="208" height="18" rx="7" fill="url(#r1Wood)" stroke="#d8a94f" stroke-width="3"/><path d="M640 640h140v40h-140z" fill="none" stroke="#c99b45" stroke-width="3" opacity=".55"/><path d="M624 698h20v14h-20zM776 698h20v14h-20z" fill="#4f2d22"/>
+  <rect x="986" y="352" width="400" height="18" rx="7" fill="url(#r1Wood)" stroke="#d8a94f" stroke-width="3"/><path d="M1010 370q6 32 34 34M1362 370q-6 32-34 34" stroke="#d8a94f" stroke-width="6" fill="none"/>
+  <rect x="980" y="558" width="400" height="20" rx="7" fill="url(#r1Wood)" stroke="#d8a94f" stroke-width="3"/><rect x="1000" y="578" width="360" height="52" fill="url(#r1WoodD)"/><path d="M1020 588h150v32h-150zM1190 588h150v32h-150z" fill="none" stroke="#c99b45" stroke-width="3" opacity=".6"/><path d="M1002 630h24l-6 84h-14zM1336 630h24l-4 84h-14z" fill="url(#r1Wood)"/>
+  <g transform="translate(1262 700)"><rect x="-34" y="-20" width="78" height="22" rx="4" fill="#3d3a9a" stroke="#d8a94f" stroke-width="3"/><rect x="-26" y="-44" width="66" height="24" rx="4" fill="#6b3f9e" stroke="#d8a94f" stroke-width="3"/></g>`;
+}
 function sceneBedroom() {
-  return wrapScene(`
-  <rect width="1600" height="900" fill="url(#gWall1)"/><rect width="1600" height="660" fill="url(#pStars)" opacity=".55"/>
-  <rect y="632" width="1600" height="28" fill="#3a2a7e"/><rect y="660" width="1600" height="240" fill="url(#gFloor)"/>
-  <path d="M0 730H1600M0 800H1600M0 860H1600M200 660L120 900M560 660L520 900M900 660V900M1240 660L1290 900M1500 660L1580 900" stroke="#00000026" stroke-width="3"/>
-  <g class="hot decoy" data-spot="d_window" tabindex="0" role="button" aria-label="Window">${windowArt(630, 110, 260, 340)}</g>
-  <path d="M588 92Q652 108 652 200Q652 340 626 470H588Z" fill="#7b3fa8"/><path d="M932 92Q868 108 868 200Q868 340 894 470H932Z" fill="#7b3fa8"/><rect x="566" y="84" width="388" height="12" rx="6" fill="url(#gGold)"/>
-  ${hot('decoy', 'd_painting', 'Painting', `<rect x="1030" y="140" width="190" height="140" rx="8" fill="url(#gGold)"/><rect x="1042" y="152" width="166" height="116" rx="4" fill="url(#gSky)"/><circle cx="1180" cy="186" r="14" fill="url(#gMoon)"/><path d="M1060 268V220h14v-14h14v14h14v-10h14v10h14v48z" fill="#4a2f86"/>`)}
-  ${clockProp(250, 200, 58, 7, 'p_clock', 'get up')}
-  <!--MID-->${rugProp('p_rug', 800, 808, 360, 62, '#6c3fb5', '#ffd25e', pickup('p_rug_item', 'keyHead', 1090, 812, null), -340)}
-  <rect x="58" y="380" width="44" height="300" rx="18" fill="#5b3fa8"/><rect x="58" y="604" width="528" height="66" rx="10" fill="#4b2f86"/>
-  <rect x="100" y="520" width="486" height="100" rx="34" fill="#7b5cd6"/><path d="M200 520v100M290 520v100M380 520v100M470 520v100" stroke="#ffd25e" stroke-width="7" opacity=".85"/>
-  <ellipse cx="172" cy="510" rx="76" ry="32" fill="#fff"/><ellipse cx="160" cy="504" rx="44" ry="14" fill="#efe8ff"/><rect x="566" y="560" width="26" height="110" rx="10" fill="#5b3fa8"/>
-  ${hot('decoy', 'd_teddy', 'Teddy bear', `<ellipse cx="430" cy="520" rx="40" ry="36" fill="#c08a5a"/><circle cx="430" cy="468" r="34" fill="#c08a5a"/><circle cx="402" cy="440" r="13" fill="#c08a5a"/><circle cx="458" cy="440" r="13" fill="#c08a5a"/><ellipse cx="430" cy="480" rx="16" ry="12" fill="#f0cfa0"/><circle cx="418" cy="462" r="4.5" fill="#2b1a3a"/><circle cx="442" cy="462" r="4.5" fill="#2b1a3a"/><ellipse cx="430" cy="474" rx="5" ry="3.5" fill="#3a2410"/><path d="M386 510q-22 4-26 26M474 510q22 4 26 26" stroke="#c08a5a" stroke-width="16" stroke-linecap="round" fill="none"/>`)}
-  <rect x="630" y="530" width="180" height="20" rx="8" fill="#7b5cd6"/><rect x="644" y="550" width="152" height="124" rx="8" fill="#5a3a9a"/>${drawerProp(662, 574, 116, 42, 'p_drawer', 'keyShaft', 40)}
-  ${hot('task', 't0', 'Alarm clock', `${glow(720, 480, 70, .7)}<circle cx="690" cy="432" r="17" fill="#ffd25e"/><circle cx="750" cy="432" r="17" fill="#ffd25e"/><path d="M696 520l-12 18M744 520l12 18" stroke="#b97708" stroke-width="7" stroke-linecap="round"/><g>${clockFace(720, 484, 48, 7)}</g>`)}
-  ${hot('task', 't1', 'School bag', `${glow(930, 770, 100, .5)}<path d="M890 712q40-34 80 0" fill="none" stroke="#b86a12" stroke-width="12" stroke-linecap="round"/><rect x="870" y="716" width="120" height="132" rx="28" fill="#ffb347" stroke="#b86a12" stroke-width="5"/><rect x="888" y="786" width="84" height="52" rx="14" fill="#ff8f3f" stroke="#b86a12" stroke-width="3"/><path d="M870 758h120" stroke="#b86a12" stroke-width="4"/><circle cx="930" cy="812" r="6" fill="#ffd25e"/><path d="M990 740l22 22-14 8" stroke="#ffd25e" stroke-width="5" fill="none"/>`)}
-  <rect x="1020" y="560" width="370" height="26" rx="8" fill="#5b3a8e"/><rect x="1044" y="586" width="22" height="98" fill="#4a2f7a"/><rect x="1344" y="586" width="22" height="98" fill="#4a2f7a"/><rect x="1080" y="586" width="170" height="56" rx="6" fill="#4a2f7a"/><circle cx="1165" cy="614" r="7" fill="#ffd25e"/>
-  ${hot('task', 't4', 'Notebook', `${glow(1115, 536, 80, .55)}<rect x="1068" y="520" width="112" height="40" rx="5" fill="#3aa6d8" stroke="#1f6e9a" stroke-width="3"/><rect x="1068" y="530" width="112" height="10" fill="#ffd25e"/><path d="M1190 548l50-24" stroke="#ffc83d" stroke-width="9" stroke-linecap="round"/><path d="M1240 524l12-6" stroke="#333" stroke-width="5" stroke-linecap="round"/>`)}
-  ${hot('decoy', 'd_plant', 'Plant', `<path d="M1290 560l8-50h52l8 50z" fill="#e0525e"/><ellipse cx="1324" cy="502" rx="40" ry="10" fill="#c0453a"/><path d="M1324 500C1290 460 1296 420 1324 410C1350 420 1360 460 1324 500zM1324 500C1290 480 1270 470 1264 440C1296 440 1316 470 1324 500zM1324 500C1360 480 1384 470 1388 442C1352 442 1332 470 1324 500z" fill="#5fe3a1"/>`)}
-  <rect x="1030" y="354" width="340" height="16" rx="6" fill="url(#gGold)"/><path d="M1060 370v26M1340 370v26" stroke="#e9a21f" stroke-width="6"/>
-  ${hot('task', 't2', 'Lunch box', `${glow(1150, 316, 90, .6)}<path d="M1120 300q30-24 60 0" fill="none" stroke="#c0457a" stroke-width="8" stroke-linecap="round"/><rect x="1086" y="296" width="130" height="58" rx="14" fill="#ff7ea8" stroke="#c0457a" stroke-width="4"/><rect x="1086" y="296" width="130" height="18" rx="9" fill="#ff9ec0"/><rect x="1142" y="312" width="18" height="14" rx="3" fill="#ffd25e"/>`)}
-  ${hot('decoy', 'd_books', 'Story books', `<rect x="1244" y="314" width="26" height="40" rx="3" fill="#5fb3ff"/><rect x="1272" y="304" width="26" height="50" rx="3" fill="#e0525e"/><rect x="1300" y="320" width="26" height="34" rx="3" fill="#ffd25e"/>`)}
-  <path d="M400 212v16" stroke="#e9a21f" stroke-width="6"/><circle cx="400" cy="208" r="9" fill="url(#gGold)"/>
-  ${hot('task', 't3', 'Towel', `${glow(400, 300, 90, .5)}<path d="M364 226h72l4 140q-40 18-80 0z" fill="#6fd1ff" stroke="#2a8fd0" stroke-width="4"/><path d="M360 266h80M362 306h78" stroke="#fff" stroke-width="10" opacity=".8"/><path d="M370 366v14M386 368v14M402 369v14M418 368v14M432 366v14" stroke="#2a8fd0" stroke-width="4"/>`)}
-  ${hot('decoy', 'd_slippers', 'Slippers', `<ellipse cx="690" cy="846" rx="34" ry="16" fill="#ff8fb2"/><ellipse cx="770" cy="856" rx="34" ry="16" fill="#ff8fb2"/><ellipse cx="690" cy="838" rx="22" ry="10" fill="#ffb7cf"/><ellipse cx="770" cy="848" rx="22" ry="10" fill="#ffb7cf"/>`)}
-  ${doorSpot(1405, 250, 165, 406)}
-  <!--FG-->${fgLeaf(0, 905, 1.15, false)}${fgLeaf(1600, 905, 1.05, true)}${spark(300, 120, 1, 0)}${spark(520, 300, .8, .9)}${spark(1000, 90, 1.1, 1.4)}${spark(1480, 150, .9, .5)}${spark(200, 560, .7, 2)}`);
+  queueMicrotask(applyRoom1Art);
+  const A = ROOM1, decoy = (id, label, art) => r1hot('decoy', id, label, A[id].img ? r1art(A[id].img, A[id].box, art) : `${r1area(id)}<g class="r1inbg">${art}</g>`, A[id].img ? '' : r1spot(id));
+  const obj = (id, label, art, halo, { shadow = '', over = '' } = {}) => { const [x, y, w, h] = A[id].box; return r1hot('task', id, label, r1art(A[id].img, A[id].box, art) + over, `${shadow}<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${halo}" fill="url(#gGlow)" class="r1halo"/>`); };
+  const contact = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="6" fill="#1a0d1c" opacity=".45"/>`;   // 物件與家具接觸處的陰影
+  const curtain = (k, flip) => { const [x, y, w, h] = A[k].box, d = `M${x} ${y}H${x + w}Q${x + w * .98} ${y + h * .42} ${x + w * .42} ${y + h * .62}Q${x + w * .72} ${y + h * .8} ${x + w * .6} ${y + h}H${x}Z`; return `<g class="r1curtain ${flip ? 'b' : ''}" pointer-events="none">${r1art(A[k].img, A[k].box, `<g ${flip ? `transform="translate(${2 * x + w} 0) scale(-1 1)"` : ''}><path d="${d}" fill="url(#r1Velvet)"/><path d="M${x} ${y + h * .6}H${x + w * .46}" stroke="#e8bf62" stroke-width="9" stroke-linecap="round"/><path d="M${x} ${y + h - 5}H${x + w * .6}" stroke="#e8bf62" stroke-width="7"/></g>`)}</g>`; };
+  const holder = (k, art) => { const [bx, by, w, h] = A[k].box, [ox, oy] = A[k].at[0]; return A[k].at.map(([x, y]) => { const dx = x - ox, dy = y - oy; return `<g pointer-events="none">${r1art(A[k].img, [bx + dx, by + dy, w, h], `<g transform="translate(${x} ${y})">${art}</g>`)}</g>`; }).join(''); };
+  const [ccx, ccy, cr] = A.p_clock.face;
+  const [acx, acy, ar] = A.t0.face;
+  const [rx, ry, rw, rh] = A.p_rug.box, rcx = rx + rw / 2, rcy = ry + rh / 2;
+  const [wx, wy, ww, wh] = A.p_drawer.box, [ix, iy, iw, ih] = A.p_rug_item.box;
+  const [dx, dy, dw, dh] = A.door.box, dcx = dx + dw / 2, dcy = dy + dh * .52;
+  const motes = Array.from({ length: 12 }, (_, i) => `<circle class="r1mote" cx="${330 + (i * 83) % 330}" cy="${230 + (i * 131) % 430}" r="${2.4 + i % 3 * 1.3}" style="animation-duration:${7 + i % 5 * 1.6}s;animation-delay:-${i * 1.3}s"/>`).join('');
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Room scene">${DEFS}${R1DEFS}<g id="sceneRoot" class="r1${room1Ready[A.bg.img] ? ' bgok' : ''}"><g class="layer r1room">
+  <g class="r1bg">${r1art(A.bg.img, A.bg.box, room1Backdrop(), 'xMidYMid slice')}</g>
+  ${decoy('d_window', 'Window', '')}
+  ${curtain('curtainL')}${curtain('curtainR', true)}<g pointer-events="none"><g fill="url(#r1Rod)" stroke="#5a3312" stroke-width="1.5"><rect x="548" y="47" width="416" height="13" rx="6"/>${[548, 964].map(x => `<circle cx="${x}" cy="53.5" r="12"/><circle cx="${x}" cy="53.5" r="6" fill="#ffe9a0"/>`).join('')}${[574, 600, 626, 652, 860, 886, 912, 938].map(x => `<rect x="${x - 4}" y="44" width="8" height="19" rx="4"/>`).join('')}</g></g>
+  ${decoy('d_painting', 'Painting', `<rect x="1008" y="60" width="174" height="118" rx="8" fill="url(#gGold)"/><rect x="1020" y="72" width="150" height="94" rx="4" fill="url(#gSky)"/><circle cx="1140" cy="98" r="13" fill="url(#gMoon)"/><path d="M1036 166v-34h12v-20l9-14 9 14v12h22v-30l11-16 11 16v30h14v42z" fill="#8a6bc4"/>`)}
+  ${holder('sconce', '<path d="M-9 0h18v44h-18z" fill="#fff1d2"/><path d="M-24 42h48l-10 16h-28z" fill="url(#gGold)"/><path d="M0 58Q0 88-18 86" stroke="#d8a02f" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-18" cy="84" r="8" fill="url(#gGold)"/>')}
+  ${r1hot('prop clockp', 'p_clock', 'Wall clock', r1art(A.p_clock.img, A.p_clock.box, `<circle cx="${ccx}" cy="${ccy}" r="${cr + 14}" fill="url(#r1Wood)" stroke="#e8bf62" stroke-width="6"/><circle cx="${ccx}" cy="${ccy}" r="${cr}" fill="#fffaf0"/><path d="M${ccx - 26} ${ccy - cr - 10}Q${ccx} ${ccy - cr - 38} ${ccx + 26} ${ccy - cr - 10}Z" fill="url(#gGold)"/>`) + `${r1hands(ccx, ccy, cr, EXPLORE.l1.clock.h)}<line class="sec" x1="${ccx}" y1="${ccy + 8}" x2="${ccx}" y2="${ccy - cr * .8}" stroke="#ff5a6a" stroke-width="2.5" stroke-linecap="round" style="transform-origin:${ccx}px ${ccy}px"/><rect x="${ccx - 52}" y="${ccy + 81}" width="104" height="30" rx="8" fill="#2a2f6a" stroke="#ffd25e" stroke-width="2"/><text x="${ccx}" y="${ccy + 103}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="22" fill="#ffd25e">${EXPLORE.l1.clock.tag}</text>`, `<circle cx="${ccx}" cy="${ccy}" r="112" fill="url(#gGlow)" class="r1halo"/>`)}
+  ${obj('t3', 'Towel', '<path d="M412 214h116" stroke="#d8a02f" stroke-width="9" stroke-linecap="round"/><circle cx="412" cy="214" r="9" fill="url(#gGold)"/><circle cx="528" cy="214" r="9" fill="url(#gGold)"/><path d="M426 210h88l4 166q-48 18-96 0z" fill="#8fd6f2"/><path d="M426 210h26l-4 172q-14 0-26-6z" fill="#6bbde2"/><path d="M423 322h94M422 342h96" stroke="#fff" stroke-width="9" opacity=".85"/><path d="M470 250l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff3b8"/>', 112)}
+  ${decoy('d_teddy', 'Teddy bear', '<ellipse cx="405" cy="562" rx="42" ry="36" fill="#b9814f"/><ellipse cx="405" cy="570" rx="24" ry="22" fill="#dcb07c"/><circle cx="377" cy="470" r="15" fill="#b9814f"/><circle cx="433" cy="470" r="15" fill="#b9814f"/><circle cx="405" cy="497" r="37" fill="#c58d58"/><ellipse cx="405" cy="510" rx="17" ry="13" fill="#efd0a2"/><circle cx="391" cy="491" r="4.5" fill="#2b1a2a"/><circle cx="419" cy="491" r="4.500" fill="#2b1a2a"/><ellipse cx="405" cy="504" rx="6" ry="4" fill="#3a2410"/><path d="M383 536l22 9 22-9v20l-22-9-22 9z" fill="#8a4fc0"/><ellipse cx="372" cy="590" rx="18" ry="12" fill="#b9814f"/><ellipse cx="438" cy="590" rx="18" ry="12" fill="#b9814f"/>')}
+  ${r1hot('prop pickup', 'p_rug_item', EXPLORE.items.keyHead.en, `<g transform="translate(${ix + iw / 2} ${iy + ih / 2}) scale(${iw / 64})">${itemInner('keyHead')}</g>`, `<circle cx="${ix + iw / 2}" cy="${iy + ih / 2}" r="78" fill="url(#gGlow)" class="r1halo"/>`, 'data-item="keyHead" data-need="rug1"')}
+  ${r1hot('prop rug', 'p_rug', 'Rug', r1art(A.p_rug.img, A.p_rug.box, `<ellipse cx="${rcx}" cy="${rcy}" rx="${rw / 2}" ry="${rh / 2 - 6}" fill="#4b2a86" stroke="#e8bf62" stroke-width="7"/><ellipse cx="${rcx}" cy="${rcy}" rx="${rw * .41}" ry="${rh * .36}" fill="#2f3590" stroke="#e8bf62" stroke-width="3"/><path d="M${rcx + 30} ${rcy - 34}C${rcx - 76} ${rcy - 50} ${rcx - 76} ${rcy + 50} ${rcx + 30} ${rcy + 34}C${rcx - 26} ${rcy + 30} ${rcx - 26} ${rcy - 30} ${rcx + 30} ${rcy - 34}Z" fill="#ffdf86"/>${[-150, -112, 92, 140].map((o, i) => spark(rcx + o, rcy + (i % 2 ? 14 : -14), 1, i * .6)).join('')}`, 'none'), `<ellipse cx="${rcx}" cy="${rcy + 6}" rx="${rw / 2 - 2}" ry="${rh / 2 - 3}" fill="#12081a" opacity=".5"/>`, 'style="--rx:-330px"')}
+  ${r1hot('prop drawer', 'p_drawer', 'Drawer', `<rect class="dslot" x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="6" fill="#1d0f1c"/><g class="ditem" transform="translate(${wx + ww / 2} ${wy + wh / 2})"><circle r="44" fill="url(#gGlow)"/>${itemInner('keyShaft')}</g><g class="dpanel2">${r1art(A.p_drawer.img, A.p_drawer.box, `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="7" fill="url(#r1Wood)" stroke="#3f2320" stroke-width="3"/><rect x="${wx + 9}" y="${wy + 9}" width="${ww - 18}" height="${wh - 18}" rx="5" fill="none" stroke="#e8bf62" stroke-width="3"/><circle cx="${wx + ww / 2}" cy="${wy + wh / 2}" r="9" fill="url(#gGold)" stroke="#8a5a14" stroke-width="2"/>`, 'none')}</g>`, '', `data-item="keyShaft" style="--dy:${wh + 2}px"`)}
+  ${obj('t0', 'Alarm clock', `<circle cx="${acx - 32}" cy="${acy - 54}" r="20" fill="url(#gGold)" stroke="#a8721a" stroke-width="3"/><circle cx="${acx + 32}" cy="${acy - 54}" r="20" fill="url(#gGold)" stroke="#a8721a" stroke-width="3"/><path d="M${acx} ${acy - 54}v-16M${acx - 12} ${acy - 72}h24M${acx - 30} ${acy + 42}l-12 20M${acx + 30} ${acy + 42}l12 20" stroke="#c98f2a" stroke-width="8" stroke-linecap="round"/><circle cx="${acx}" cy="${acy}" r="${ar + 6}" fill="#d8a02f"/><circle cx="${acx}" cy="${acy}" r="${ar}" fill="#fffaf0"/>`, 104, { shadow: contact(709, 530, 46), over: r1hands(acx, acy, ar, 7) })}
+  ${obj('t2', 'Lunch box', '<path d="M1062 262q31-40 62 0" fill="none" stroke="#a83262" stroke-width="10" stroke-linecap="round"/><rect x="1028" y="262" width="130" height="90" rx="16" fill="#ee7ba2" stroke="#a83262" stroke-width="4"/><path d="M1030 296h126" stroke="#a83262" stroke-width="4"/><rect x="1080" y="286" width="26" height="22" rx="5" fill="url(#gGold)"/><path d="M1056 316l4 9 10 1-7 7 2 9-9-5-9 5 2-9-7-7 10-1zM1130 316l4 9 10 1-7 7 2 9-9-5-9 5 2-9-7-7 10-1z" fill="#ffe6ef"/>', 104, { shadow: contact(1091, 355, 70) })}
+  ${decoy('d_books', 'Story books', '<rect x="1232" y="262" width="34" height="90" rx="4" fill="#4d7fc4"/><rect x="1270" y="246" width="38" height="106" rx="4" fill="#b8485a"/><rect x="1312" y="270" width="34" height="82" rx="4" fill="#d9a844"/><path d="M1232 280h34M1270 266h38M1270 330h38M1312 288h34" stroke="#ffe9ad" stroke-width="5"/>')}
+  ${obj('t4', 'Notebook', '<rect x="1024" y="456" width="96" height="102" rx="7" fill="#2f7fb8" stroke="#1d4f7c" stroke-width="4"/><rect x="1036" y="456" width="12" height="102" fill="#f2c14e"/><rect x="1060" y="474" width="50" height="32" rx="4" fill="#fff6dc"/><path d="M1066 484h38M1066 495h28" stroke="#b79a62" stroke-width="3"/><path d="M1020 472h12M1020 492h12M1020 512h12M1020 532h12" stroke="#dfe8f5" stroke-width="5" stroke-linecap="round"/><path d="M1130 552l22-86" stroke="#ffc83d" stroke-width="10" stroke-linecap="round"/><path d="M1130 552l-3 8" stroke="#3a2a2a" stroke-width="6" stroke-linecap="round"/>', 100, { shadow: contact(1080, 561, 62) })}
+  <g pointer-events="none">${contact(1214, 562, 24)}</g>
+  ${holder('candle', '<path d="M-11 0h22v46h-22z" fill="#fff1d2"/><path d="M-26 46h52l-8 12h-36z" fill="url(#gGold)"/><path d="M-20 62h40v6h-40z" fill="#c98f2a"/>')}
+  ${decoy('d_plant', 'Plant', '<path d="M1282 558l-9-52h84l-9 52z" fill="#c2603f"/><rect x="1268" y="496" width="94" height="16" rx="7" fill="#d9774f"/><path d="M1315 498C1282 462 1290 424 1315 412C1340 424 1348 462 1315 498ZM1315 498C1280 488 1262 472 1258 444C1290 444 1310 468 1315 498ZM1315 498C1350 488 1368 472 1372 444C1340 444 1320 468 1315 498Z" fill="#4fae7c"/><path d="M1315 494V430M1311 492Q1296 462 1272 454M1319 492Q1334 462 1358 454" stroke="#2f7f5a" stroke-width="3" fill="none"/>')}
+  ${r1hot('door', 'door', 'Door', `<path d="${arch(dx, dy, dw, dh)}" fill="#120b1e"/><path class="dlight" d="${arch(dx + 3, dy + 3, dw - 6, dh - 3)}" fill="url(#gLight)"/>
+    <g class="dpanel">${r1art(A.door.img, A.door.box, `<path d="${arch(dx, dy, dw, dh)}" fill="url(#r1WoodD)"/><path d="M${dx + dw * .33} ${dy + 24}V${dy + dh}M${dx + dw * .67} ${dy + 24}V${dy + dh}" stroke="#2f1a1c" stroke-width="4"/><path d="${arch(dx + 14, dy + 14, dw - 28, dh - 30)}" fill="none" stroke="#e8bf62" stroke-width="4" opacity=".8"/><path d="M${dx} ${dy + 120}h${dw * .6}M${dx} ${dy + dh - 60}h${dw * .6}" stroke="#d8a02f" stroke-width="10" stroke-linecap="round"/><circle cx="${dx + dw - 28}" cy="${dy + dh * .66}" r="11" fill="url(#gGold)" stroke="#8a5a14" stroke-width="3"/>`, 'none')}<path class="doorglow" d="${arch(dx + 6, dy + 6, dw - 12, dh - 6)}" fill="#fff3b0"/>
+    <g class="padlock">${r1art(A.door.lock, A.door.lockBox, `<g transform="translate(${dcx} ${dcy})"><path d="M-20 -6V-26A20 20 0 0 1 20 -26V-6" fill="none" stroke="#c98a14" stroke-width="10"/><rect x="-30" y="-8" width="60" height="50" rx="9" fill="url(#gGold)" stroke="#a8721a" stroke-width="3"/><circle cy="14" r="7" fill="#3a2140"/><rect x="-3" y="16" width="6" height="14" rx="2" fill="#3a2140"/></g>`)}</g></g>${r1art(A.door.frame, A.door.frameBox, `<path fill-rule="evenodd" d="${arch(dx - 16, dy - 16, dw + 32, dh + 16)}${arch(dx, dy, dw, dh)}" fill="url(#gGold)"/>`, 'none')}`)}
+  ${r1hot('decoy', 'd_slippers', 'Slippers', r1art(A.d_slippers.img, A.d_slippers.box, '<ellipse cx="348" cy="844" rx="38" ry="20" fill="#e889a8"/><ellipse cx="414" cy="852" rx="38" ry="20" fill="#e889a8"/><path d="M322 838q8-28 34-26t28 30q-30-14-62-4zM388 846q8-28 34-26t28 30q-30-14-62-4z" fill="#f7b3c8"/><circle cx="350" cy="820" r="8" fill="#fff"/><circle cx="416" cy="828" r="8" fill="#fff"/>'), contact(375, 871, 68))}
+  ${obj('t1', 'School bag', '<path d="M1086 730q29-40 58 0" fill="none" stroke="#7c3d1e" stroke-width="11" stroke-linecap="round"/><rect x="1050" y="728" width="130" height="152" rx="30" fill="#d9793a" stroke="#7c3d1e" stroke-width="5"/><path d="M1052 764Q1052 730 1082 730H1148Q1178 730 1178 764V790Q1115 818 1052 790Z" fill="#eda04f" stroke="#7c3d1e" stroke-width="4"/><rect x="1068" y="822" width="94" height="46" rx="12" fill="#c4642e" stroke="#7c3d1e" stroke-width="3"/><path d="M1078 786v26M1152 786v26" stroke="#7c3d1e" stroke-width="12"/><rect x="1070" y="800" width="16" height="14" rx="3" fill="url(#gGold)"/><rect x="1144" y="800" width="16" height="14" rx="3" fill="url(#gGold)"/>', 116, { shadow: '<ellipse cx="1116" cy="882" rx="84" ry="12" fill="#000" opacity=".32"/>' })}
+  <g pointer-events="none">${[...A.sconce.at, ...A.candle.at].map(r1flame).join('')}<g class="r1beam r1protobeam">${[0, 26, 52].map(k => `<path d="M${660 + k} 200H${850 - k}L${1010 - k * 1.8} 900H${490 + k * 1.8}Z" fill="url(#r1Beam)"/>`).join('')}</g>${motes}</g>
+  <g id="fxLayer"></g></g></g><rect width="1600" height="900" fill="url(#gVig)" pointer-events="none"/></svg>`;
 }
 
 /* ---------- 第 2 關:魔法圖書館 ---------- */
@@ -985,21 +1256,6 @@ function sceneDungeon() {
 }
 const SCENES = { 1: sceneBedroom, 2: sceneLibrary, 3: sceneRestaurant, 4: sceneLab, 5: sceneDungeon };
 
-/* 開始畫面的城堡插畫 */
-function castleArt() {
-  const tower = (x, w, h, roof, win) => `<rect x="${x}" y="${420 - h}" width="${w}" height="${h}" fill="#3b2c8c"/><rect x="${x - 6}" y="${420 - h - 10}" width="${w + 12}" height="14" fill="#4a3aa8"/><polygon points="${x - 10},${420 - h - 8} ${x + w / 2},${420 - h - roof} ${x + w + 10},${420 - h - 8}" fill="#7b3fd6"/><line x1="${x + w / 2}" y1="${420 - h - roof}" x2="${x + w / 2}" y2="${420 - h - roof - 26}" stroke="#ffd25e" stroke-width="3"/><polygon points="${x + w / 2},${420 - h - roof - 26} ${x + w / 2 + 22},${420 - h - roof - 19} ${x + w / 2},${420 - h - roof - 12}" fill="#ffd25e"/>${win ? `<path d="${arch(x + w / 2 - 11, 420 - h + 24, 22, 40)}" fill="#ffe07e"/>${glow(x + w / 2, 420 - h + 44, 30, .6)}` : ''}`;
-  return `<svg viewBox="0 0 640 512" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Magic castle at night"><defs><linearGradient id="csSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090d3a"/><stop offset=".7" stop-color="#3a2a9a"/><stop offset="1" stop-color="#7b4fc4"/></linearGradient><radialGradient id="gGlow"><stop offset="0" stop-color="#fff0b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></radialGradient><radialGradient id="gMoon"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe9a0"/></radialGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe283"/><stop offset="1" stop-color="#e9a21f"/></linearGradient></defs>
-  <rect width="640" height="512" fill="url(#csSky)"/><circle cx="500" cy="96" r="120" fill="url(#gGlow)" opacity=".35"/><circle cx="500" cy="96" r="44" fill="url(#gMoon)"/><circle cx="486" cy="84" r="8" fill="#f1dc9a" opacity=".6"/>
-  ${Array.from({ length: 28 }, (_, i) => spark(10 + (i * 97) % 620, 12 + (i * 53) % 210, .5 + (i % 3) * .25, (i % 7) * .4)).join('')}
-  <path d="M0 400Q160 340 320 380T640 360V512H0Z" fill="#2a2080"/>
-  ${tower(90, 70, 170, 70, true)}${tower(480, 70, 190, 76, true)}${tower(290, 60, 250, 90, true)}
-  <rect x="150" y="300" width="140" height="120" fill="#3b2c8c"/><rect x="350" y="290" width="130" height="130" fill="#3b2c8c"/>
-  ${Array.from({ length: 8 }, (_, i) => `<rect x="${150 + i * 18}" y="290" width="12" height="14" fill="#4a3aa8"/>`).join('')}${Array.from({ length: 7 }, (_, i) => `<rect x="${352 + i * 19}" y="280" width="12" height="14" fill="#4a3aa8"/>`).join('')}
-  <path d="${arch(300, 330, 40, 90)}" fill="url(#gGold)"/><path d="${arch(306, 340, 28, 80)}" fill="#7a4aa4"/><circle cx="320" cy="390" r="5" fill="#ffd25e"/>
-  <path d="${arch(190, 340, 22, 36)}" fill="#ffe07e"/><path d="${arch(410, 330, 22, 36)}" fill="#ffe07e"/><path d="${arch(236, 340, 22, 36)}" fill="#ffe07e"/>
-  <path d="M0 440Q200 400 330 440T640 430V512H0Z" fill="#1c1560"/><path d="M0 470Q220 440 360 470T640 460V512H0Z" fill="#150f4a"/>
-  <path d="M300 512L316 420H324L340 512Z" fill="#ffd25e" opacity=".25"/></svg>`.replace(/gGlow|gMoon|gGold/g, m => 'cs' + m.slice(1)); // 改用獨立的漸層 id,避免和遊戲場景重複而失效
-}
 </script>
 <script>
 /* =====================================================================
@@ -1520,7 +1776,7 @@ function awardKey(n) {
   burst(innerWidth / 2, innerHeight * .4, 60);
   openModal(makeCard({
     title: `You got Golden Key ${n}! 你獲得第 ${n} 把金鑰匙!`, sub: n < 5 ? 'The door to the next room is open. 通往下個房間的門開了!' : 'All five keys are ready. The castle gate is open! 五把鑰匙集齊,城堡大門開了!',
-    cls: 'narrow', close: false, body: `<div class="keyimg">${keyBig(150)}</div><p class="center en" style="margin:0">${n} / 5</p>`,
+    cls: 'narrow', close: false, body: `<div class="keyimg">${itemSvg('gkey', 150)}</div><p class="center en" style="margin:0">${n} / 5</p>`,
     actions: [btn(n < 5 ? 'Open the door 開門' : 'Open the castle gate 打開城堡大門', 'gold', () => { closeModal(true); n < 5 ? goNextLevel(n) : finishGame(); })]
   }), { dismiss: false });
 }
@@ -1683,7 +1939,7 @@ function init() {
   $('#btnMap').onclick = openMap; $('#btnHint').onclick = useHint;
   $('#btnMusic').onclick = () => { SET.music = !SET.music; saveSet(); SET.music ? startMusic() : stopMusic(); renderHud(); };
   $('#btnSfx').onclick = () => { SET.sfx = !SET.sfx; saveSet(); renderHud(); if (SET.sfx) sfx('click'); };
-  $('#castleArt').innerHTML = castleArt(); makeParticles('#startParticles', 26);
+  makeParticles('#startParticles', 12);
   $('#btnHow').onclick = showHowTo;
   $('#btnCert').onclick = openCert; $('#btnAgain').onclick = restart;
   const setDiff = v => { document.querySelectorAll('input[name=diff]').forEach(r => { r.checked = r.value === v; r.closest('.dopt').classList.toggle('on', r.checked); }); };
@@ -1752,8 +2008,19 @@ const ITEM_ART = {
   elixir:   { vb: '0 0 64 64', b: bottleBody('#c08cff') + `<path d="M32 28l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z" fill="#ffd25e"/>` },
   herb:     { vb: '0 0 64 64', b: `<circle cx="32" cy="32" r="24" fill="#a8ffd0" opacity=".25"/><path d="M32 58V30" stroke="#1f9a63" stroke-width="4" stroke-linecap="round"/><path d="M32 42C16 40 12 26 14 14c14 0 20 10 18 28zM32 36c14-2 20-12 18-22-12 2-20 10-18 22z" fill="#5fe3a1" stroke="#1f9a63" stroke-width="2.5"/>` }
 };
-const itemSvg = (id, px = 48) => `<svg viewBox="${ITEM_ART[id].vb}" width="${px}" height="${px}" aria-hidden="true">${ITEM_ART[id].b}</svg>`;
-const itemInner = (id) => `<svg x="-32" y="-32" width="64" height="64" viewBox="${ITEM_ART[id].vb}">${ITEM_ART[id].b}</svg>`;
+// 五關共用的金鑰匙插畫:鑰匙頭、鑰匙桿由同一張圖切開,斜 45 度放進方形圖示。[檔名, 寬, 高]
+// 載入成功後取代上面的向量圖示;失敗時維持向量圖。計分列與地圖的小鑰匙另用 keyBig,不受影響
+const KEY_ART = { gkey: ['golden-key.webp', 52, 138], keyHead: ['key-head.webp', 50.2, 68], keyShaft: ['key-shaft.webp', 23.3, 66] };
+Object.entries(KEY_ART).forEach(([id, [file, w, h]]) => {
+  const src = 'assets/images/items/' + file, im = new Image(), c = ITEM_ART[id].vb.split(' ')[2] / 2;
+  im.onload = () => {
+    ITEM_ART[id].b = `<image href="${src}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" transform="translate(${c} ${c}) rotate(-45)"/>`;
+    document.querySelectorAll(`[data-art="${id}"]`).forEach(n => { n.innerHTML = ITEM_ART[id].b; });
+  };
+  im.src = src;
+});
+const itemSvg = (id, px = 48) => `<svg data-art="${id}" viewBox="${ITEM_ART[id].vb}" width="${px}" height="${px}" aria-hidden="true">${ITEM_ART[id].b}</svg>`;
+const itemInner = (id) => `<svg data-art="${id}" x="-32" y="-32" width="64" height="64" viewBox="${ITEM_ART[id].vb}">${ITEM_ART[id].b}</svg>`;
 
 /* =====================================================================
  * 【十三、探索系統:旗標、背包、組合、放大鏡】
@@ -1835,12 +2102,14 @@ function openNotes() {
 /* ---- 放大鏡特效:真的把場景放大顯示,再冒出線索文字 ---- */
 function magnify(target, clue) {
   if (!target || !target.getBoundingClientRect) return;
+  revealSpot(target);
   const stage = $('#stage'), sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
-  const cxp = tr.x + tr.width / 2 - sr.x, cyp = tr.y + tr.height / 2 - sr.y, u = 1600 / sr.width;
+  const vr = canPan() ? $('#scene svg').getBoundingClientRect() : sr;   // 手機版房間比舞台寬,放大鏡取景要用房間本身的座標
+  const cxp = tr.x + tr.width / 2 - sr.x, cyp = tr.y + tr.height / 2 - sr.y, u = 1600 / vr.width;
   const R = Math.max(55, Math.min(95, Math.max(tr.width, tr.height) * u * .6));   // 依物件大小決定放大範圍
   const size = Math.max(150, Math.min(230, sr.width * .2)), svg = $('#scene svg');
   const lx = Math.max(size / 2 + 4, Math.min(sr.width - size / 2 - 4, cxp)), ly = Math.max(size / 2 + 4, Math.min(sr.height - size / 2 - 4, cyp));   // 放大鏡不要超出舞台
-  const lens = el(`<div class="lens" style="left:${lx - size / 2}px;top:${ly - size / 2}px;width:${size}px;height:${size}px"><div class="hd"></div><div class="lc"><svg viewBox="${cxp * u - R} ${cyp * u - R} ${2 * R} ${2 * R}" style="--px:${svg.style.getPropertyValue('--px') || 0};--py:${svg.style.getPropertyValue('--py') || 0}"><use href="#sceneRoot"></use></svg><div class="gl"></div></div></div>`);
+  const lens = el(`<div class="lens" style="left:${lx - size / 2}px;top:${ly - size / 2}px;width:${size}px;height:${size}px"><div class="hd"></div><div class="lc"><svg viewBox="${(cxp + sr.x - vr.x) * u - R} ${(cyp + sr.y - vr.y) * u - R} ${2 * R} ${2 * R}" style="--px:${svg.style.getPropertyValue('--px') || 0};--py:${svg.style.getPropertyValue('--py') || 0}"><use href="#sceneRoot"></use></svg><div class="gl"></div></div></div>`);
   const bx = sr.width < 520 ? sr.width / 2 : Math.max(150, Math.min(sr.width - 150, lx)), by = Math.max(110, ly - size / 2 - 8);
   const bub = el(`<div class="cluebub" style="left:${bx}px;top:${by}px"><div class="en">${esc(clue.en)}</div><div class="zh">${esc(clue.zh)}</div></div>`);
   stage.appendChild(lens); stage.appendChild(bub); sfx('chime'); addNote(clue);
@@ -2025,22 +2294,25 @@ function finishGame() { openDoorAnim(() => showEnd()); }
 
 function renderLevel(n) {
   S.cur = n; save(); SEL = null;
+  $('#game').classList.toggle('room1', n === 1);   // 第 1 關專用的手機版面
   $('#scene').innerHTML = SCENES[n]();
   $('#start').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('#hud').hidden = false;
   const L = DATA.levels[n];
   $('#ribbon').innerHTML = `<b>Level ${n} · ${esc(L.name)}</b><span>${esc(L.zh)}</span>`;
   $('#goal').innerHTML = `<b>Goal:</b> ${esc(L.goal.en)} <span>${esc(L.goal.zh)}</span>`;
-  makeParticles('#particles'); decorate(); renderHud(); updateBadge();
+  makeParticles('#particles'); decorate(); renderHud(); updateBadge(); resetRoomView();
   const st = $('#stage'); st.classList.remove('entering'); void st.offsetWidth; st.classList.add('entering'); setTimeout(() => st.classList.remove('entering'), 1400);
   window.scrollTo(0, 0);
 }
+// 第 1 關的點擊區比圖案大,標記要對準圖案;其他關卡沒有 .r1art,維持原本算法
+const artBox = (g) => (g.querySelector('.r1art') || g).getBBox();
 function decorate() {
   const n = S.cur, svg = $('#scene svg'); if (!svg) return;
   svg.querySelectorAll('.mk').forEach(e => e.remove());
   const mark = (g, html) => g.parentNode.insertAdjacentHTML('beforeend', `<g class="mk" pointer-events="none">${html}</g>`);
   svg.querySelectorAll('.hot.task').forEach(g => {
     const solved = isSpotSolved(n, g.dataset.spot); g.classList.toggle('done', solved);
-    const b = g.getBBox();
+    const b = artBox(g);
     mark(g, solved ? `<circle cx="${b.x + b.width - 10}" cy="${b.y + 16}" r="24" fill="#5fe3a1" stroke="#fff" stroke-width="5"/><path d="M${b.x + b.width - 22} ${b.y + 16}l9 9 15-18" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : spark(b.x + b.width - 8, b.y + 10, 1.2, Math.random() * 2));
   });
   svg.querySelectorAll('.rug').forEach(g => g.classList.toggle('moved', F('rug' + n)));
@@ -2048,7 +2320,7 @@ function decorate() {
   svg.querySelectorAll('.chestp').forEach(g => g.classList.toggle('open', F('chest' + n)));
   svg.querySelectorAll('.floatbook').forEach(g => g.classList.toggle('empty', got('pageR')));
   svg.querySelectorAll('.pickup').forEach(g => { const vis = (!g.dataset.need || F(g.dataset.need)) && !got(g.dataset.item); g.style.display = vis ? '' : 'none'; });
-  svg.querySelectorAll('.hot.prop').forEach(g => { const h = PROPS[n] && PROPS[n][g.dataset.spot]; if (D().help.sparkle && h && h.active && h.active() && g.style.display !== 'none') { const b = g.getBBox(); mark(g, spark(b.x + b.width - 6, b.y + 8, 1.3, Math.random() * 2)); } });
+  svg.querySelectorAll('.hot.prop').forEach(g => { const h = PROPS[n] && PROPS[n][g.dataset.spot]; if (D().help.sparkle && h && h.active && h.active() && g.style.display !== 'none') { const b = artBox(g); mark(g, spark(b.x + b.width - 6, b.y + 8, 1.3, Math.random() * 2)); } });
   svg.querySelectorAll('.door').forEach(d => d.classList.toggle('unlocked', levelDone(n)));
   if (n === 5) svg.querySelectorAll('.rune').forEach(t => { const v = S.digits[+t.dataset.i]; t.textContent = v == null ? '?' : v; });
   renderBag();
@@ -2091,8 +2363,9 @@ function sceneHint() {
   const h = hintStep(S.cur);
   if (!h.id) { const bb = $('#bagbar'); bb.classList.add('flash'); setTimeout(() => bb.classList.remove('flash'), 2800); sfx('click'); return toast(h.tip); }
   const g = $(`#scene [data-spot="${h.id}"]`); if (!g) return toast(h.tip);
+  if (D().help.ring) revealSpot(g, true);   // 手機版:先把房間捲到提示的物件
   if (!D().help.ring) return toast(h.tip);   // Hard:只給文字提示,不畫提示圈
-  const b = g.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  const b = artBox(g), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
   const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   ring.setAttribute('class', 'ring'); ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', Math.max(50, Math.min(b.width, b.height) / 2 + 20));
   g.parentNode.appendChild(ring); g.classList.add('pulse'); setTimeout(() => { ring.remove(); g.classList.remove('pulse'); }, 3000);
@@ -2112,10 +2385,123 @@ function parLoop(now) {
   svg.style.setProperty('--px', PAR.x.toFixed(3)); svg.style.setProperty('--py', PAR.y.toFixed(3));
 }
 requestAnimationFrame(parLoop);
+// 第 1 關手機版:房間比螢幕寬,可滑動或按左右鈕。其他尺寸與關卡的 #scene 不能捲動,以下函式不會有作用
+const ROOM_PHONE = matchMedia('(max-width:620px) and (orientation:portrait)');
+const canPan = () => { const s = $('#scene'); return s.scrollWidth > s.clientWidth + 2 && getComputedStyle(s).overflowX === 'auto'; };
+function updateRoomNav() { const s = $('#scene'); $('#roomL').disabled = s.scrollLeft < 4; $('#roomR').disabled = s.scrollLeft > s.scrollWidth - s.clientWidth - 4; }
+function resetRoomView() {
+  const nav = $('#roomnav'), badge = $('#progBadge'), phone = S.cur === 1 && ROOM_PHONE.matches;
+  phone ? nav.insertBefore(badge, $('#roomR')) : $('#stage').insertBefore(badge, $('#toast'));
+  $('#scene').scrollLeft = 0; $('#roomR').classList.toggle('nudge', phone); updateRoomNav();
+}
+// 把物件捲到畫面中間;已經完整看得到就不動
+function revealSpot(t, smooth) {
+  if (!canPan()) return;
+  const s = $('#scene'), a = s.getBoundingClientRect(), b = t.getBoundingClientRect();
+  if (b.left >= a.left + 8 && b.right <= a.right - 8) return;
+  s.scrollTo({ left: s.scrollLeft + b.left + b.width / 2 - a.left - a.width / 2, behavior: smooth && !REDUCE ? 'smooth' : 'instant' });
+}
+const panRoom = (d) => { sfx('click'); $('#scene').scrollBy({ left: d * $('#scene').clientWidth * .5, behavior: REDUCE ? 'instant' : 'smooth' }); };
+$('#roomL').onclick = () => panRoom(-1); $('#roomR').onclick = () => panRoom(1);
+$('#scene').addEventListener('scroll', () => { $('#roomR').classList.remove('nudge'); updateRoomNav(); }, { passive: true });
+ROOM_PHONE.addEventListener?.('change', () => { if (!$('#game').hidden) resetRoomView(); });
+// 第 1 關點擊回饋:物件輕彈一下,並冒出一圈光
+$('#scene').addEventListener('click', e => {
+  const g = e.target.closest('.r1 .hot'); if (!g || REDUCE) return;
+  const b = artBox(g), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('class', 'r1ripple'); c.setAttribute('cx', b.x + b.width / 2); c.setAttribute('cy', b.y + b.height / 2); c.setAttribute('r', Math.min(120, Math.max(b.width, b.height) / 2 + 14));
+  g.parentNode.appendChild(c); g.classList.remove('tapped'); void g.getBoundingClientRect(); g.classList.add('tapped');
+  setTimeout(() => { c.remove(); g.classList.remove('tapped'); }, 620);
+}, true);
 $('#bLook').onclick = () => { if (SEL && !modal) openLook(SEL); };
 $('#bNotes').onclick = openNotes;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SEL && !modal) { SEL = null; renderBag(); } });
 init();
+</script>
+<script>
+/* =====================================================================
+ * 開始畫面的視覺效果(只負責畫面:直式背景偵測、標題縮放、螢火蟲與星光)。
+ * 不碰遊戲狀態、計分、計時、難度、存檔與成績傳送。
+ * ===================================================================== */
+(function () {
+  var st = document.getElementById('start'); if (!st) return;
+  /* ---- 直式專用背景:assets/images/magic-castle-night-mobile.png(9:16)與 -tablet.png(3:4);沒有就用原圖延伸 ---- */
+  var stacked = matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1100px)'), phone = matchMedia('(max-width:620px)'), cache = {};
+  var URLS = { phone: './assets/images/magic-castle-night-mobile.png', tablet: './assets/images/magic-castle-night-tablet.png' };
+  function probe(u, cb) { if (u in cache) return cb(cache[u]); var im = new Image(); im.onload = function () { cache[u] = true; cb(true); }; im.onerror = function () { cache[u] = false; cb(false); }; im.src = u; }
+  function applyBg() {
+    if (!stacked.matches) { st.classList.remove('has-custom'); return; }
+    var isP = phone.matches, u = isP ? URLS.phone : URLS.tablet;
+    probe(u, function (ok) {
+      if (ok && stacked.matches && phone.matches === isP) { st.style.setProperty('--bgm', 'url("' + u + '")'); st.classList.toggle('is-phone', isP); st.classList.add('has-custom'); }
+      else st.classList.remove('has-custom');
+    });
+  }
+  [stacked, phone].forEach(function (m) { if (m.addEventListener) m.addEventListener('change', applyBg); else m.addListener(applyBg); });
+  applyBg();
+
+  /* ---- 標題自動縮放:字體比預期寬時縮小,不換行、不擠壓下方卡片 ---- */
+  var title = st.querySelector('.title');
+  function fit() { if (!title || !title.clientWidth) return; title.style.setProperty('--fit', '1'); var w = title.scrollWidth, a = title.clientWidth; title.style.setProperty('--fit', w > a ? (a / w * .98).toFixed(3) : '1'); }
+  var ft; function laterFit() { clearTimeout(ft); ft = setTimeout(fit, 80); }
+  fit(); window.addEventListener('resize', laterFit); window.addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---- 環境動畫:螢火蟲與城堡星光(畫在透明 canvas,背景圖不會動) ---- */
+  var cv = document.getElementById('startFx'), img = document.getElementById('castleImg');
+  if (!cv || !cv.getContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ctx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, M = { s: 1, ox: 0, oy: 0, ok: false }, flies = [], glints = [], raf = 0, last = 0, visible = true, lite = false, slow = 0, gT = .8;
+  var rnd = function (a, b) { return a + Math.random() * (b - a); }, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  function mk(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
+  var flyS = mk(48, 48, function (c) { var g = c.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(250,255,190,1)'); g.addColorStop(.18, 'rgba(214,255,120,.9)'); g.addColorStop(.5, 'rgba(160,230,90,.28)'); g.addColorStop(1, 'rgba(160,230,90,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); });
+  var starS = mk(64, 64, function (c) {
+    var g = c.createRadialGradient(32, 32, 0, 32, 32, 22); g.addColorStop(0, 'rgba(255,248,200,.95)'); g.addColorStop(1, 'rgba(255,214,100,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    c.fillStyle = 'rgba(255,252,225,.98)'; c.beginPath(); c.moveTo(32, 2); c.quadraticCurveTo(34, 30, 62, 32); c.quadraticCurveTo(34, 34, 32, 62); c.quadraticCurveTo(30, 34, 2, 32); c.quadraticCurveTo(30, 30, 32, 2); c.fill();
+  });
+  /* 原圖(1672×941)上的星光位置:塔尖、窗燈、城門與燈籠附近 */
+  var GL = [[277, 160], [466, 76], [598, 96], [433, 150], [285, 262], [545, 258], [395, 372], [470, 205], [650, 262], [322, 382], [478, 396], [360, 628], [556, 108]];
+  function mapImg() {
+    var cr = cv.getBoundingClientRect(), ok = img && img.getClientRects().length > 0;
+    if (!ok) { M = { s: 1, ox: 0, oy: 0, ok: false }; return; }
+    var r = img.getBoundingClientRect(), s = Math.max(r.width / 1672, r.height / 941), op = (getComputedStyle(img).objectPosition || '0% 50%').split(' ');
+    M = { s: s, ok: true, ox: r.left - cr.left + (r.width - 1672 * s) * (parseFloat(op[0]) / 100), oy: r.top - cr.top + (r.height - 941 * s) * (parseFloat(op[1]) / 100) };
+  }
+  function newFly(init) {
+    var left = Math.random() < .7, x, y;
+    if (M.ok) { x = left ? rnd(10, 780) : rnd(800, 1650); y = left ? rnd(430, 920) : rnd(520, 900); x = M.ox + x * M.s; y = M.oy + y * M.s; }
+    else { x = rnd(.05, .95) * W; y = rnd(.3, .95) * H; }
+    return { x: x, y: y, ph: rnd(0, 6.28), f1: rnd(.15, .4), f2: rnd(.1, .3), r: rnd(14, 42) * (M.ok ? Math.max(M.s, .5) : .6), bl: rnd(.5, 1.2), bp: rnd(0, 6.28), size: rnd(14, 24) * (M.ok ? Math.max(M.s, .6) : .7) };
+  }
+  function resize() {
+    var r = cv.getBoundingClientRect(); if (!r.width) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    mapImg(); var n = Math.round(clamp(W * H / 60000, 8, 18) * (lite ? .5 : 1)); flies = []; glints = []; for (var i = 0; i < n; i++) flies.push(newFly(true));
+  }
+  function frame(t) {
+    raf = 0; if (!visible || document.hidden) { last = 0; return; }
+    var dt = last ? Math.min((t - last) / 1000, .05) : .016; last = t; if (dt > .034) slow++; else slow = Math.max(0, slow - 1); if (slow > 50 && !lite) { lite = true; resize(); }
+    ctx.clearRect(0, 0, W, H);
+    flies.forEach(function (f) {
+      f.ph += dt; var x = f.x + Math.sin(f.ph * f.f1 * 6.28) * f.r + Math.sin(f.ph * f.f2 * 17) * f.r * .3, y = f.y + Math.cos(f.ph * f.f2 * 6.28) * f.r * .7;
+      var a = Math.pow(.5 + .5 * Math.sin(f.ph * f.bl * 2.2 + f.bp), 1.6); ctx.globalAlpha = .12 + .88 * a; ctx.drawImage(flyS, x - f.size / 2, y - f.size / 2, f.size, f.size);
+    });
+    if (M.ok && !lite) {
+      gT -= dt; if (gT <= 0 && glints.length < 3) { var p = GL[Math.floor(Math.random() * GL.length)]; glints.push({ x: M.ox + p[0] * M.s, y: M.oy + p[1] * M.s, life: 0, max: rnd(1.2, 2), size: rnd(26, 46) * Math.max(M.s, .6), rot: rnd(-.3, .3) }); gT = rnd(.9, 2.6); }
+      for (var g = glints.length - 1; g >= 0; g--) {
+        var gl = glints[g]; gl.life += dt; if (gl.life >= gl.max) { glints.splice(g, 1); continue; }
+        var u = gl.life / gl.max, a2 = Math.sin(Math.PI * u), sz = gl.size * (.4 + .7 * a2);
+        ctx.save(); ctx.translate(gl.x, gl.y); ctx.rotate(gl.rot + u * .6); ctx.globalAlpha = a2 * .95; ctx.drawImage(starS, -sz / 2, -sz / 2, sz, sz); ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1; raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+  document.addEventListener('visibilitychange', start);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) { resize(); start(); } }, { threshold: 0 }).observe(st);
+  var rt; function later() { clearTimeout(rt); rt = setTimeout(function () { resize(); fit(); start(); }, 160); }
+  if ('ResizeObserver' in window) new ResizeObserver(later).observe(st); else window.addEventListener('resize', later);
+  if (img && !img.complete) img.addEventListener('load', later);
+  resize(); start();
+})();
 </script>
 </body>
 </html>
