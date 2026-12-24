@@ -1,0 +1,213 @@
+"""第 1 關「月光魔法臥室」實機流程模擬:真的點擊畫面座標,解完謎題並開門進入第 2 關。
+
+用法(從專案根目錄):
+    python magic-castle/tests/test_level1.py [--chrome /path/to/chromium] [--shots 資料夾] [--only 390x899]
+需要 Playwright。只使用虛構暱稱,不連外部網站。
+"""
+import argparse
+import struct
+import threading
+import zlib
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+SIZES = [(1920, 1080), (1366, 768), (1180, 820), (820, 1495), (390, 899)]
+TOUCH = {(1180, 820), (820, 1495), (390, 899)}
+TASKS = ['t0', 't1', 't2', 't3', 't4']
+PUZZLE = ['p_clock', 'p_rug', 'p_rug_item', 'p_drawer', 'door']
+DECOYS = ['d_window', 'd_painting', 'd_teddy', 'd_books', 'd_plant', 'd_slippers']
+
+# 在點擊區內取 5×5 個點,回傳點到別的物件的數量,以及點擊區的實際像素大小
+PROBE = """id => {
+  const h = document.querySelector(`#scene [data-spot="${id}"] .r1hit`), b = h.getBoundingClientRect();
+  const s = document.querySelector('#stage').getBoundingClientRect();
+  let miss = [];
+  for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) {
+    const x = b.x + b.width * i / 6, y = b.y + b.height * j / 6;
+    if (x < s.x || x > s.right || y < s.y || y > s.bottom) { miss.push('outside'); continue; }
+    const g = document.elementFromPoint(x, y)?.closest('[data-spot]');
+    if (!g || g.dataset.spot !== id) miss.push(g ? g.dataset.spot : 'none');
+  }
+  return { miss, w: Math.round(b.width), h: Math.round(b.height) };
+}"""
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def png(w, h, rgba):
+    def chunk(tag, data):
+        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
+    raw = (b'\0' + bytes(rgba) * w) * h
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+
+
+def start(page, url):
+    page.goto(url)
+    page.fill('#inNick', 'Test Fox')
+    page.click('#nameForm button[type=submit]')
+    page.evaluate('closeModal(true); renderLevel(1)')
+    page.wait_for_timeout(1500)   # 等進場動畫結束
+
+
+def play(page, size, shots):
+    name = f'{size[0]}x{size[1]}'
+
+    def tap(spot, fx=.5, fy=.5):
+        b = page.locator(f'#scene [data-spot="{spot}"] .r1hit').bounding_box()
+        x, y = b['x'] + b['width'] * fx, b['y'] + b['height'] * fy
+        page.touchscreen.tap(x, y) if size in TOUCH else page.mouse.click(x, y)
+
+    def shot(step):
+        if shots:
+            page.screenshot(path=str(shots / f'{name}-{step}.png'))
+
+    def modal(on=True):
+        page.wait_for_function(f'!!modal === {str(on).lower()}')
+
+    def probe(ids):
+        out = {}
+        for i in ids:
+            r = page.evaluate(PROBE, i)
+            assert not r['miss'], f'{name} {i} 點到別的物件: {r["miss"]}'
+            out[i] = f"{r['w']}x{r['h']}"
+        return out
+
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{name} 出現水平捲動'
+    shot('1-start')
+    px = probe(TASKS + ['p_clock', 'p_rug', 'p_drawer', 'door'] + DECOYS)
+    assert not page.is_visible('#scene [data-spot="p_rug_item"]'), '地毯移開前不應看到鑰匙零件'
+
+    for d in DECOYS:                       # 裝飾物件:只出現英文提示
+        page.evaluate("document.querySelector('#toast').hidden = true")
+        tap(d)
+        assert page.is_visible('#toast'), d
+    tap('door')                            # 還沒解謎:門要鎖著
+    modal()
+    page.evaluate('closeModal()')
+
+    tap('p_rug', .2, .5)                   # 地毯 → 鑰匙頭
+    page.wait_for_timeout(1400)
+    shot('2-rug')
+    page.wait_for_function("!document.querySelector('.lens')", timeout=6000)
+    px.update(probe(['p_rug_item', 't1', 'p_drawer', 'd_slippers']))
+    tap('p_rug_item')
+    page.wait_for_function("S.inv.includes('keyHead')")
+
+    tap('p_clock')                         # 時鐘 → 數字鎖
+    modal()
+    page.evaluate('closeModal()')
+    tap('p_drawer')
+    modal()
+    page.click('.card .btn.gold')          # 密碼 0 必須失敗
+    assert page.is_visible('.fb.no') and not page.evaluate("F('drawer1')")
+    for _ in range(7):
+        page.click('.dial button[data-s="1"]')
+    page.click('.card .btn.gold')
+    modal(False)
+    page.wait_for_timeout(1500)
+    shot('3-drawer')
+    page.wait_for_function("!document.querySelector('.lens')", timeout=6000)
+    tap('p_drawer')
+    page.wait_for_function("S.inv.includes('keyShaft')")
+
+    page.click('#bagslots button:nth-child(1)')   # 組合兩個零件
+    page.click('#bagslots button:nth-child(2)')
+    page.wait_for_function("S.inv.includes('gkey')")
+    tap('door')                            # 有鑰匙但任務未完成:仍不能開
+    page.wait_for_timeout(200)
+    assert not page.evaluate('S.keys[0]')
+
+    for i, t in enumerate(TASKS):
+        tap(t, (.15, .5, .85, .5, .5)[i], (.5, .15, .5, .85, .5)[i])   # 刻意點在邊緣
+        modal()
+        page.evaluate("[...document.querySelectorAll('.card .opt')].find(b => b.dataset.id === cur.answer).click()")
+        modal(False)
+        if i == 1:                         # 中途重新整理,進度要留著
+            page.reload()
+            page.click('#btnContinue')
+            page.wait_for_timeout(1500)
+            assert page.evaluate("S.solved[1].length === 2 && S.inv.includes('gkey')"), '續玩後進度遺失'
+    assert page.evaluate('S.solved[1].length') == 5
+    page.wait_for_timeout(300)
+    shot('4-done')
+    score = page.evaluate('S.score')
+    tap('door')                            # 開門 → 第 2 關
+    modal()
+    assert page.evaluate('S.keys[0]')
+    page.click('.card .btn.gold')
+    page.wait_for_function('S.cur === 2', timeout=6000)
+    page.wait_for_timeout(1700)
+    shot('5-level2')
+    assert score == 20, score
+    return px
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--chrome')
+    ap.add_argument('--shots', type=Path)
+    ap.add_argument('--only')
+    a = ap.parse_args()
+    if a.shots:
+        a.shots.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{server.server_port}/'
+    url = base + 'magic-castle/index.html'
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=a.chrome)
+
+        def new(size, **kw):
+            ctx = browser.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=size in TOUCH, **kw)
+            page = ctx.new_page()
+            page.errors = []
+            page.on('pageerror', lambda e: page.errors.append(str(e)))
+            page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+            page.on('response', lambda r: page.errors.append(r.url) if r.status >= 400 and '/bedroom/' in r.url else None)
+            return page
+
+        for size in SIZES:
+            if a.only and a.only != f'{size[0]}x{size[1]}':
+                continue
+            page = new(size)
+            start(page, url)
+            px = play(page, size, a.shots)
+            assert not page.errors, page.errors
+            print('PASS', f'{size[0]}x{size[1]}', px, flush=True)
+            page.context.close()
+
+        if not a.only or a.only == 'art':
+            page = new((1366, 768), reduced_motion='reduce')   # 減少動態效果
+            start(page, url)
+            assert page.evaluate("getComputedStyle(document.querySelector('.r1mote')).display") == 'none'
+            assert page.evaluate("document.getAnimations().filter(x => x.effect.getTiming().iterations === Infinity && x.effect.target?.closest?.('.r1')).length") == 0
+            page.context.close()
+            print('PASS reduced motion', flush=True)
+
+            # 正式插畫接口:以純色測試圖代替,確認會換圖、點擊區不變;缺圖時保留原型
+            page = new((1366, 768))
+            html = (ROOT / 'magic-castle/index.html').read_text(encoding='utf8')
+            fill = html.replace('bg:         { img: null', "bg: { img: 'bg.webp'").replace("t1:         { img: null", "t1: { img: 'school-bag.png'").replace("t2:         { img: null", "t2: { img: 'missing.png'")
+            page.route('**/magic-castle/index.html', lambda r: r.fulfill(body=fill, content_type='text/html; charset=utf-8'))
+            page.route('**/bedroom/*', lambda r: r.fulfill(status=404) if 'missing' in r.request.url else r.fulfill(body=png(64, 36, (40, 60, 120, 255) if 'bg' in r.request.url else (230, 120, 40, 255)), content_type='image/png'))
+            start(page, url)
+            state = page.evaluate("""() => { const v = s => getComputedStyle(document.querySelector(s)).display;
+              return [v('.r1bg .r1proto'), v('.r1bg .r1img'), v('[data-spot=t1] .r1proto'), v('[data-spot=t2] .r1proto'), v('[data-spot=t2] .r1img'), v('[data-spot=d_teddy] .r1inbg')] }""")
+            assert state == ['none', 'inline', 'none', 'inline', 'none', 'none'], state
+            for i in TASKS + DECOYS:
+                assert not page.evaluate(PROBE, i)['miss'], i
+            page.context.close()
+            print('PASS art slots', flush=True)
+        browser.close()
+    server.shutdown()
+
+
+if __name__ == '__main__':
+    main()

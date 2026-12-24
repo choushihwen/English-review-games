@@ -1,6 +1,16 @@
 # 工作交接
 
-## 目前交接｜2026-12-24（V2.3）
+## 目前交接｜2026-12-24（第 1 關月光魔法臥室，原型）
+
+- 工具與範圍：Claude Code，只處理魔法城堡第 1 關。分支 feature/magic-bedroom-v1，起點 preview/magic-castle-v23 的 6c75cc5。未合併、未部署。
+- 學生看到的改變：第 1 關新版面、燭火、月光微粒、窗簾、點擊回饋，房間名稱改為 The Enchanted Bedroom 月光魔法臥室。畫面是程式畫的原型，等待正式插畫。
+- 保留：物件 ID、解謎順序、題庫、計分、難度、存檔鍵、空白的 SCORE_URL。地毯下的鑰匙零件改為地毯移開後才出現，避免用鍵盤提早拿到。
+- 共用程式的小改動：decorate 與 sceneHint 用 artBox 取得標記位置，第 2 至 5 關結果不變。
+- 素材需求、提示詞與換圖步驟：[ART-LEVEL1.md](magic-castle/ART-LEVEL1.md)。測試：magic-castle/tests/test_level1.py。
+- 已測：五種模擬尺寸以滑鼠或觸控座標完成第 1 關並進入第 2 關、重新整理後續玩、減少動態效果、換圖接口。未測：實體平板與手機、Safari、聽力、第 2 至 5 關重新通關。
+- 下一步：老師提供插畫，Codex 驗收本分支。
+
+## 先前交接｜2026-12-24（V2.3）
 
 共用工具整合 8527745 與 4f11adc。新遊戲沿用共用題庫、圖片、五尺寸及返回首頁檢查。查看 GitHub Actions 的 English Adventure checks，另行驗收教學語意及聽力。
 
