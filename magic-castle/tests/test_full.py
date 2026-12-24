@@ -12,6 +12,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,9 +75,14 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, *args):             # 換頁時瀏覽器中斷下載,不是測試錯誤
+        pass
+
+
 def play(page, touch):
-    def changed(before):
-        page.wait_for_function(f'b => {STATE} !== b', arg=before, timeout=9000)
+    def changed(before, timeout=9000):
+        page.wait_for_function(f'b => {STATE} !== b', arg=before, timeout=timeout)
 
     def tap(spot):
         # 等放大鏡收起、物件動畫停止後再點
@@ -161,6 +167,12 @@ def play(page, touch):
             if item and page.evaluate('i => S.inv.includes(i)', item):
                 bag(item)
             tap(step)
+            try:
+                changed(before, 3000)
+            except PlaywrightTimeout:          # 小螢幕上物件會晃動,可能點空:學生會再點一次
+                missed.append(f'第 {level} 關 {step}')
+                assert len(missed) < 8, '多次點擊沒有反應:' + '、'.join(missed)
+            continue
         changed(before)
         page.wait_for_timeout(150)
     raise AssertionError('步驟過多,可能卡關')
@@ -168,7 +180,7 @@ def play(page, touch):
 
 def run(mode, chrome):
     w, h, touch = RUNS[mode]
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
+    server = Server(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}/'
     with sync_playwright() as pw:
@@ -202,7 +214,7 @@ def run(mode, chrome):
     server.shutdown()
     print(f'PASS {mode} {w}x{h}:5 關、25 題、99 分', flush=True)
     if missed:
-        print('  注意:目標太小,曾誤點到門:' + '、'.join(missed), flush=True)
+        print('  注意:目標太小,曾點空或誤點到門:' + '、'.join(missed), flush=True)
 
 
 def main():
