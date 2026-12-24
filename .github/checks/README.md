@@ -1,0 +1,16 @@
+# 英語冒險島驗收
+
+含此流程的分支推送、對 main 的 PR，以及主分支啟用後的手動執行都可觸發。至 Actions → English Adventure checks 查看失敗步驟。流程唯讀，不發布網站，也未設定為合併必要條件。main 上的 Netlify 發布獨立運作，請在合併前確認開發分支結果。
+
+從專案根目錄執行以下命令重現測試。使用 Python 3.12 與獨立虛擬環境。
+
+    python skills/english-adventure-game/scripts/check_shared.py
+    python .github/checks/site.py
+    python -m pip install playwright==1.56.0 Pillow==12.2.0
+    python -m playwright install chromium
+    python .github/checks/browser.py
+
+- 掃描 games.json 的 ready 入口、已加入的 HTML 靜態相對路徑及 CSS 圖片；不抓外部網站，不解析 JavaScript 動態選用圖。內嵌的原魔法城堡題庫仍需另行試玩。
+- 額外題庫命名 bank.json 或 *.bank.json，放在圖片所在目錄。共用範例由 check_shared.py 處理。V2.2 工具存在時另驗證教材範例與單元測試。
+- 個資保護僅初篩部分金鑰、成績端點及敏感檔名，無法辨識所有學生資料。請勿提交真實學生資料。失敗時檢查紀錄，若已洩漏憑證，立即撤銷。
+- 兩種標題各測五個 Chromium 視窗，有圖版另測圖片。手機和 Safari 實機、聽力、題目語意需另驗。
