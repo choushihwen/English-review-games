@@ -1044,7 +1044,7 @@ const ROOM1 = {
   t4:         { img: 'notebook.webp', box: [1018, 440, 126, 123], hit: [980, 390, 205, 199] },
   d_plant:    { hit: [1234, 400, 152, 180] },
   door:       { img: 'door-panel.webp', box: [1420, 284, 138, 388], frame: 'door-frame.webp', frameBox: [1396, 232, 186, 440], lock: 'padlock.webp', lockBox: [1455, 440, 68, 98], hit: [1388, 232, 206, 440] },
-  p_rug_item: { box: [784, 772, 72, 72], hit: [720, 716, 200, 180] },
+  p_rug_item: { box: [774, 762, 92, 92], hit: [720, 716, 200, 180] },
   p_rug:      { img: 'rug.webp', box: [470, 726, 540, 161], hit: [470, 716, 540, 180] },
   d_slippers: { img: 'slippers.webp', box: [305, 793, 140, 82],  hit: [285, 762, 180, 130] },
   t1:         { img: 'school-bag.webp', box: [1039, 706, 153, 182], hit: [1015, 690, 200, 199] }
@@ -1776,7 +1776,7 @@ function awardKey(n) {
   burst(innerWidth / 2, innerHeight * .4, 60);
   openModal(makeCard({
     title: `You got Golden Key ${n}! 你獲得第 ${n} 把金鑰匙!`, sub: n < 5 ? 'The door to the next room is open. 通往下個房間的門開了!' : 'All five keys are ready. The castle gate is open! 五把鑰匙集齊,城堡大門開了!',
-    cls: 'narrow', close: false, body: `<div class="keyimg">${keyBig(150)}</div><p class="center en" style="margin:0">${n} / 5</p>`,
+    cls: 'narrow', close: false, body: `<div class="keyimg">${itemSvg('gkey', 150)}</div><p class="center en" style="margin:0">${n} / 5</p>`,
     actions: [btn(n < 5 ? 'Open the door 開門' : 'Open the castle gate 打開城堡大門', 'gold', () => { closeModal(true); n < 5 ? goNextLevel(n) : finishGame(); })]
   }), { dismiss: false });
 }
@@ -2008,8 +2008,19 @@ const ITEM_ART = {
   elixir:   { vb: '0 0 64 64', b: bottleBody('#c08cff') + `<path d="M32 28l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z" fill="#ffd25e"/>` },
   herb:     { vb: '0 0 64 64', b: `<circle cx="32" cy="32" r="24" fill="#a8ffd0" opacity=".25"/><path d="M32 58V30" stroke="#1f9a63" stroke-width="4" stroke-linecap="round"/><path d="M32 42C16 40 12 26 14 14c14 0 20 10 18 28zM32 36c14-2 20-12 18-22-12 2-20 10-18 22z" fill="#5fe3a1" stroke="#1f9a63" stroke-width="2.5"/>` }
 };
-const itemSvg = (id, px = 48) => `<svg viewBox="${ITEM_ART[id].vb}" width="${px}" height="${px}" aria-hidden="true">${ITEM_ART[id].b}</svg>`;
-const itemInner = (id) => `<svg x="-32" y="-32" width="64" height="64" viewBox="${ITEM_ART[id].vb}">${ITEM_ART[id].b}</svg>`;
+// 五關共用的金鑰匙插畫:鑰匙頭、鑰匙桿由同一張圖切開,斜 45 度放進方形圖示。[檔名, 寬, 高]
+// 載入成功後取代上面的向量圖示;失敗時維持向量圖。計分列與地圖的小鑰匙另用 keyBig,不受影響
+const KEY_ART = { gkey: ['golden-key.webp', 52, 138], keyHead: ['key-head.webp', 50.2, 68], keyShaft: ['key-shaft.webp', 23.3, 66] };
+Object.entries(KEY_ART).forEach(([id, [file, w, h]]) => {
+  const src = 'assets/images/items/' + file, im = new Image(), c = ITEM_ART[id].vb.split(' ')[2] / 2;
+  im.onload = () => {
+    ITEM_ART[id].b = `<image href="${src}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" transform="translate(${c} ${c}) rotate(-45)"/>`;
+    document.querySelectorAll(`[data-art="${id}"]`).forEach(n => { n.innerHTML = ITEM_ART[id].b; });
+  };
+  im.src = src;
+});
+const itemSvg = (id, px = 48) => `<svg data-art="${id}" viewBox="${ITEM_ART[id].vb}" width="${px}" height="${px}" aria-hidden="true">${ITEM_ART[id].b}</svg>`;
+const itemInner = (id) => `<svg data-art="${id}" x="-32" y="-32" width="64" height="64" viewBox="${ITEM_ART[id].vb}">${ITEM_ART[id].b}</svg>`;
 
 /* =====================================================================
  * 【十三、探索系統:旗標、背包、組合、放大鏡】

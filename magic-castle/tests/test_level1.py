@@ -40,16 +40,17 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
-def start(page, url):
+def start(page, url, diff='normal'):
     page.goto(url)
     page.fill('#inNick', 'Test Fox')
+    page.click(f'.dopt[data-d={diff}]')
     page.click('#nameForm button[type=submit]')
     page.evaluate('closeModal(true); renderLevel(1)')
     page.wait_for_timeout(1500)   # 等進場動畫與插畫載入
 
 
-def play(page, size, shots):
-    name = f'{size[0]}x{size[1]}'
+def play(page, size, shots, diff='normal'):
+    name = f'{size[0]}x{size[1]}' + ('' if diff == 'normal' else '-' + diff)
 
     def look(spot):                        # 手機版房間比螢幕寬:先用左右鈕捲到看得見的位置
         page.evaluate("""() => { const b = document.querySelector('#stage').getBoundingClientRect(); if (b.bottom > innerHeight || b.top < 0) scrollBy({ top: b.top - 4, behavior: 'instant' }); }""")
@@ -112,6 +113,12 @@ def play(page, size, shots):
     modal()
     page.evaluate('closeModal()')
 
+    # 難度差異:Hard 只給文字提示,不畫提示圈,物件也不閃光
+    assert page.evaluate('S.diff') == diff
+    page.click('#btnHint')
+    page.wait_for_timeout(100)
+    assert page.is_visible('#toast') and page.locator('#scene .ring').count() == (0 if diff == 'hard' else 1)
+    page.wait_for_timeout(900)
     tap('p_rug', .2, .5)                   # 地毯 → 鑰匙頭
     page.wait_for_timeout(1400)
     shot('2-rug')
@@ -125,6 +132,8 @@ def play(page, size, shots):
     page.evaluate('closeModal()')
     tap('p_drawer')
     modal()
+    assert page.is_visible('.card .fb.tip') == (diff == 'easy')       # Easy 直接給線索
+    assert (page.locator('#dsent').count() == 1) == (diff != 'hard')  # Hard 沒有句子輔助
     page.click('.card .btn.gold')          # 密碼 0 必須失敗
     assert page.is_visible('.fb.no') and not page.evaluate("F('drawer1')")
     for _ in range(7):
@@ -147,6 +156,12 @@ def play(page, size, shots):
     for i, t in enumerate(TASKS):
         tap(t, (.15, .5, .85, .5, .5)[i], (.5, .15, .5, .85, .5)[i])   # 刻意點在邊緣
         modal()
+        opts = page.locator('.card .opt')
+        assert opts.count() == (3 if diff == 'easy' else 4)
+        assert (opts.first.locator('.zh').count() == 1) == (diff == 'easy')   # 只有 Easy 的選項附中文
+        if i == 0 and diff != 'normal':     # 答錯一次:可重試,扣 1 分
+            page.evaluate("[...document.querySelectorAll('.card .opt')].find(b => b.dataset.id !== cur.answer).click()")
+            assert page.is_visible('.card .fb.no')
         page.evaluate("[...document.querySelectorAll('.card .opt')].find(b => b.dataset.id === cur.answer).click()")
         modal(False)
         if i == 1:                         # 中途重新整理,進度要留著
@@ -166,7 +181,7 @@ def play(page, size, shots):
     assert page.evaluate("!canPan() && !document.querySelector('#game').classList.contains('room1') && document.querySelector('#progBadge').parentNode.id === 'stage'"), '第 2 關版面受到影響'
     page.wait_for_timeout(1700)
     shot('5-level2')
-    assert score == 20, score
+    assert score == (20 if diff == 'normal' else 19), score
     return px
 
 
@@ -174,7 +189,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--chrome')
     ap.add_argument('--shots', type=Path)
-    ap.add_argument('--only')
+    ap.add_argument('--only', help='390x899、easy、hard、keys 或 art')
     a = ap.parse_args()
     if a.shots:
         a.shots.mkdir(parents=True, exist_ok=True)
@@ -191,7 +206,7 @@ def main():
             page.errors = []
             page.on('pageerror', lambda e: page.errors.append(str(e)))
             page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
-            page.on('response', lambda r: page.errors.append(r.url) if r.status >= 400 and '/bedroom/' in r.url else None)
+            page.on('response', lambda r: page.errors.append(r.url) if r.status >= 400 and ('/bedroom/' in r.url or '/items/' in r.url) else None)
             return page
 
         for size in SIZES + EXTRA:
@@ -203,6 +218,35 @@ def main():
             assert not page.errors, page.errors
             print('PASS', f'{size[0]}x{size[1]}', px, flush=True)
             page.context.close()
+
+        for diff in ('easy', 'hard'):
+            if not a.only or a.only == diff:
+                for size in ((1366, 768), (390, 899)):
+                    page = new(size)
+                    start(page, url, diff)
+                    play(page, size, a.shots, diff)
+                    assert not page.errors, page.errors
+                    page.context.close()
+                    print('PASS', diff, f'{size[0]}x{size[1]}', flush=True)
+
+        if not a.only or a.only == 'keys':     # 五關共用金鑰匙:背包、飛入動畫、查看卡片、過關卡片
+            page = new((1366, 768))
+            start(page, url)
+            seen = lambda sel: page.evaluate("s => { const n = document.querySelector(s + ' image'); const b = n && n.getBoundingClientRect(); return !!n && b.width > 10 && n.getAttribute('href').includes('/items/'); }", sel)
+            for n in range(1, 6):
+                page.evaluate("n => { S.inv = []; S.unlocked = 5; renderLevel(n); giveItem('gkey', document.querySelector('#scene .hot')); }", n)
+                assert seen('#fx .fly'), f'第 {n} 關拾取動畫'
+                assert seen('#bagslots .slotb'), f'第 {n} 關背包'
+                page.click('#bagslots button:nth-child(1)')
+                page.click('#bLook')
+                assert seen('.lookbig'), f'第 {n} 關查看卡片'
+                page.evaluate('closeModal(true); awardKey(S.cur)')
+                assert seen('.keyimg'), f'第 {n} 關過關卡片'
+                assert page.locator('#hudKeys image').count() == 0, '計分列應維持原圖示'
+                page.evaluate('closeModal(true)')
+            assert not page.errors, page.errors
+            page.context.close()
+            print('PASS keys', flush=True)
 
         if not a.only or a.only == 'art':
             page = new((1366, 768), reduced_motion='reduce')   # 減少動態效果
@@ -232,6 +276,7 @@ def main():
             # 插畫全部載入失敗:退回原型,仍可點擊
             page = new((1366, 768))
             page.route('**/bedroom/*', lambda r: r.abort())
+            page.route('**/items/*', lambda r: r.abort())
             start(page, url)
             assert page.evaluate("!document.querySelector('.r1slot.ok') && getComputedStyle(document.querySelector('.r1bg .r1proto')).display !== 'none'")
             for i in TASKS + DECOYS:
