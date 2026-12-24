@@ -14,7 +14,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 SIZES = [(1920, 1080), (1366, 768), (1180, 820), (820, 1495), (390, 899)]
-TOUCH = {(1180, 820), (820, 1495), (390, 899)}
+EXTRA = [(360, 640), (844, 390)]   # 較小的手機與手機橫放
+TOUCH = {(1180, 820), (820, 1495), (390, 899), (360, 640), (844, 390)}
 TASKS = ['t0', 't1', 't2', 't3', 't4']
 PUZZLE = ['p_clock', 'p_rug', 'p_rug_item', 'p_drawer', 'door']
 DECOYS = ['d_window', 'd_painting', 'd_teddy', 'd_books', 'd_plant', 'd_slippers']
@@ -50,7 +51,18 @@ def start(page, url):
 def play(page, size, shots):
     name = f'{size[0]}x{size[1]}'
 
+    def look(spot):                        # 手機版房間比螢幕寬:先用左右鈕捲到看得見的位置
+        page.evaluate("""() => { const b = document.querySelector('#stage').getBoundingClientRect(); if (b.bottom > innerHeight || b.top < 0) scrollBy({ top: b.top - 4, behavior: 'instant' }); }""")
+        for _ in range(6):
+            side = page.evaluate("""id => { const b = document.querySelector(`#scene [data-spot="${id}"] .r1hit`).getBoundingClientRect(), a = document.querySelector('#scene').getBoundingClientRect();
+              return !canPan() ? 0 : b.left < a.left - 1 && document.querySelector('#scene').scrollLeft > 4 ? -1 : b.right > a.right + 1 ? 1 : 0; }""", spot)
+            if not side or page.is_disabled('#roomL' if side < 0 else '#roomR'):
+                return
+            page.click('#roomL' if side < 0 else '#roomR')
+            page.wait_for_timeout(700)
+
     def tap(spot, fx=.5, fy=.5):
+        look(spot)
         b = page.locator(f'#scene [data-spot="{spot}"] .r1hit').bounding_box()
         x, y = b['x'] + b['width'] * fx, b['y'] + b['height'] * fy
         page.touchscreen.tap(x, y) if size in TOUCH else page.mouse.click(x, y)
@@ -65,13 +77,18 @@ def play(page, size, shots):
     def probe(ids):
         out = {}
         for i in ids:
+            look(i)
             r = page.evaluate(PROBE, i)
             assert not r['miss'], f'{name} {i} 點到別的物件: {r["miss"]}'
+            assert min(r['w'], r['h']) >= 44, f"{name} {i} 點擊區小於 44px: {r['w']}x{r['h']}"
             out[i] = f"{r['w']}x{r['h']}"
         return out
 
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{name} 出現水平捲動'
     shot('1-start')
+    # 進度標籤不可遮住掛畫
+    assert page.evaluate("""() => { const a = document.querySelector('#progBadge').getBoundingClientRect(), b = document.querySelector('[data-spot=d_painting] .r1hit').getBoundingClientRect();
+      return a.width > 0 && (a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); }"""), '進度標籤遮住掛畫'
     px = probe(TASKS + ['p_clock', 'p_rug', 'p_drawer', 'door'] + DECOYS)
     assert not page.is_visible('#scene [data-spot="p_rug_item"]'), '地毯移開前不應看到鑰匙零件'
 
@@ -79,6 +96,18 @@ def play(page, size, shots):
         page.evaluate("document.querySelector('#toast').hidden = true")
         tap(d)
         assert page.is_visible('#toast'), d
+    if page.evaluate('canPan()'):          # 直式手機:手指滑動會移動房間,且不會誤觸物件
+        page.evaluate("document.querySelector('#toast').hidden = true; document.querySelector('#scene').scrollLeft = 0")
+        look('p_clock')
+        b, cdp = page.locator('#scene').bounding_box(), page.context.new_cdp_session(page)
+        x, y = b['x'] + b['width'] * .9, b['y'] + b['height'] * .5
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        for i in range(1, 13):
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x - 15 * i, 'y': y}]})
+            page.wait_for_timeout(16)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        page.wait_for_timeout(500)
+        assert page.evaluate("document.querySelector('#scene').scrollLeft > 100 && !modal && document.querySelector('#toast').hidden"), f'{name} 滑動失敗或誤觸'
     tap('door')                            # 還沒解謎:門要鎖著
     modal()
     page.evaluate('closeModal()')
@@ -134,6 +163,7 @@ def play(page, size, shots):
     assert page.evaluate('S.keys[0]')
     page.click('.card .btn.gold')
     page.wait_for_function('S.cur === 2', timeout=6000)
+    assert page.evaluate("!canPan() && !document.querySelector('#game').classList.contains('room1') && document.querySelector('#progBadge').parentNode.id === 'stage'"), '第 2 關版面受到影響'
     page.wait_for_timeout(1700)
     shot('5-level2')
     assert score == 20, score
@@ -164,7 +194,7 @@ def main():
             page.on('response', lambda r: page.errors.append(r.url) if r.status >= 400 and '/bedroom/' in r.url else None)
             return page
 
-        for size in SIZES:
+        for size in SIZES + EXTRA:
             if a.only and a.only != f'{size[0]}x{size[1]}':
                 continue
             page = new(size)
@@ -186,9 +216,9 @@ def main():
             page = new((1366, 768))
             start(page, url)
             names = page.evaluate("Object.values(ROOM1).flatMap(o => [o.img, o.frame, o.lock]).filter(Boolean)")
-            assert len(names) == 12, names
+            assert len(names) == 17, names
             loaded = page.evaluate("[...document.querySelectorAll('#scene .r1img')].map(n => [n.dataset.src, n.parentNode.classList.contains('ok') && getComputedStyle(n).display !== 'none' && getComputedStyle(n.parentNode.querySelector('.r1proto')).display === 'none'])")
-            assert sorted(n for n, ok in loaded if ok) == sorted(names), loaded
+            assert {n for n, ok in loaded if ok} == set(names) and all(ok for _, ok in loaded), loaded
             # 點擊回饋的光圈要落在被點的物件上
             for i in ['d_window', 'd_teddy', 't1', 'door']:
                 ok = page.evaluate("""id => { const h = document.querySelector(`#scene [data-spot="${id}"] .r1hit`), b = h.getBoundingClientRect();

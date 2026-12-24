@@ -1,6 +1,6 @@
 # 第 1 關「月光魔法臥室」美術素材需求
 
-**狀態（2026-12-24）**：背景與 11 張優先物件已換成正式插畫，放在 `assets/images/bedroom/`。窗簾、窗簾桿、燭台、桌上蠟燭、拖鞋與兩個鑰匙零件仍是程式畫的原型，等第二批插畫。
+**狀態（2026-12-24）**：背景與 16 張物件全部換成正式插畫，放在 `assets/images/bedroom/`，共約 1.5 MB。仍由程式繪製的只有窗簾桿、火焰、時鐘刻度與指針，以及鑰匙道具（見第 7 節）。
 
 下方第 2、3 節是當初給 ChatGPT 的需求。插畫入庫後的實際座標以 `index.html` 的 `ROOM1` 為準。
 
@@ -140,7 +140,7 @@ Object:
 ## 5. 如何避免點擊位置偏移
 
 1. 背景、物件、點擊範圍都放在同一個 1600 × 900 的 SVG 座標系裡，縮放時整組一起縮放，不用各裝置分別調整。
-2. 舞台在所有裝置都維持 16:9，不換直式背景。
+2. 房間在所有裝置都維持 16:9，不換直式背景。直式手機把整間房放大，左右滑動或按 Left、Right 看其他部分，座標不變。
 3. 背景和物件在同一個圖層，畫面微微晃動時一起移動，書包不會離開地板。
 4. 點擊範圍是獨立的透明方塊，不看圖片形狀，圖片透明處也點得到，彼此不重疊。
 5. 圖片載入失敗時保留原型圖，遊戲仍可進行。
@@ -159,3 +159,28 @@ Object:
 2. 在 `index.html` 的 `ROOM1` 填入檔名，例如 `t1: { img: 'school-bag.webp', ... }`。門有 `img`、`frame`、`lock` 三個欄位。
 3. 時鐘用 `face`（圓心 x, y, 半徑）把刻度和指針對準插畫的空白鐘面。門框用 `frameBox`、鎖頭用 `lockBox` 對位，門框左右兩側要蓋住背景的黑色門洞邊緣。蠟燭用 `at` 對準燭芯。
 4. 執行 `python magic-castle/tests/test_level1.py --shots 截圖資料夾`，五種尺寸都要通過。
+
+## 7. 鑰匙插畫替換評估
+
+目前鑰匙頭、鑰匙桿、金鑰匙是程式畫的簡單圖示，出現在房間、抽屜、背包、查看卡片和飛入背包的動畫。
+
+**建議：只畫一把完整的金鑰匙，由程式端切成兩段。** 分開畫三張，花紋、粗細和顏色很難一致，組合起來會對不上。用同一張圖切開，兩個零件一定接得起來。
+
+| 道具 | 來源 | 影響範圍 |
+|---|---|---|
+| 鑰匙頭 keyHead | 完整鑰匙的上半段 | 只有第 1 關 |
+| 鑰匙桿 keyShaft | 完整鑰匙的下半段 | 只有第 1 關 |
+| 金鑰匙 gkey | 完整鑰匙 | 第 1 至 5 關的背包與查看卡片都會用到，需老師同意才換 |
+
+- 替換位置是 `ITEM_ART` 的三個項目，物件 ID、撿取、組合和開門邏輯都不用改。
+- 上方計分列的小鑰匙只有 24 px，插畫細節會糊掉，建議維持現在的圖示。過關卡片和證書也先維持。
+- 素材規格：1024 × 1536 直式去背 PNG，鑰匙直立、頭在上，中間留一段沒有花紋的直桿當切割處。
+
+接在第 4 節去背物件共用提示詞的 `Object:` 後面：
+
+```text
+one ornate golden fairy-tale key standing perfectly vertical, round bow (head) at the top
+with a small crescent moon and star cut-out, straight shaft pointing down, simple key teeth
+at the bottom right. Leave a plain, straight, undecorated section of shaft just below the
+head. Thick, chunky proportions that stay readable at 40 pixels. Portrait format.
+```

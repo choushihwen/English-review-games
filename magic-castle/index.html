@@ -451,6 +451,10 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div id="toast" hidden></div>
         <div id="flash"></div>
       </div>
+      <div id="roomnav" role="group" aria-label="Look around the room 左右看看房間">
+        <button type="button" class="tool" id="roomL" aria-label="Look left 往左看">‹ Left 左</button>
+        <button type="button" class="tool" id="roomR" aria-label="Look right 往右看">Right 右 ›</button>
+      </div>
       <div id="bagbar">
         <div class="bagl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4z"/></svg>Bag 背包</div>
         <div id="bagslots"></div>
@@ -604,6 +608,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes r1mote{0%{opacity:0;transform:translate(0,30px)}25%,70%{opacity:.75}100%{opacity:0;transform:translate(26px,-90px)}}
 @keyframes r1tap{35%{transform:scale(1.09)}70%{transform:scale(.97)}}
 @keyframes r1ripple{from{transform:scale(.35);opacity:1}to{transform:scale(1.15);opacity:0}}
+/* 第 1 關手機版:房間放大,左右滑動看完整間房;進度標籤移到舞台下方,不遮住掛畫 */
+#roomnav{display:none}
+@media (max-width:620px) and (orientation:portrait){
+  #game.room1 #stage{width:100%;aspect-ratio:auto;height:clamp(316px,calc(100dvh - 530px),380px);min-height:56.25vw}
+  #game.room1 #scene{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  #game.room1 #scene::-webkit-scrollbar{display:none}
+  #game.room1 #scene svg{width:auto;height:100%;aspect-ratio:16/9;max-width:none}
+  #game.room1 #roomnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #game.room1 #roomnav .tool{min-height:44px;min-width:96px;justify-content:center}
+  #game.room1 #roomnav .tool:disabled{opacity:.35;cursor:default}
+  #game.room1 #roomnav .tool.nudge{animation:glowpulse 1.4s 4}
+  #game.room1 #roomnav .badge{position:static;font-size:1rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #game.room1 #stage{width:min(100%,calc((100dvh - 20px) * 16 / 9))}
+}
 @media (prefers-reduced-motion:reduce){.r1 .r1mote,.r1 .r1ripple{display:none}.r1 .r1halo{opacity:.45}}
 
 /* ---- 難度選擇器 ---- */
@@ -1008,10 +1028,10 @@ const wrapScene = (inner) => {
 const ROOM1_DIR = 'assets/images/bedroom/';
 const ROOM1 = {
   bg:         { img: 'background.webp', box: [0, 0, 1600, 900] },
-  curtainL:   { img: null, box: [560, 60, 130, 400] },
-  curtainR:   { img: null, box: [820, 60, 130, 400] },
-  sconce:     { img: null, box: [50, 250, 80, 130],  at: [[90, 290], [968, 250]] },   // at = 燭芯位置
-  candle:     { img: null, box: [1187, 470, 56, 92], at: [[1215, 492]] },
+  curtainL:   { img: 'curtain-left.webp', box: [560, 52, 122, 412] },
+  curtainR:   { img: 'curtain-right.webp', box: [830, 52, 122, 414] },
+  sconce:     { img: 'sconce.webp', box: [59, 224, 62, 130], at: [[90.7, 228], [985.7, 219]] },   // at = 燭芯位置
+  candle:     { img: 'candle.webp', box: [1188, 482, 52, 81], at: [[1215.4, 485]] },
   p_clock:    { img: 'wall-clock.webp', box: [173, 138, 154, 175], face: [249.6, 235.5, 60], hit: [150, 138, 200, 215] },
   t3:         { img: 'towel.webp', box: [392, 198, 151, 190], hit: [370, 190, 200, 212] },
   d_window:   { hit: [640, 60, 230, 268] },
@@ -1019,14 +1039,14 @@ const ROOM1 = {
   d_teddy:    { hit: [325, 425, 160, 175] },
   t0:         { img: 'alarm-clock.webp', box: [649, 366, 121, 165], face: [709.2, 463.2, 50], hit: [610, 330, 200, 199] },
   p_drawer:   { img: 'drawer-front.webp', box: [635, 553, 151, 68], hit: [610, 530, 200, 184] },
-  t2:         { img: 'lunch-box.webp', box: [1020, 229, 142, 128], hit: [990, 188, 200, 199] },
+  t2:         { img: 'lunch-box.webp', box: [1020, 229, 142, 128], hit: [1016, 188, 180, 199] },
   d_books:    { hit: [1200, 215, 180, 172] },
   t4:         { img: 'notebook.webp', box: [1018, 440, 126, 123], hit: [980, 390, 205, 199] },
   d_plant:    { hit: [1234, 400, 152, 180] },
   door:       { img: 'door-panel.webp', box: [1420, 284, 138, 388], frame: 'door-frame.webp', frameBox: [1396, 232, 186, 440], lock: 'padlock.webp', lockBox: [1455, 440, 68, 98], hit: [1388, 232, 206, 440] },
   p_rug_item: { box: [784, 772, 72, 72], hit: [720, 716, 200, 180] },
   p_rug:      { img: 'rug.webp', box: [470, 726, 540, 161], hit: [470, 716, 540, 180] },
-  d_slippers: { img: null, box: [310, 798, 140, 72],  hit: [290, 775, 170, 115] },
+  d_slippers: { img: 'slippers.webp', box: [305, 793, 140, 82],  hit: [285, 762, 180, 130] },
   t1:         { img: 'school-bag.webp', box: [1039, 706, 153, 182], hit: [1015, 690, 200, 199] }
 };
 const room1Ready = {};   // 已載入成功的圖檔,重新進入房間時直接使用
@@ -1058,6 +1078,7 @@ const R1DEFS = `<defs>
 <linearGradient id="r1Velvet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#42267c"/><stop offset=".3" stop-color="#7a4fbd"/><stop offset=".5" stop-color="#4a2b88"/><stop offset=".75" stop-color="#7d54c0"/><stop offset="1" stop-color="#3a2170"/></linearGradient>
 <linearGradient id="r1Duvet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5563c4"/><stop offset="1" stop-color="#232a72"/></linearGradient>
 <linearGradient id="r1Beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity="0"/><stop offset=".35" stop-color="#cfe0ff" stop-opacity=".09"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="r1Rod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset=".5" stop-color="#d1932f"/><stop offset="1" stop-color="#7c4a18"/></linearGradient>
 <radialGradient id="r1Warm"><stop offset="0" stop-color="#ffc56a" stop-opacity=".62"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
 <pattern id="r1Damask" width="120" height="140" patternUnits="userSpaceOnUse"><path d="M60 22C78 44 84 58 60 84C36 58 42 44 60 22ZM60 84V112M60 98C74 88 84 94 82 106M60 98C46 88 36 94 38 106" fill="none" stroke="#8f8fe0" stroke-width="3" opacity=".2"/></pattern>
 </defs>`;
@@ -1099,7 +1120,7 @@ function sceneBedroom() {
   return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Room scene">${DEFS}${R1DEFS}<g id="sceneRoot" class="r1${room1Ready[A.bg.img] ? ' bgok' : ''}"><g class="layer r1room">
   <g class="r1bg">${r1art(A.bg.img, A.bg.box, room1Backdrop(), 'xMidYMid slice')}</g>
   ${decoy('d_window', 'Window', '')}
-  ${curtain('curtainL')}${curtain('curtainR', true)}<g pointer-events="none"><rect x="548" y="48" width="414" height="13" rx="6" fill="url(#gGold)"/><circle cx="548" cy="54" r="13" fill="url(#gGold)"/><circle cx="962" cy="54" r="13" fill="url(#gGold)"/></g>
+  ${curtain('curtainL')}${curtain('curtainR', true)}<g pointer-events="none"><g fill="url(#r1Rod)" stroke="#5a3312" stroke-width="1.5"><rect x="548" y="47" width="416" height="13" rx="6"/>${[548, 964].map(x => `<circle cx="${x}" cy="53.5" r="12"/><circle cx="${x}" cy="53.5" r="6" fill="#ffe9a0"/>`).join('')}${[574, 600, 626, 652, 860, 886, 912, 938].map(x => `<rect x="${x - 4}" y="44" width="8" height="19" rx="4"/>`).join('')}</g></g>
   ${decoy('d_painting', 'Painting', `<rect x="1008" y="60" width="174" height="118" rx="8" fill="url(#gGold)"/><rect x="1020" y="72" width="150" height="94" rx="4" fill="url(#gSky)"/><circle cx="1140" cy="98" r="13" fill="url(#gMoon)"/><path d="M1036 166v-34h12v-20l9-14 9 14v12h22v-30l11-16 11 16v30h14v42z" fill="#8a6bc4"/>`)}
   ${holder('sconce', '<path d="M-9 0h18v44h-18z" fill="#fff1d2"/><path d="M-24 42h48l-10 16h-28z" fill="url(#gGold)"/><path d="M0 58Q0 88-18 86" stroke="#d8a02f" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-18" cy="84" r="8" fill="url(#gGold)"/>')}
   ${r1hot('prop clockp', 'p_clock', 'Wall clock', r1art(A.p_clock.img, A.p_clock.box, `<circle cx="${ccx}" cy="${ccy}" r="${cr + 14}" fill="url(#r1Wood)" stroke="#e8bf62" stroke-width="6"/><circle cx="${ccx}" cy="${ccy}" r="${cr}" fill="#fffaf0"/><path d="M${ccx - 26} ${ccy - cr - 10}Q${ccx} ${ccy - cr - 38} ${ccx + 26} ${ccy - cr - 10}Z" fill="url(#gGold)"/>`) + `${r1hands(ccx, ccy, cr, EXPLORE.l1.clock.h)}<line class="sec" x1="${ccx}" y1="${ccy + 8}" x2="${ccx}" y2="${ccy - cr * .8}" stroke="#ff5a6a" stroke-width="2.5" stroke-linecap="round" style="transform-origin:${ccx}px ${ccy}px"/><rect x="${ccx - 52}" y="${ccy + 81}" width="104" height="30" rx="8" fill="#2a2f6a" stroke="#ffd25e" stroke-width="2"/><text x="${ccx}" y="${ccy + 103}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="22" fill="#ffd25e">${EXPLORE.l1.clock.tag}</text>`, `<circle cx="${ccx}" cy="${ccy}" r="112" fill="url(#gGlow)" class="r1halo"/>`)}
@@ -1112,12 +1133,13 @@ function sceneBedroom() {
   ${obj('t2', 'Lunch box', '<path d="M1062 262q31-40 62 0" fill="none" stroke="#a83262" stroke-width="10" stroke-linecap="round"/><rect x="1028" y="262" width="130" height="90" rx="16" fill="#ee7ba2" stroke="#a83262" stroke-width="4"/><path d="M1030 296h126" stroke="#a83262" stroke-width="4"/><rect x="1080" y="286" width="26" height="22" rx="5" fill="url(#gGold)"/><path d="M1056 316l4 9 10 1-7 7 2 9-9-5-9 5 2-9-7-7 10-1zM1130 316l4 9 10 1-7 7 2 9-9-5-9 5 2-9-7-7 10-1z" fill="#ffe6ef"/>', 104, { shadow: contact(1091, 355, 70) })}
   ${decoy('d_books', 'Story books', '<rect x="1232" y="262" width="34" height="90" rx="4" fill="#4d7fc4"/><rect x="1270" y="246" width="38" height="106" rx="4" fill="#b8485a"/><rect x="1312" y="270" width="34" height="82" rx="4" fill="#d9a844"/><path d="M1232 280h34M1270 266h38M1270 330h38M1312 288h34" stroke="#ffe9ad" stroke-width="5"/>')}
   ${obj('t4', 'Notebook', '<rect x="1024" y="456" width="96" height="102" rx="7" fill="#2f7fb8" stroke="#1d4f7c" stroke-width="4"/><rect x="1036" y="456" width="12" height="102" fill="#f2c14e"/><rect x="1060" y="474" width="50" height="32" rx="4" fill="#fff6dc"/><path d="M1066 484h38M1066 495h28" stroke="#b79a62" stroke-width="3"/><path d="M1020 472h12M1020 492h12M1020 512h12M1020 532h12" stroke="#dfe8f5" stroke-width="5" stroke-linecap="round"/><path d="M1130 552l22-86" stroke="#ffc83d" stroke-width="10" stroke-linecap="round"/><path d="M1130 552l-3 8" stroke="#3a2a2a" stroke-width="6" stroke-linecap="round"/>', 100, { shadow: contact(1080, 561, 62) })}
+  <g pointer-events="none">${contact(1214, 562, 24)}</g>
   ${holder('candle', '<path d="M-11 0h22v46h-22z" fill="#fff1d2"/><path d="M-26 46h52l-8 12h-36z" fill="url(#gGold)"/><path d="M-20 62h40v6h-40z" fill="#c98f2a"/>')}
   ${decoy('d_plant', 'Plant', '<path d="M1282 558l-9-52h84l-9 52z" fill="#c2603f"/><rect x="1268" y="496" width="94" height="16" rx="7" fill="#d9774f"/><path d="M1315 498C1282 462 1290 424 1315 412C1340 424 1348 462 1315 498ZM1315 498C1280 488 1262 472 1258 444C1290 444 1310 468 1315 498ZM1315 498C1350 488 1368 472 1372 444C1340 444 1320 468 1315 498Z" fill="#4fae7c"/><path d="M1315 494V430M1311 492Q1296 462 1272 454M1319 492Q1334 462 1358 454" stroke="#2f7f5a" stroke-width="3" fill="none"/>')}
   ${r1hot('door', 'door', 'Door', `<path d="${arch(dx, dy, dw, dh)}" fill="#120b1e"/><path class="dlight" d="${arch(dx + 3, dy + 3, dw - 6, dh - 3)}" fill="url(#gLight)"/>
     <g class="dpanel">${r1art(A.door.img, A.door.box, `<path d="${arch(dx, dy, dw, dh)}" fill="url(#r1WoodD)"/><path d="M${dx + dw * .33} ${dy + 24}V${dy + dh}M${dx + dw * .67} ${dy + 24}V${dy + dh}" stroke="#2f1a1c" stroke-width="4"/><path d="${arch(dx + 14, dy + 14, dw - 28, dh - 30)}" fill="none" stroke="#e8bf62" stroke-width="4" opacity=".8"/><path d="M${dx} ${dy + 120}h${dw * .6}M${dx} ${dy + dh - 60}h${dw * .6}" stroke="#d8a02f" stroke-width="10" stroke-linecap="round"/><circle cx="${dx + dw - 28}" cy="${dy + dh * .66}" r="11" fill="url(#gGold)" stroke="#8a5a14" stroke-width="3"/>`, 'none')}<path class="doorglow" d="${arch(dx + 6, dy + 6, dw - 12, dh - 6)}" fill="#fff3b0"/>
     <g class="padlock">${r1art(A.door.lock, A.door.lockBox, `<g transform="translate(${dcx} ${dcy})"><path d="M-20 -6V-26A20 20 0 0 1 20 -26V-6" fill="none" stroke="#c98a14" stroke-width="10"/><rect x="-30" y="-8" width="60" height="50" rx="9" fill="url(#gGold)" stroke="#a8721a" stroke-width="3"/><circle cy="14" r="7" fill="#3a2140"/><rect x="-3" y="16" width="6" height="14" rx="2" fill="#3a2140"/></g>`)}</g></g>${r1art(A.door.frame, A.door.frameBox, `<path fill-rule="evenodd" d="${arch(dx - 16, dy - 16, dw + 32, dh + 16)}${arch(dx, dy, dw, dh)}" fill="url(#gGold)"/>`, 'none')}`)}
-  ${r1hot('decoy', 'd_slippers', 'Slippers', r1art(A.d_slippers.img, A.d_slippers.box, '<ellipse cx="348" cy="844" rx="38" ry="20" fill="#e889a8"/><ellipse cx="414" cy="852" rx="38" ry="20" fill="#e889a8"/><path d="M322 838q8-28 34-26t28 30q-30-14-62-4zM388 846q8-28 34-26t28 30q-30-14-62-4z" fill="#f7b3c8"/><circle cx="350" cy="820" r="8" fill="#fff"/><circle cx="416" cy="828" r="8" fill="#fff"/>'))}
+  ${r1hot('decoy', 'd_slippers', 'Slippers', r1art(A.d_slippers.img, A.d_slippers.box, '<ellipse cx="348" cy="844" rx="38" ry="20" fill="#e889a8"/><ellipse cx="414" cy="852" rx="38" ry="20" fill="#e889a8"/><path d="M322 838q8-28 34-26t28 30q-30-14-62-4zM388 846q8-28 34-26t28 30q-30-14-62-4z" fill="#f7b3c8"/><circle cx="350" cy="820" r="8" fill="#fff"/><circle cx="416" cy="828" r="8" fill="#fff"/>'), contact(375, 871, 68))}
   ${obj('t1', 'School bag', '<path d="M1086 730q29-40 58 0" fill="none" stroke="#7c3d1e" stroke-width="11" stroke-linecap="round"/><rect x="1050" y="728" width="130" height="152" rx="30" fill="#d9793a" stroke="#7c3d1e" stroke-width="5"/><path d="M1052 764Q1052 730 1082 730H1148Q1178 730 1178 764V790Q1115 818 1052 790Z" fill="#eda04f" stroke="#7c3d1e" stroke-width="4"/><rect x="1068" y="822" width="94" height="46" rx="12" fill="#c4642e" stroke="#7c3d1e" stroke-width="3"/><path d="M1078 786v26M1152 786v26" stroke="#7c3d1e" stroke-width="12"/><rect x="1070" y="800" width="16" height="14" rx="3" fill="url(#gGold)"/><rect x="1144" y="800" width="16" height="14" rx="3" fill="url(#gGold)"/>', 116, { shadow: '<ellipse cx="1116" cy="882" rx="84" ry="12" fill="#000" opacity=".32"/>' })}
   <g pointer-events="none">${[...A.sconce.at, ...A.candle.at].map(r1flame).join('')}<g class="r1beam r1protobeam">${[0, 26, 52].map(k => `<path d="M${660 + k} 200H${850 - k}L${1010 - k * 1.8} 900H${490 + k * 1.8}Z" fill="url(#r1Beam)"/>`).join('')}</g>${motes}</g>
   <g id="fxLayer"></g></g></g><rect width="1600" height="900" fill="url(#gVig)" pointer-events="none"/></svg>`;
@@ -2069,12 +2091,14 @@ function openNotes() {
 /* ---- 放大鏡特效:真的把場景放大顯示,再冒出線索文字 ---- */
 function magnify(target, clue) {
   if (!target || !target.getBoundingClientRect) return;
+  revealSpot(target);
   const stage = $('#stage'), sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
-  const cxp = tr.x + tr.width / 2 - sr.x, cyp = tr.y + tr.height / 2 - sr.y, u = 1600 / sr.width;
+  const vr = canPan() ? $('#scene svg').getBoundingClientRect() : sr;   // 手機版房間比舞台寬,放大鏡取景要用房間本身的座標
+  const cxp = tr.x + tr.width / 2 - sr.x, cyp = tr.y + tr.height / 2 - sr.y, u = 1600 / vr.width;
   const R = Math.max(55, Math.min(95, Math.max(tr.width, tr.height) * u * .6));   // 依物件大小決定放大範圍
   const size = Math.max(150, Math.min(230, sr.width * .2)), svg = $('#scene svg');
   const lx = Math.max(size / 2 + 4, Math.min(sr.width - size / 2 - 4, cxp)), ly = Math.max(size / 2 + 4, Math.min(sr.height - size / 2 - 4, cyp));   // 放大鏡不要超出舞台
-  const lens = el(`<div class="lens" style="left:${lx - size / 2}px;top:${ly - size / 2}px;width:${size}px;height:${size}px"><div class="hd"></div><div class="lc"><svg viewBox="${cxp * u - R} ${cyp * u - R} ${2 * R} ${2 * R}" style="--px:${svg.style.getPropertyValue('--px') || 0};--py:${svg.style.getPropertyValue('--py') || 0}"><use href="#sceneRoot"></use></svg><div class="gl"></div></div></div>`);
+  const lens = el(`<div class="lens" style="left:${lx - size / 2}px;top:${ly - size / 2}px;width:${size}px;height:${size}px"><div class="hd"></div><div class="lc"><svg viewBox="${(cxp + sr.x - vr.x) * u - R} ${(cyp + sr.y - vr.y) * u - R} ${2 * R} ${2 * R}" style="--px:${svg.style.getPropertyValue('--px') || 0};--py:${svg.style.getPropertyValue('--py') || 0}"><use href="#sceneRoot"></use></svg><div class="gl"></div></div></div>`);
   const bx = sr.width < 520 ? sr.width / 2 : Math.max(150, Math.min(sr.width - 150, lx)), by = Math.max(110, ly - size / 2 - 8);
   const bub = el(`<div class="cluebub" style="left:${bx}px;top:${by}px"><div class="en">${esc(clue.en)}</div><div class="zh">${esc(clue.zh)}</div></div>`);
   stage.appendChild(lens); stage.appendChild(bub); sfx('chime'); addNote(clue);
@@ -2259,12 +2283,13 @@ function finishGame() { openDoorAnim(() => showEnd()); }
 
 function renderLevel(n) {
   S.cur = n; save(); SEL = null;
+  $('#game').classList.toggle('room1', n === 1);   // 第 1 關專用的手機版面
   $('#scene').innerHTML = SCENES[n]();
   $('#start').hidden = true; $('#end').hidden = true; $('#game').hidden = false; $('#hud').hidden = false;
   const L = DATA.levels[n];
   $('#ribbon').innerHTML = `<b>Level ${n} · ${esc(L.name)}</b><span>${esc(L.zh)}</span>`;
   $('#goal').innerHTML = `<b>Goal:</b> ${esc(L.goal.en)} <span>${esc(L.goal.zh)}</span>`;
-  makeParticles('#particles'); decorate(); renderHud(); updateBadge();
+  makeParticles('#particles'); decorate(); renderHud(); updateBadge(); resetRoomView();
   const st = $('#stage'); st.classList.remove('entering'); void st.offsetWidth; st.classList.add('entering'); setTimeout(() => st.classList.remove('entering'), 1400);
   window.scrollTo(0, 0);
 }
@@ -2327,6 +2352,7 @@ function sceneHint() {
   const h = hintStep(S.cur);
   if (!h.id) { const bb = $('#bagbar'); bb.classList.add('flash'); setTimeout(() => bb.classList.remove('flash'), 2800); sfx('click'); return toast(h.tip); }
   const g = $(`#scene [data-spot="${h.id}"]`); if (!g) return toast(h.tip);
+  if (D().help.ring) revealSpot(g, true);   // 手機版:先把房間捲到提示的物件
   if (!D().help.ring) return toast(h.tip);   // Hard:只給文字提示,不畫提示圈
   const b = artBox(g), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
   const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -2348,6 +2374,26 @@ function parLoop(now) {
   svg.style.setProperty('--px', PAR.x.toFixed(3)); svg.style.setProperty('--py', PAR.y.toFixed(3));
 }
 requestAnimationFrame(parLoop);
+// 第 1 關手機版:房間比螢幕寬,可滑動或按左右鈕。其他尺寸與關卡的 #scene 不能捲動,以下函式不會有作用
+const ROOM_PHONE = matchMedia('(max-width:620px) and (orientation:portrait)');
+const canPan = () => { const s = $('#scene'); return s.scrollWidth > s.clientWidth + 2 && getComputedStyle(s).overflowX === 'auto'; };
+function updateRoomNav() { const s = $('#scene'); $('#roomL').disabled = s.scrollLeft < 4; $('#roomR').disabled = s.scrollLeft > s.scrollWidth - s.clientWidth - 4; }
+function resetRoomView() {
+  const nav = $('#roomnav'), badge = $('#progBadge'), phone = S.cur === 1 && ROOM_PHONE.matches;
+  phone ? nav.insertBefore(badge, $('#roomR')) : $('#stage').insertBefore(badge, $('#toast'));
+  $('#scene').scrollLeft = 0; $('#roomR').classList.toggle('nudge', phone); updateRoomNav();
+}
+// 把物件捲到畫面中間;已經完整看得到就不動
+function revealSpot(t, smooth) {
+  if (!canPan()) return;
+  const s = $('#scene'), a = s.getBoundingClientRect(), b = t.getBoundingClientRect();
+  if (b.left >= a.left + 8 && b.right <= a.right - 8) return;
+  s.scrollTo({ left: s.scrollLeft + b.left + b.width / 2 - a.left - a.width / 2, behavior: smooth && !REDUCE ? 'smooth' : 'instant' });
+}
+const panRoom = (d) => { sfx('click'); $('#scene').scrollBy({ left: d * $('#scene').clientWidth * .5, behavior: REDUCE ? 'instant' : 'smooth' }); };
+$('#roomL').onclick = () => panRoom(-1); $('#roomR').onclick = () => panRoom(1);
+$('#scene').addEventListener('scroll', () => { $('#roomR').classList.remove('nudge'); updateRoomNav(); }, { passive: true });
+ROOM_PHONE.addEventListener?.('change', () => { if (!$('#game').hidden) resetRoomView(); });
 // 第 1 關點擊回饋:物件輕彈一下,並冒出一圈光
 $('#scene').addEventListener('click', e => {
   const g = e.target.closest('.r1 .hot'); if (!g || REDUCE) return;
