@@ -1,0 +1,4 @@
+{"lead":"Daily Routines","title":"Magic Castle","zh":"魔法城堡的一天","questions":[
+{"prompt":"I ____ at seven in the morning. Then I brush my teeth.","hint":"早上七點，我從床上起來。","options":["get up","have lunch","go to bed"],"answer":"get up"},
+{"prompt":"It is noon. I ____ with my classmates.","hint":"中午，我和同學一起吃飯。","options":["get up","have lunch","go to bed"],"answer":"have lunch"},
+{"prompt":"It is nine at night. I say good night and ____.","hint":"我說完晚安就上床睡覺。","options":["go to bed","go to school","have lunch"],"answer":"go to bed"}]}
