@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #game{display:flex;flex-direction:column;gap:8px}
 #stage{position:relative;width:min(100%,max(300px,calc((100vh - 235px) * 16 / 9)));aspect-ratio:16/9;margin:0 auto;border-radius:20px;overflow:hidden;border:2px solid rgba(255,210,94,.5);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 6px rgba(91,63,168,.25);background:#0b0f3a;touch-action:manipulation}
 @supports (height:100dvh){#stage{width:min(100%,max(300px,calc((100dvh - 235px) * 16 / 9)))}}
-#scene,#scene svg{display:block;width:100%;height:100%}
+#scene,#scene>svg{display:block;width:100%;height:100%}
 #particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #particles i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff8d0 0,#ffd25e 45%,rgba(255,210,94,0) 72%);box-shadow:0 0 8px #ffd25e;opacity:.8;animation:floaty var(--d) linear var(--dl) infinite}
 .ribbon{position:absolute;left:10px;top:10px;padding:6px 14px;border-radius:14px;background:rgba(10,14,46,.8);border:1px solid rgba(255,210,94,.5);line-height:1.2;pointer-events:none;max-width:60%}
@@ -614,7 +614,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   #game.room1 #stage{width:100%;aspect-ratio:auto;height:clamp(316px,calc(100dvh - 530px),380px);min-height:56.25vw}
   #game.room1 #scene{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
   #game.room1 #scene::-webkit-scrollbar{display:none}
-  #game.room1 #scene svg{width:auto;height:100%;aspect-ratio:16/9;max-width:none}
+  #game.room1 #scene>svg{width:auto;height:100%;aspect-ratio:16/9;max-width:none}
   #game.room1 #roomnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
   #game.room1 #roomnav .tool{min-height:44px;min-width:96px;justify-content:center}
   #game.room1 #roomnav .tool:disabled{opacity:.35;cursor:default}
